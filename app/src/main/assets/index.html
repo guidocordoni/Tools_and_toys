@@ -599,7 +599,7 @@ function paywall(reason){
  ${isApp?'':`<p style="font-size:12px;margin:10px 0 0;text-align:center">${T.noPay}</p>`}`);
 }
 /* --- owner access: only a PBKDF2 hash of the password is stored in the code --- */
-const OWNER={user:'dep1699',hash:''};
+const OWNER={user:'dep1699',hash:'e79b75c1ae862ade33e9d16c701835564cfe1055fd2896301192ea7bdd095fed'};
 async function pwHash(pw){
  const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('pantrio-owner:'+OWNER.user),iterations:310000,hash:'SHA-256'},k,256);
