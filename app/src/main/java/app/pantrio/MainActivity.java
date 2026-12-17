@@ -2,6 +2,8 @@ package app.pantrio;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.location.LocationManager;
@@ -375,6 +377,27 @@ public class MainActivity extends Activity {
                 i.setType("text/plain");
                 i.putExtra(Intent.EXTRA_TEXT, text);
                 startActivity(Intent.createChooser(i, null));
+            });
+        }
+
+        /** Sends the recipe to the Gemini app (or Google Translate, or the share sheet). The text is also copied. */
+        @JavascriptInterface
+        public void askGemini(String text) {
+            runOnUiThread(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Pantrio", text));
+                String gemini = "com.google.android.apps.bard";
+                Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                try {
+                    Intent g = new Intent(send).setPackage(gemini);
+                    if (g.resolveActivity(getPackageManager()) != null) { startActivity(g); return; }
+                    Intent open = getPackageManager().getLaunchIntentForPackage(gemini);
+                    if (open != null) { startActivity(open); return; }
+                    Intent t = new Intent(send).setPackage("com.google.android.apps.translate");
+                    if (t.resolveActivity(getPackageManager()) != null) { startActivity(t); return; }
+                    startActivity(Intent.createChooser(send, null));
+                } catch (Exception ignored) {
+                }
             });
         }
 
