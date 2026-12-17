@@ -431,7 +431,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void syncStart(String json) {
-            runOnUiThread(() -> startSync(json));
+            runOnUiThread(() -> startSync(json, "both"));
+        }
+
+        /** mode "receive": wait for the other phone; mode "send": look for the phone that is waiting. */
+        @JavascriptInterface
+        public void syncStartMode(String json, String mode) {
+            runOnUiThread(() -> startSync(json, mode));
         }
 
         @JavascriptInterface
@@ -572,7 +578,7 @@ public class MainActivity extends Activity {
     /* ---------- Nearby sync (Bluetooth / Wi-Fi Direct via Google Play services) ---------- */
     private static final String SERVICE_ID = "app.pantrio.sync";
     private ConnectionsClient nearby;
-    private String syncData, peer, peerName, pendingSyncData;
+    private String syncData, peer, peerName, pendingSyncData, syncMode = "both", pendingMode = "both";
     private boolean sent, received;
     private long sentId = 0;
     private final int myToken = new Random().nextInt(1000000);
@@ -599,9 +605,10 @@ public class MainActivity extends Activity {
         js("window.pantrioSync && window.pantrioSync(" + JSONObject.quote(state) + "," + JSONObject.quote(info == null ? "" : info) + ")");
     }
 
-    private void startSync(String json) {
+    private void startSync(String json, String mode) {
         if (!hasNearbyPerms()) {
             pendingSyncData = json;
+            pendingMode = mode;
             requestPermissions(nearbyPerms(), REQ_NEARBY_PERMS);
             return;
         }
@@ -618,19 +625,22 @@ public class MainActivity extends Activity {
         }
         stopSync();
         syncData = json;
+        syncMode = mode == null ? "both" : mode;
         sent = received = false;
         peer = null;
         nearby = Nearby.getConnectionsClient(this);
         String me = Build.MODEL + "|" + myToken;
-        nearby.startAdvertising(me, SERVICE_ID, lifecycle,
+        if (!"send".equals(syncMode)) nearby.startAdvertising(me, SERVICE_ID, lifecycle,
                         new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
                 .addOnFailureListener(e -> syncState("error", errText(e)));
-        nearby.startDiscovery(SERVICE_ID, new EndpointDiscoveryCallback() {
+        if (!"receive".equals(syncMode)) nearby.startDiscovery(SERVICE_ID, new EndpointDiscoveryCallback() {
                     @Override
                     public void onEndpointFound(String id, DiscoveredEndpointInfo info) {
                         // only one side asks to connect: the one with the larger token
                         int other = tokenOf(info.getEndpointName());
-                        if (peer == null && myToken > other) nearby.requestConnection(me, id, lifecycle);
+                        boolean iCall = "send".equals(syncMode) || myToken > other;
+                        if (peer == null && iCall) nearby.requestConnection(me, id, lifecycle)
+                                .addOnFailureListener(e -> syncState("error", errText(e)));
                     }
 
                     @Override
@@ -638,7 +648,7 @@ public class MainActivity extends Activity {
                     }
                 }, new DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
                 .addOnFailureListener(e -> syncState("error", errText(e)));
-        syncState("searching", "");
+        syncState("receive".equals(syncMode) ? "waiting" : "searching", "");
     }
 
     private static String errText(Exception e) {
@@ -750,7 +760,7 @@ public class MainActivity extends Activity {
         if (hasNearbyPerms() && pendingSyncData != null) {
             String d = pendingSyncData;
             pendingSyncData = null;
-            startSync(d);
+            startSync(d, pendingMode);
         } else {
             pendingSyncData = null;
             syncState("perm", "");

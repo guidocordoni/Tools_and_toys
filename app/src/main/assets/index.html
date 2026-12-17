@@ -487,6 +487,16 @@ pt:{gemBtn:"Traduzir com o Gemini",gemPrompt:"Traduz para português esta receit
 zh:{gemBtn:"用 Gemini 翻译",gemPrompt:"请把这份食谱翻译成中文，并把计量单位（cups、oz、tbsp……）换算成克和毫升：",gemCopied:"食谱已复制：如果 Gemini 没有显示，请粘贴"}
 };
 for(const k in L)Object.assign(L[k],NEW7.en,NEW7[k]);
+const NEW8={
+it:{syncRecv:"Ricevi",syncSendB:"Invia",syncP2:"Tieni i telefoni vicini. Su uno premi Ricevi, sull'altro Invia: i dati vengono uniti su entrambi.",syncWait:"In attesa: sull'altro telefono premi Invia",syncLook:"Cerco il telefono che ha premuto Ricevi..."},
+en:{syncRecv:"Receive",syncSendB:"Send",syncP2:"Keep the phones close. Tap Receive on one and Send on the other: data is merged on both.",syncWait:"Waiting: tap Send on the other phone",syncLook:"Looking for the phone that tapped Receive..."},
+es:{syncRecv:"Recibir",syncSendB:"Enviar",syncP2:"Mantén los teléfonos cerca. En uno pulsa Recibir y en el otro Enviar: los datos se unen en ambos.",syncWait:"Esperando: en el otro teléfono pulsa Enviar",syncLook:"Buscando el teléfono que pulsó Recibir..."},
+fr:{syncRecv:"Recevoir",syncSendB:"Envoyer",syncP2:"Gardez les téléphones proches. Touchez Recevoir sur l'un et Envoyer sur l'autre : les données sont fusionnées sur les deux.",syncWait:"En attente : touchez Envoyer sur l'autre téléphone",syncLook:"Recherche du téléphone qui a touché Recevoir..."},
+de:{syncRecv:"Empfangen",syncSendB:"Senden",syncP2:"Halte die Handys nah beieinander. Tippe auf einem auf Empfangen und auf dem anderen auf Senden: die Daten werden auf beiden zusammengeführt.",syncWait:"Warte: tippe auf dem anderen Handy auf Senden",syncLook:"Suche das Handy, das Empfangen gewählt hat..."},
+pt:{syncRecv:"Receber",syncSendB:"Enviar",syncP2:"Mantém os telemóveis perto. Num toca em Receber e no outro em Enviar: os dados são juntados em ambos.",syncWait:"À espera: no outro telemóvel toca em Enviar",syncLook:"À procura do telemóvel que tocou em Receber..."},
+zh:{syncRecv:"接收",syncSendB:"发送",syncP2:"让两部手机靠近。一部点“接收”，另一部点“发送”：两边的数据会合并。",syncWait:"等待中：请在另一部手机上点“发送”",syncLook:"正在寻找点了“接收”的手机..."}
+};
+for(const k in L)Object.assign(L[k],NEW8.en,NEW8[k]);
 
 
 </script>
@@ -953,8 +963,9 @@ let syncing=false;
 function syncSheet(){
  if(!S.pro)return paywall(T.syncPro);
  const B=bridge();if(!B||!B.syncStart)return toast(T.appOnly);
- sheet(`<h3>${T.syncT}</h3><p>${T.syncP}</p><p class="status" id="syncSt" role="status"></p>
- <div class="two"><button class="btn" id="syncGo">${T.syncStart}</button><button class="btn ghost" id="closeS">${T.stop}</button></div>`);
+ sheet(`<h3>${T.syncT}</h3><p>${T.syncP2}</p><p class="status" id="syncSt" role="status"></p>
+ <div class="two"><button class="btn" id="syncRecv">${T.syncRecv}</button><button class="btn" id="syncSend">${T.syncSendB}</button></div>
+ <button class="btn ghost w" id="closeS" style="margin-top:8px">${T.stop}</button>`);
 }
 function syncPayload(){return JSON.stringify({app:'pantrio',v:2,items:S.items,finished:S.finished,shop:S.shop,gone:S.gone||{},myRec:S.myRec||[]})}
 function mergeRemote(R){
@@ -975,7 +986,8 @@ let syncTimer;
 window.pantrioSync=(state,info)=>{
  const st=$('syncSt'),set=t=>{if(st)st.textContent=t};
  clearTimeout(syncTimer);
- if(state==='searching'){set(T.syncing);syncTimer=setTimeout(()=>{if(syncing)set(T.syncNone)},40000)}
+ if(state==='searching'){set(T.syncLook);syncTimer=setTimeout(()=>{if(syncing)set(T.syncNone)},40000)}
+ else if(state==='waiting'){set(T.syncWait)}
  else if(state==='bt'){syncing=false;set(T.syncBt)}
  else if(state==='loc'){syncing=false;set(T.syncLoc)}
  else if(state==='connected')set(f(T.syncFound,{n:info||'?'}));
@@ -1103,6 +1115,8 @@ app.addEventListener('click',e=>{
   case 'restGo':restoreText($('impT').value);break;
   case 'syncO':syncSheet();break;
   case 'syncGo':syncing=true;$('syncSt').textContent=T.syncing;bridge().syncStart(syncPayload());break;
+  case 'syncRecv':case 'syncSend':{const B=bridge(),mode=b.id==='syncRecv'?'receive':'send';syncing=true;$('syncSt').textContent=mode==='receive'?T.syncWait:T.syncLook;
+   if(B.syncStartMode)B.syncStartMode(syncPayload(),mode);else B.syncStart(syncPayload());break}
   case 'moreRec':recLimit+=10;vRec();break;
   case 'rqClear':searchRecipes('');break;
   case 'showHidden':S.hiddenRec=[];vRec();store();toast(T.tShown);break;
