@@ -111,6 +111,16 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:8px 0}
 .sbar i{display:block;height:100%}
 .sl{display:flex;justify-content:space-between;font-size:14px}
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end;height:150px;margin-top:8px}
+.col{display:flex;flex-direction:column;align-items:center;height:100%}
+.stack{flex:1;width:70%;max-width:34px;display:flex;flex-direction:column-reverse;justify-content:flex-start;background:var(--line);border-radius:6px;overflow:hidden}
+.stack i{display:block;width:100%}
+.cu{background:var(--green)}.cw{background:var(--tom)}
+.cl{font-size:12px;color:var(--soft);margin-top:4px}.cv{font-size:11px;font-weight:800;min-height:14px;white-space:nowrap}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--soft)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tw{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.tw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tw b{text-align:right}
+.twb{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.twb i{display:block;height:100%;background:var(--tom)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700;min-height:36px}
 .tog{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
@@ -497,6 +507,16 @@ pt:{syncRecv:"Receber",syncSendB:"Enviar",syncP2:"Mantém os telemóveis perto. 
 zh:{syncRecv:"接收",syncSendB:"发送",syncP2:"让两部手机靠近。一部点“接收”，另一部点“发送”：两边的数据会合并。",syncWait:"等待中：请在另一部手机上点“发送”",syncLook:"正在寻找点了“接收”的手机..."}
 };
 for(const k in L)Object.assign(L[k],NEW8.en,NEW8[k]);
+const NEW9={
+it:{sChart:"Ultimi 6 mesi",sChartE:"Valore in euro",sTop:"I più buttati",sNoData:"Ancora pochi dati: i grafici si riempiono man mano che segni alimenti usati o buttati."},
+en:{sChart:"Last 6 months",sChartE:"Value in euros",sTop:"Most thrown away",sNoData:"Not much data yet: the charts fill up as you mark food used or thrown away."},
+es:{sChart:"Últimos 6 meses",sChartE:"Valor en euros",sTop:"Los más tirados",sNoData:"Todavía hay pocos datos: los gráficos se llenan al marcar alimentos usados o tirados."},
+fr:{sChart:"6 derniers mois",sChartE:"Valeur en euros",sTop:"Les plus jetés",sNoData:"Encore peu de données : les graphiques se remplissent quand vous marquez des aliments utilisés ou jetés."},
+de:{sChart:"Letzte 6 Monate",sChartE:"Wert in Euro",sTop:"Am häufigsten weggeworfen",sNoData:"Noch wenige Daten: die Diagramme füllen sich, wenn du Lebensmittel als verbraucht oder weggeworfen markierst."},
+pt:{sChart:"Últimos 6 meses",sChartE:"Valor em euros",sTop:"Os mais deitados fora",sNoData:"Ainda há poucos dados: os gráficos enchem-se à medida que marcas alimentos usados ou deitados fora."},
+zh:{sChart:"最近 6 个月",sChartE:"金额（欧元）",sTop:"最常丢弃",sNoData:"数据还不多：标记已用完或已丢弃的食物后，图表会逐渐充实。"}
+};
+for(const k in L)Object.assign(L[k],NEW9.en,NEW9[k]);
 
 
 </script>
@@ -555,7 +575,11 @@ const sample=()=>{const it=[['milk','frigo','1 L',-2,1,1.3],['spin','frigo','250
  return it.map(([k,loc,q,a,e,pr],i)=>({id:i+1,k,q,q0:q,pr,loc,date:fmtD(addDays(a)),exp:fmtD(addDays(e))}))};
 const monKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 const newUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-function ensureUids(){for(const a of [S.items,S.finished,S.shop])for(const x of a||[]){if(!x.uid)x.uid=newUid();if(!x.t)x.t=Date.now()}S.gone=S.gone||{}}
+function ensureUids(){for(const a of [S.items,S.finished,S.shop])for(const x of a||[]){if(!x.uid)x.uid=newUid();if(!x.t)x.t=Date.now()}
+ for(const x of S.items){if(x.qb===undefined){x.qb=x.q;x.qbt=x.t||0;x.ops=[]}}S.gone=S.gone||{}}
+/* quantity = base quantity minus every take made after it, so takes from two phones add up after a sync */
+function qtyOf(it){if(it.qb===undefined)return it.q;const [b,unit]=parseQty(it.qb);if(b===null)return it.qb;
+ const used=(it.ops||[]).filter(o=>o.t>(it.qbt||0)).reduce((a,o)=>a+o.d,0);const r=Math.max(0,b-used);return fmtNum(r)+(unit?' '+unit:'')}
 function renumber(){let n=1;for(const x of [...S.items,...S.finished])x.id=n++;S.nextId=n}
 const prevKey=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return monKey(d)};
 const pickLang=()=>{const l=(navigator.language||'it').slice(0,2).toLowerCase();return LANGS.includes(l)?l:'en'};
@@ -623,13 +647,22 @@ function vList(){
 }
 function vStats(){
  const st=S.st||{},sum=keys=>keys.reduce((a,k)=>{const m=st[k];if(m)for(const x in a)a[x]+=m[x]||0;return a},{u:0,w:0,nu:0,nw:0});
+ const months=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return {k:monKey(d),l:d.toLocaleDateString(S.lang,{month:'short'}),v:sum([monKey(d)])}});
+ const maxN=Math.max(1,...months.map(m=>m.v.nu+m.v.nw)),maxE=Math.max(0.01,...months.map(m=>m.v.u+m.v.w));
+ const anyVal=months.some(m=>m.v.u+m.v.w>0),anyN=months.some(m=>m.v.nu+m.v.nw>0);
+ const bars=(get,max,lab)=>`<div class="chart" role="img" aria-label="${T.sChart}">${months.map(m=>{const [a,b]=get(m.v);const h=v=>Math.round(v/max*100);
+  return `<div class="col"><div class="stack" title="${esc(m.l)}: ${T.sUsed} ${lab(a)}, ${T.sWasted} ${lab(b)}"><i class="cw" style="height:${h(b)}%"></i><i class="cu" style="height:${h(a)}%"></i></div><span class="cl">${esc(m.l)}</span><span class="cv">${a+b>0?lab(a+b):''}</span></div>`}).join('')}</div>`;
+ const top={};for(const x of S.finished)if(x.thrown){const n=nm(x);top[n]=(top[n]||0)+1}
+ const topL=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5),topMax=Math.max(1,...topL.map(x=>x[1]));
  const blocks=[[T.sMonth,sum([monKey()])],[T.sPrev,sum([prevKey()])],[T.sAll,sum(Object.keys(st))]];
- const anyVal=blocks.some(([,b])=>b.u+b.w>0);
  $('scr').innerHTML=`<button class="back" id="histBack">← ${T.tabs[0]}</button>`+(S.demo?`<p class="src" style="text-align:left;margin:0 0 8px">${T.sDemo}</p>`:'')+
+ `<div class="st"><h3>${T.sChart}</h3><div class="lg"><span><i class="cu"></i>${T.sUsed}</span><span><i class="cw"></i>${T.sWasted}</span></div>${anyN?bars(v=>[v.nu,v.nw],maxN,x=>String(x)):`<p class="src">${T.sNoData}</p>`}</div>`+
+ (anyVal?`<div class="st"><h3>${T.sChartE}</h3>${bars(v=>[v.u,v.w],maxE,x=>new Intl.NumberFormat(S.lang,{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(x))}</div>`:'')+
  blocks.map(([t,b])=>{const n=b.nu+b.nw,rate=n?Math.round(b.nw/n*100):0;return `<div class="st"><h3>${t}</h3>
   <div class="sl"><span>${T.sUsed}: <b>${b.nu}</b>${b.u>0?' · '+money(b.u):''}</span><span>${T.sWasted}: <b style="color:var(--tom)">${b.nw}</b>${b.w>0?' · '+money(b.w):''}</span></div>
   <div class="sbar" role="img" aria-label="${T.sRate} ${rate}%"><i style="width:${n?100-rate:0}%;background:var(--green)"></i><i style="width:${n?rate:0}%;background:var(--tom)"></i></div>
   <div class="sl"><span>${T.sRate}</span><b>${n?rate+'%':'—'}</b></div></div>`}).join('')+
+ (topL.length?`<div class="st"><h3>${T.sTop}</h3>${topL.map(([n,c])=>`<div class="tw"><span>${esc(n)}</span><div class="twb"><i style="width:${Math.round(c/topMax*100)}%"></i></div><b>${c}</b></div>`).join('')}</div>`:'')+
  (anyVal?'':`<p class="src">${T.sNoPrice}</p>`);
 }
 function vHist(){
@@ -931,7 +964,7 @@ function saveEdit(id){
  const it=S.items.find(i=>i.id===id);if(!it)return close();
  const n=$('eN').value.trim(),q=$('eQ').value.trim();if(!n||!q)return;
  if(n!==nm(it)){it.n=n;delete it.k}
- if(q!==it.q){const [a]=parseQty(q),[b]=parseQty(it.q0||it.q);if(a!==null&&(b===null||a>b))it.q0=q;it.q=q}
+ if(q!==it.q){const [a]=parseQty(q),[b]=parseQty(it.q0||it.q);if(a!==null&&(b===null||a>b))it.q0=q;it.q=q;it.qb=q;it.qbt=Date.now()}
  it.loc=$('eP').value;it.date=parseDate($('eD').value,true);it.exp=parseDate($('eE').value);
  const pr=parseFloat(String($('eR').value).replace(',','.').replace(/[^\d.]/g,''));it.pr=pr>0?pr:undefined;
  it.t=Date.now();close();S.loc=it.loc;render();toast(f(T.tEdit,{n:nm(it)}));
@@ -974,8 +1007,17 @@ function mergeRemote(R){
  const gone=Object.assign({},S.gone||{},R.gone||{});
  const fin=new Map();for(const x of [...S.finished,...(R.finished||[])])if(x&&x.uid&&!fin.has(x.uid))fin.set(x.uid,x);
  const map=new Map();for(const x of S.items)map.set(x.uid,x);
- for(const x of R.items||[]){if(!x||!x.uid)continue;const m=map.get(x.uid);if(!m||(x.t||0)>(m.t||0))map.set(x.uid,x)}
+ for(const x of R.items||[]){if(!x||!x.uid)continue;const m=map.get(x.uid);
+  if(!m){map.set(x.uid,x);continue}
+  const win=(x.t||0)>(m.t||0)?Object.assign({},x):Object.assign({},m),ob=(x.qbt||0)>(m.qbt||0)?x:m;
+  win.qb=ob.qb!==undefined?ob.qb:win.q;win.qbt=ob.qbt||0;
+  const ops=new Map();for(const o of [...(m.ops||[]),...(x.ops||[])])if(o&&o.i)ops.set(o.i,o);win.ops=[...ops.values()];
+  win.q=qtyOf(win);map.set(x.uid,win)}
+ /* finished on one phone but changed later on the other (e.g. restocked): the later action wins */
+ for(const x of map.values()){const fx=fin.get(x.uid);if(fx&&(x.t||0)>(fx.t||0))fin.delete(x.uid)}
  S.items=[...map.values()].filter(x=>!fin.has(x.uid)&&!gone[x.uid]);
+ /* combined takes used it all up: move it to the history */
+ for(const x of [...S.items]){const [v]=parseQty(x.q);if(v!==null&&v<=1e-9&&x.qb!==undefined&&parseQty(x.qb)[0]>0){S.items=S.items.filter(y=>y!==x);x.fin=fmtD(new Date());x.t=Date.now();fin.set(x.uid,x)}}
  S.finished=[...fin.values()].filter(x=>!gone[x.uid]).sort((a,b)=>(toTime(b.fin)||0)-(toTime(a.fin)||0));
  const sh=new Map();for(const x of [...S.shop,...(R.shop||[])]){if(!x)continue;const k=nm(x).toLowerCase();const m=sh.get(k);sh.set(k,m?Object.assign({},m,{done:m.done||x.done}):x)}
  S.shop=[...sh.values()].filter(x=>!(x.uid&&gone[x.uid]));
@@ -1051,8 +1093,10 @@ function takeItem(id,raw){
  const [cv]=parseQty(raw),[nv,unit]=parseQty(it.q);
  if(cv!==null&&nv!==null){const rem=nv-cv;
   it.t=Date.now();const [n0]=parseQty(it.q0||it.q);if(it.pr>0&&n0>0)bump('u',it.pr*Math.min(cv,nv)/n0);
+  if(it.qb===undefined){it.qb=it.q;it.qbt=0;it.ops=[]}
+  it.ops.push({i:newUid(),d:Math.min(cv,nv),t:Date.now()});it.q=qtyOf(it);
   if(rem<=1e-9){it.q='0'+(unit?' '+unit:'');finishItem(id)}
-  else{it.q=fmtNum(rem)+(unit?' '+unit:'');toast(f(T.tTake,{n:nm(it),q:it.q}))}}
+  else toast(f(T.tTake,{n:nm(it),q:it.q}))}
  else if(ALL_WORDS.includes(raw.toLowerCase()))finishItem(id);
  else return toast(T.badQty);
  render();
@@ -1158,7 +1202,7 @@ app.addEventListener('submit',e=>{
   const loc=$('aP').value;let exp=parseDate($('aE').value);
   if(!exp){const d=sugDays(n,loc);if(d)exp=fmtD(addDays(d))}
   const pr=parseFloat(String($('aR').value).replace(',','.').replace(/[^\d.]/g,''));
-  S.items.push({id:S.nextId++,uid:newUid(),t:Date.now(),n,q,q0:q,pr:pr>0?pr:undefined,loc,date:parseDate($('aD').value,true),exp});
+  S.items.push({id:S.nextId++,uid:newUid(),t:Date.now(),qb:q,qbt:0,ops:[],n,q,q0:q,pr:pr>0?pr:undefined,loc,date:parseDate($('aD').value,true),exp});
   close();S.loc=loc;S.q='';render();toast(f(T.tAdd,{n}))}
  if(fm.id==='rqF')return searchRecipes($('rqIn').value);
  if(fm.id==='myF')return saveMyRec(fm.dataset.uid);
