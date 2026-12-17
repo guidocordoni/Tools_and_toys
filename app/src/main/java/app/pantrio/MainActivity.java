@@ -30,10 +30,28 @@ import com.android.billingclient.api.Purchase;
 import com.android.billingclient.api.QueryProductDetailsParams;
 import com.android.billingclient.api.QueryPurchasesParams;
 
+import com.google.android.gms.nearby.Nearby;
+import com.google.android.gms.nearby.connection.AdvertisingOptions;
+import com.google.android.gms.nearby.connection.ConnectionInfo;
+import com.google.android.gms.nearby.connection.ConnectionLifecycleCallback;
+import com.google.android.gms.nearby.connection.ConnectionResolution;
+import com.google.android.gms.nearby.connection.ConnectionsClient;
+import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo;
+import com.google.android.gms.nearby.connection.DiscoveryOptions;
+import com.google.android.gms.nearby.connection.EndpointDiscoveryCallback;
+import com.google.android.gms.nearby.connection.Payload;
+import com.google.android.gms.nearby.connection.PayloadCallback;
+import com.google.android.gms.nearby.connection.PayloadTransferUpdate;
+import com.google.android.gms.nearby.connection.Strategy;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.Random;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -48,6 +66,8 @@ public class MainActivity extends Activity {
     private static final String UA = "Pantrio/" + BuildConfig.VERSION_NAME + " (Android; https://github.com/guidocordoni)";
     private WebView web;
     private String pendingCsv;
+    private static final int REQ_OPEN_FILE = 43;
+    private static final int REQ_NEARBY_PERMS = 9;
 
     /* ---------- Google Play Billing ----------
      * Play Console setup: one subscription with product id "pantrio_pro",
@@ -181,11 +201,30 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** An offer tagged "winback" in Play Console (developer-determined eligibility): shown only to former subscribers. */
+    private ProductDetails.SubscriptionOfferDetails winbackOffer() {
+        if (proDetails == null || proDetails.getSubscriptionOfferDetails() == null) return null;
+        for (ProductDetails.SubscriptionOfferDetails o : proDetails.getSubscriptionOfferDetails()) {
+            if (o.getOfferTags() != null && o.getOfferTags().contains("winback")) return o;
+        }
+        return null;
+    }
+
     private synchronized void productQueryDone() {
         if (--pendingQueries > 0) return;
         JSONArray all = new JSONArray();
         for (int i = 0; i < subOffers.length(); i++) all.put(subOffers.opt(i));
         if (lifeOffer != null) all.put(lifeOffer);
+        ProductDetails.SubscriptionOfferDetails wb = winbackOffer();
+        if (wb != null) {
+            try {
+                List<ProductDetails.PricingPhase> ph = wb.getPricingPhases().getPricingPhaseList();
+                all.put(new JSONObject().put("plan", "winback").put("base", wb.getBasePlanId())
+                        .put("price", ph.get(0).getFormattedPrice()).put("micros", ph.get(0).getPriceAmountMicros())
+                        .put("after", ph.get(ph.size() - 1).getFormattedPrice()).put("trialDays", 0));
+            } catch (Exception ignored) {
+            }
+        }
         sendBilling(all.length() > 0, all);
     }
 
@@ -195,6 +234,7 @@ public class MainActivity extends Activity {
         ProductDetails.SubscriptionOfferDetails base = null, withOffer = null;
         for (ProductDetails.SubscriptionOfferDetails o : proDetails.getSubscriptionOfferDetails()) {
             if (!basePlan.equals(o.getBasePlanId())) continue;
+            if (o.getOfferTags() != null && o.getOfferTags().contains("winback")) continue;
             if (o.getOfferId() == null) base = o; else if (withOffer == null) withOffer = o;
         }
         return withOffer != null ? withOffer : base;
@@ -296,14 +336,64 @@ public class MainActivity extends Activity {
         /** CSV export: lets the user choose where to save the file. */
         @JavascriptInterface
         public void saveCsv(String csv) {
+            saveFile("pantrio.csv", "text/csv", csv);
+        }
+
+        /** Lets the user choose where to save a file (CSV export, JSON backup). */
+        @JavascriptInterface
+        public void saveFile(String name, String mime, String content) {
             runOnUiThread(() -> {
-                pendingCsv = csv;
+                pendingCsv = content;
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("text/csv");
-                i.putExtra(Intent.EXTRA_TITLE, "pantrio.csv");
+                i.setType(mime);
+                i.putExtra(Intent.EXTRA_TITLE, name);
                 startActivityForResult(i, REQ_SAVE_CSV);
             });
+        }
+
+        /** Opens a file chosen by the user (backup restore); text goes to window.pantrioOpened. */
+        @JavascriptInterface
+        public void openFile() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                startActivityForResult(i, REQ_OPEN_FILE);
+            });
+        }
+
+        /** Android share sheet, e.g. to send a gift code. */
+        @JavascriptInterface
+        public void share(String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, null));
+            });
+        }
+
+        /** Google Play promo code redemption page. */
+        @JavascriptInterface
+        public void redeem(String code) {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
+                            "https://play.google.com/redeem?code=" + URLEncoder.encode(code, "UTF-8"))));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void syncStart(String json) {
+            runOnUiThread(() -> startSync(json));
+        }
+
+        @JavascriptInterface
+        public void syncStop() {
+            runOnUiThread(() -> stopSync());
         }
 
         /** GET request for TheMealDB and Open Food Facts only. Result goes to window.pantrioHttp(id, status, body). */
@@ -358,7 +448,7 @@ public class MainActivity extends Activity {
                             .build());
                     return;
                 }
-                ProductDetails.SubscriptionOfferDetails o = pickOffer(plan);
+                ProductDetails.SubscriptionOfferDetails o = "winback".equals(plan) ? winbackOffer() : pickOffer(plan);
                 if (proDetails == null || o == null) {
                     js("window.pantrioBuyError && window.pantrioBuyError()");
                     return;
@@ -436,9 +526,185 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* ---------- Nearby sync (Bluetooth / Wi-Fi Direct via Google Play services) ---------- */
+    private static final String SERVICE_ID = "app.pantrio.sync";
+    private ConnectionsClient nearby;
+    private String syncData, peer, peerName, pendingSyncData;
+    private boolean sent, received;
+    private long sentId = 0;
+    private final int myToken = new Random().nextInt(1000000);
+
+    private String[] nearbyPerms() {
+        if (Build.VERSION.SDK_INT >= 33) return new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE,
+                Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.NEARBY_WIFI_DEVICES};
+        if (Build.VERSION.SDK_INT >= 31) return new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE,
+                Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.ACCESS_FINE_LOCATION};
+        return new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
+    }
+
+    private boolean hasNearbyPerms() {
+        for (String p : nearbyPerms()) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;
+        return true;
+    }
+
+    private void syncState(String state, String info) {
+        js("window.pantrioSync && window.pantrioSync(" + JSONObject.quote(state) + "," + JSONObject.quote(info == null ? "" : info) + ")");
+    }
+
+    private void startSync(String json) {
+        if (!hasNearbyPerms()) {
+            pendingSyncData = json;
+            requestPermissions(nearbyPerms(), REQ_NEARBY_PERMS);
+            return;
+        }
+        stopSync();
+        syncData = json;
+        sent = received = false;
+        peer = null;
+        nearby = Nearby.getConnectionsClient(this);
+        String me = Build.MODEL + "|" + myToken;
+        nearby.startAdvertising(me, SERVICE_ID, lifecycle,
+                        new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_POINT_TO_POINT).build())
+                .addOnFailureListener(e -> syncState("error", e.getMessage()));
+        nearby.startDiscovery(SERVICE_ID, new EndpointDiscoveryCallback() {
+                    @Override
+                    public void onEndpointFound(String id, DiscoveredEndpointInfo info) {
+                        // only one side asks to connect: the one with the larger token
+                        int other = tokenOf(info.getEndpointName());
+                        if (peer == null && myToken > other) nearby.requestConnection(me, id, lifecycle);
+                    }
+
+                    @Override
+                    public void onEndpointLost(String id) {
+                    }
+                }, new DiscoveryOptions.Builder().setStrategy(Strategy.P2P_POINT_TO_POINT).build())
+                .addOnFailureListener(e -> syncState("error", e.getMessage()));
+        syncState("searching", "");
+    }
+
+    private static int tokenOf(String name) {
+        try {
+            return Integer.parseInt(name.substring(name.lastIndexOf('|') + 1));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static String nameOf(String name) {
+        int i = name.lastIndexOf('|');
+        return i > 0 ? name.substring(0, i) : name;
+    }
+
+    private void stopSync() {
+        if (nearby == null) return;
+        nearby.stopAdvertising();
+        nearby.stopDiscovery();
+        nearby.stopAllEndpoints();
+    }
+
+    private final ConnectionLifecycleCallback lifecycle = new ConnectionLifecycleCallback() {
+        @Override
+        public void onConnectionInitiated(String id, ConnectionInfo info) {
+            if (peer != null && !peer.equals(id)) {
+                nearby.rejectConnection(id);
+                return;
+            }
+            peer = id;
+            peerName = nameOf(info.getEndpointName());
+            nearby.acceptConnection(id, payloadCallback);
+        }
+
+        @Override
+        public void onConnectionResult(String id, ConnectionResolution result) {
+            if (!result.getStatus().isSuccess()) {
+                if (id.equals(peer)) peer = null;
+                return;
+            }
+            nearby.stopAdvertising();
+            nearby.stopDiscovery();
+            syncState("connected", peerName);
+            Payload p = Payload.fromStream(new ByteArrayInputStream(syncData.getBytes(StandardCharsets.UTF_8)));
+            sentId = p.getId();
+            nearby.sendPayload(id, p);
+        }
+
+        @Override
+        public void onDisconnected(String id) {
+            if (!(sent && received)) syncState("error", "");
+            peer = null;
+        }
+    };
+
+    private final PayloadCallback payloadCallback = new PayloadCallback() {
+        @Override
+        public void onPayloadReceived(String id, Payload payload) {
+            if (payload.getType() != Payload.Type.STREAM || payload.asStream() == null) return;
+            InputStream in = payload.asStream().asInputStream();
+            new Thread(() -> {
+                try {
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                    in.close();
+                    syncState("data", new String(bo.toByteArray(), StandardCharsets.UTF_8));
+                    received = true;
+                    runOnUiThread(() -> finishSyncIfDone());
+                } catch (Exception e) {
+                    syncState("error", "");
+                }
+            }).start();
+        }
+
+        @Override
+        public void onPayloadTransferUpdate(String id, PayloadTransferUpdate update) {
+            if (update.getPayloadId() == sentId && update.getStatus() == PayloadTransferUpdate.Status.SUCCESS) {
+                sent = true;
+                finishSyncIfDone();
+            } else if (update.getPayloadId() == sentId && update.getStatus() == PayloadTransferUpdate.Status.FAILURE) {
+                syncState("error", "");
+            }
+        }
+    };
+
+    private void finishSyncIfDone() {
+        if (!(sent && received)) return;
+        syncState("done", "");
+        // give the other phone a moment to finish reading before closing the link
+        web.postDelayed(this::stopSync, 3000);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_NEARBY_PERMS) return;
+        if (hasNearbyPerms() && pendingSyncData != null) {
+            String d = pendingSyncData;
+            pendingSyncData = null;
+            startSync(d);
+        } else {
+            pendingSyncData = null;
+            syncState("perm", "");
+        }
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_OPEN_FILE) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                try (InputStream in = getContentResolver().openInputStream(data.getData())) {
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while (in != null && (n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                    String text = new String(bo.toByteArray(), StandardCharsets.UTF_8);
+                    web.evaluateJavascript("window.pantrioOpened && window.pantrioOpened(" + JSONObject.quote(text) + ")", null);
+                } catch (Exception ignored) {
+                }
+            }
+            return;
+        }
         if (requestCode != REQ_SAVE_CSV) return;
         boolean ok = false;
         if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingCsv != null) {

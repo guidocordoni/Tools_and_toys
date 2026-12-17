@@ -100,6 +100,12 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .bt{background:var(--green);color:#fff}
 .bf{background:none;border:1px solid var(--line)!important;color:var(--ink)}
 .bx{padding:8px 10px!important;color:var(--tom)!important}
+.nm{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.nm:hover b{text-decoration:underline}
+.danger{color:var(--tom)!important;border-color:var(--tom)!important}
+.status{font-weight:800;min-height:24px;margin:8px 0}
+.winc{background:var(--green);color:#fff;border-radius:16px;padding:14px;margin:6px 0 12px}
+.winc b{display:block;font-size:18px}.winc p{margin:4px 0 10px;color:#c9e2d5;font-size:14px}
 .st{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
 .st h3{margin:0 0 8px;font-size:16px}
 .sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:8px 0}
@@ -409,6 +415,19 @@ nTitle:"Pantrio：{n} 种快过期",nToday:"今天",nTomorrow:"明天",nIn:"{n} 
 food2:{rice:"米",ham:"火腿",fish:"鱼",butter:"黄油",cream:"奶油",salad:"生菜",cheese:"奶酪"}}
 };
 for(const k in NEW){const n=NEW[k];Object.assign(L[k].food,n.food2);delete n.food2;Object.assign(L[k],n)}
+/* v0.6: edit, backup, nearby sync, gifts, win-back */
+const NEW2={
+it:{editT:"Modifica alimento",save2:"Salva modifiche",del:"Elimina",tEdit:"{n} modificato",tDel:"{n} eliminato",dataT:"I tuoi dati",backup:"Salva backup",backupP:"Salva tutti i tuoi dati in un file JSON, per non perderli o per passarli a un altro telefono.",restore:"Ripristina backup",restoreP:"Scegli un file di backup Pantrio o un freezer.json. I dati attuali vengono sostituiti.",pickFile:"Scegli file",orPaste:"oppure incolla qui il contenuto",restoreOk:"Backup ripristinato: {n} alimenti",syncT:"Sincronizza con un telefono vicino",syncP:"Apri questa schermata anche sull'altro telefono e tienili vicini. Gli alimenti vengono uniti su entrambi.",syncStart:"Avvia",syncing:"Cerco l'altro telefono...",syncFound:"Collegato a {n}: scambio i dati...",syncDone:"Sincronizzazione completata: {a} alimenti in totale",syncErr:"Sincronizzazione non riuscita, riprova",syncPerm:"Pantrio ha bisogno del permesso per i dispositivi vicini",syncPro:"La sincronizzazione è inclusa in Pro",stop:"Interrompi",cmpSync:"Sincronizzazione tra telefoni vicini",redeem:"Hai un codice regalo?",redeemPh:"Codice",redeemBtn:"Riscatta",winT:"Bentornato in Pantrio!",winP:"Ci sei mancato: torna in Pro con un prezzo speciale.",winBtn:"Vedi l'offerta",winOffer:"Offerta di ritorno",giftMsg:"Ti regalo Pantrio Pro a vita! Installa Pantrio dal Play Store, apri Pro > Hai un codice regalo? e inserisci: {c}",giftT:"Regala Pro",giftP:"Crea i codici in Play Console > Promozioni per il prodotto pantrio_lifetime (fino a 500 a trimestre). Incollane uno qui e condividilo.",giftShare:"Condividi"},
+en:{editT:"Edit item",save2:"Save changes",del:"Delete",tEdit:"{n} updated",tDel:"{n} deleted",dataT:"Your data",backup:"Save backup",backupP:"Save all your data to a JSON file, so you never lose it or can move it to another phone.",restore:"Restore backup",restoreP:"Choose a Pantrio backup file or a freezer.json. Current data will be replaced.",pickFile:"Choose file",orPaste:"or paste the contents here",restoreOk:"Backup restored: {n} items",syncT:"Sync with a nearby phone",syncP:"Open this screen on the other phone too and keep them close. Items are merged on both.",syncStart:"Start",syncing:"Looking for the other phone...",syncFound:"Connected to {n}: exchanging data...",syncDone:"Sync complete: {a} items in total",syncErr:"Sync failed, try again",syncPerm:"Pantrio needs the nearby devices permission",syncPro:"Sync is included in Pro",stop:"Stop",cmpSync:"Sync between nearby phones",redeem:"Got a gift code?",redeemPh:"Code",redeemBtn:"Redeem",winT:"Welcome back to Pantrio!",winP:"We missed you: come back to Pro at a special price.",winBtn:"See the offer",winOffer:"Welcome-back offer",giftMsg:"I'm giving you Pantrio Pro for life! Install Pantrio from the Play Store, open Pro > Got a gift code? and enter: {c}",giftT:"Gift Pro",giftP:"Create codes in Play Console > Promotions for the product pantrio_lifetime (up to 500 a quarter). Paste one here and share it.",giftShare:"Share"},
+es:{editT:"Editar alimento",save2:"Guardar cambios",del:"Eliminar",tEdit:"{n} actualizado",tDel:"{n} eliminado",dataT:"Tus datos",backup:"Guardar copia",backupP:"Guarda todos tus datos en un archivo JSON para no perderlos o pasarlos a otro teléfono.",restore:"Restaurar copia",restoreP:"Elige una copia de Pantrio o un freezer.json. Los datos actuales se sustituyen.",pickFile:"Elegir archivo",orPaste:"o pega aquí el contenido",restoreOk:"Copia restaurada: {n} alimentos",syncT:"Sincronizar con un teléfono cercano",syncP:"Abre esta pantalla también en el otro teléfono y mantenlos cerca. Los alimentos se unen en ambos.",syncStart:"Empezar",syncing:"Buscando el otro teléfono...",syncFound:"Conectado a {n}: intercambiando datos...",syncDone:"Sincronización completada: {a} alimentos en total",syncErr:"La sincronización falló, inténtalo de nuevo",syncPerm:"Pantrio necesita el permiso de dispositivos cercanos",syncPro:"La sincronización está incluida en Pro",stop:"Detener",cmpSync:"Sincronización entre teléfonos cercanos",redeem:"¿Tienes un código regalo?",redeemPh:"Código",redeemBtn:"Canjear",winT:"¡Bienvenido de nuevo a Pantrio!",winP:"Te echamos de menos: vuelve a Pro con un precio especial.",winBtn:"Ver la oferta",winOffer:"Oferta de regreso",giftMsg:"¡Te regalo Pantrio Pro de por vida! Instala Pantrio desde Play Store, abre Pro > ¿Tienes un código regalo? e introduce: {c}"},
+fr:{editT:"Modifier l'aliment",save2:"Enregistrer",del:"Supprimer",tEdit:"{n} modifié",tDel:"{n} supprimé",dataT:"Vos données",backup:"Sauvegarder",backupP:"Enregistrez toutes vos données dans un fichier JSON pour ne rien perdre ou les passer à un autre téléphone.",restore:"Restaurer",restoreP:"Choisissez une sauvegarde Pantrio ou un freezer.json. Les données actuelles seront remplacées.",pickFile:"Choisir un fichier",orPaste:"ou collez le contenu ici",restoreOk:"Sauvegarde restaurée : {n} aliments",syncT:"Synchroniser avec un téléphone proche",syncP:"Ouvrez aussi cet écran sur l'autre téléphone et gardez-les proches. Les aliments sont fusionnés sur les deux.",syncStart:"Démarrer",syncing:"Recherche de l'autre téléphone...",syncFound:"Connecté à {n} : échange des données...",syncDone:"Synchronisation terminée : {a} aliments au total",syncErr:"Échec de la synchronisation, réessayez",syncPerm:"Pantrio a besoin de l'autorisation appareils à proximité",syncPro:"La synchronisation est incluse dans Pro",stop:"Arrêter",cmpSync:"Synchronisation entre téléphones proches",redeem:"Vous avez un code cadeau ?",redeemPh:"Code",redeemBtn:"Utiliser",winT:"Bon retour sur Pantrio !",winP:"Vous nous avez manqué : revenez à Pro à un prix spécial.",winBtn:"Voir l'offre",winOffer:"Offre de retour",giftMsg:"Je t'offre Pantrio Pro à vie ! Installe Pantrio depuis le Play Store, ouvre Pro > Vous avez un code cadeau ? et saisis : {c}"},
+de:{editT:"Lebensmittel bearbeiten",save2:"Speichern",del:"Löschen",tEdit:"{n} geändert",tDel:"{n} gelöscht",dataT:"Deine Daten",backup:"Backup speichern",backupP:"Speichere alle Daten in einer JSON-Datei, damit nichts verloren geht oder du sie auf ein anderes Handy bringst.",restore:"Backup wiederherstellen",restoreP:"Wähle ein Pantrio-Backup oder eine freezer.json. Die aktuellen Daten werden ersetzt.",pickFile:"Datei wählen",orPaste:"oder Inhalt hier einfügen",restoreOk:"Backup wiederhergestellt: {n} Lebensmittel",syncT:"Mit einem Handy in der Nähe synchronisieren",syncP:"Öffne diese Ansicht auch auf dem anderen Handy und halte beide nah beieinander. Die Lebensmittel werden auf beiden zusammengeführt.",syncStart:"Starten",syncing:"Suche das andere Handy...",syncFound:"Verbunden mit {n}: Daten werden ausgetauscht...",syncDone:"Synchronisierung fertig: {a} Lebensmittel insgesamt",syncErr:"Synchronisierung fehlgeschlagen, bitte erneut versuchen",syncPerm:"Pantrio braucht die Berechtigung für Geräte in der Nähe",syncPro:"Die Synchronisierung ist in Pro enthalten",stop:"Stoppen",cmpSync:"Sync zwischen Handys in der Nähe",redeem:"Hast du einen Geschenkcode?",redeemPh:"Code",redeemBtn:"Einlösen",winT:"Willkommen zurück bei Pantrio!",winP:"Wir haben dich vermisst: komm zu einem Sonderpreis zurück zu Pro.",winBtn:"Angebot ansehen",winOffer:"Willkommensangebot",giftMsg:"Ich schenke dir Pantrio Pro für immer! Installiere Pantrio aus dem Play Store, öffne Pro > Hast du einen Geschenkcode? und gib ein: {c}"},
+pt:{editT:"Editar alimento",save2:"Guardar alterações",del:"Eliminar",tEdit:"{n} atualizado",tDel:"{n} eliminado",dataT:"Os teus dados",backup:"Guardar cópia",backupP:"Guarda todos os teus dados num ficheiro JSON para não os perderes ou passares para outro telemóvel.",restore:"Restaurar cópia",restoreP:"Escolhe uma cópia do Pantrio ou um freezer.json. Os dados atuais são substituídos.",pickFile:"Escolher ficheiro",orPaste:"ou cola aqui o conteúdo",restoreOk:"Cópia restaurada: {n} alimentos",syncT:"Sincronizar com um telemóvel próximo",syncP:"Abre este ecrã também no outro telemóvel e mantém-nos perto. Os alimentos são juntados em ambos.",syncStart:"Iniciar",syncing:"À procura do outro telemóvel...",syncFound:"Ligado a {n}: a trocar dados...",syncDone:"Sincronização concluída: {a} alimentos no total",syncErr:"A sincronização falhou, tenta outra vez",syncPerm:"O Pantrio precisa da permissão de dispositivos próximos",syncPro:"A sincronização está incluída no Pro",stop:"Parar",cmpSync:"Sincronização entre telemóveis próximos",redeem:"Tens um código de oferta?",redeemPh:"Código",redeemBtn:"Resgatar",winT:"Bem-vindo de volta ao Pantrio!",winP:"Sentimos a tua falta: volta ao Pro com um preço especial.",winBtn:"Ver a oferta",winOffer:"Oferta de regresso",giftMsg:"Ofereço-te o Pantrio Pro vitalício! Instala o Pantrio pela Play Store, abre Pro > Tens um código de oferta? e escreve: {c}"},
+zh:{editT:"编辑食物",save2:"保存修改",del:"删除",tEdit:"{n} 已修改",tDel:"{n} 已删除",dataT:"你的数据",backup:"保存备份",backupP:"把所有数据保存为 JSON 文件，以免丢失，也可以转到另一部手机。",restore:"恢复备份",restoreP:"选择 Pantrio 备份文件或 freezer.json。当前数据将被替换。",pickFile:"选择文件",orPaste:"或在此粘贴内容",restoreOk:"已恢复备份：{n} 种食物",syncT:"与附近的手机同步",syncP:"在另一部手机上也打开此页面，并把两部手机放近。两边的食物会合并。",syncStart:"开始",syncing:"正在寻找另一部手机...",syncFound:"已连接 {n}：正在交换数据...",syncDone:"同步完成：共 {a} 种食物",syncErr:"同步失败，请重试",syncPerm:"Pantrio 需要附近设备权限",syncPro:"同步功能包含在 Pro 中",stop:"停止",cmpSync:"附近手机之间同步",redeem:"有礼品码吗？",redeemPh:"代码",redeemBtn:"兑换",winT:"欢迎回到 Pantrio！",winP:"我们想念你：以特价回到 Pro。",winBtn:"查看优惠",winOffer:"回归优惠",giftMsg:"送你 Pantrio Pro 永久版！从 Play 商店安装 Pantrio，打开 Pro > 有礼品码吗？并输入：{c}"}
+};
+const THEN={it:'poi {p}',en:'then {p}',es:'luego {p}',fr:'puis {p}',de:'danach {p}',pt:'depois {p}',zh:'之后 {p}'};
+for(const k in L){L[k].then=THEN[k];Object.assign(L[k],NEW2.en,NEW2[k]);const c=L[k].cmp;if(!c.some(r=>r[0]===L[k].cmpSync))c.splice(c.length-1,0,[L[k].cmpSync,'—','✓'])}
+
 
 </script>
 
@@ -465,6 +484,9 @@ const locName=l=>T.locs[LOCS.indexOf(l)]||l;
 const sample=()=>{const it=[['milk','frigo','1 L',-2,1,1.3],['spin','frigo','250 g',-3,0,1.9],['yog','frigo','500 g',-4,3,2.2],['chick','frigo','400 g',-1,2,4.5],['mozz','frigo','2',-2,4,1.8],['eggs','frigo','6',-5,9,2.1],['peas','freezer','450 g',-30,120,1.5],['saus','freezer','6',-12,60,3.9],['bread','dispensa','400 g',-1,5,1.4],['pasta','dispensa','1000 g',-20,240,1.6],['tom','dispensa','800 g',-20,400,1.8]];
  return it.map(([k,loc,q,a,e,pr],i)=>({id:i+1,k,q,q0:q,pr,loc,date:fmtD(addDays(a)),exp:fmtD(addDays(e))}))};
 const monKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const newUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function ensureUids(){for(const a of [S.items,S.finished,S.shop])for(const x of a||[]){if(!x.uid)x.uid=newUid();if(!x.t)x.t=Date.now()}S.gone=S.gone||{}}
+function renumber(){let n=1;for(const x of [...S.items,...S.finished])x.id=n++;S.nextId=n}
 const prevKey=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return monKey(d)};
 const pickLang=()=>{const l=(navigator.language||'it').slice(0,2).toLowerCase();return LANGS.includes(l)?l:'en'};
 const fresh=lang=>({v:2,demo:true,items:sample(),finished:[{id:20,k:'cof',q:'0 g',loc:'dispensa',date:fmtD(addDays(-25)),exp:'',fin:fmtD(addDays(-1))}],nextId:21,st:{[monKey()]:{u:9.8,w:1.3,nu:6,nw:1},[prevKey()]:{u:38.5,w:6.2,nu:24,nw:3}},notif:true,tab:'inv',view:'list',loc:'frigo',sort:'exp',q:'',pro:false,trialDays:0,shop:[{k:'ban',done:false},{k:'cof',done:false}],plan:'year',lang:lang||pickLang()});
@@ -525,7 +547,7 @@ function vList(){
  list.sort(S.sort==='new'?(a,b)=>(toTime(b.date)||0)-(toTime(a.date)||0):(a,b)=>inv(toTime(a.exp))-inv(toTime(b.exp))||(toTime(a.date)||0)-(toTime(b.date)||0));
  const none=!S.items.some(i=>i.loc===S.loc);
  $('list').innerHTML=list.length?list.map(i=>{const d=daysLeft(i);const badge=d===null?'':`<span class="due ${d<=1?'d0':d<=3?'d1':'d2'}">${d<0?T.expired:d===0?T.today:d===1?T.tomorrow:d<=7?f(T.days,{n:d}):showD(i.exp)}</span>`;
- return `<div class="card"><div class="ch"><div class="it"><b>${esc(nm(i))}</b><small><span class="q">${esc(i.q)}</span> · ${f(T.added,{d:showD(i.date)})}</small></div>${badge}</div>
+ return `<div class="card"><div class="ch"><button class="it nm" data-edit="${i.id}" aria-label="${T.editT}: ${esc(nm(i))}"><b>${esc(nm(i))}</b><small><span class="q">${esc(i.q)}</span>${i.pr>0?' · '+money(i.pr):''} · ${f(T.added,{d:showD(i.date)})}</small></button>${badge}</div>
  <form class="take" data-take="${i.id}"><input name="t" placeholder="${T.takePh}" aria-label="${T.takePh} · ${esc(nm(i))}" autocomplete="off" inputmode="decimal"><button class="bt">${T.take}</button><button type="button" class="bf" data-fin="${i.id}">${T.finish}</button><button type="button" class="bf bx" data-bin="${i.id}" aria-label="${T.thrown} · ${esc(nm(i))}" title="${T.thrown}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></form></div>`}).join('')
  :`<p class="empty">${none?T.empty:T.noMatch}</p>`;
 }
@@ -656,16 +678,19 @@ function vPro(){
  ${btn}
  <div class="sec">${T.settings}</div>
  <label class="tog"><input type="checkbox" id="notifT" ${S.pro&&S.notif!==false?'checked':''}><span>${T.notif}${S.pro?'':' · Pro'}${isApp?'':' · '+T.notifApp}</span></label>
- <div class="set"><button class="btn ghost w" id="impO">${T.imp}</button><button class="btn ghost w" id="reload">${T.reload}</button>${S.owner?'':`<button class="lnk" id="ownerO">${T.owner}</button>`}</div>`;
+ ${S.pro?'':`<div class="sec">${T.redeem}</div><form class="row" id="rdF"><input id="rdC" placeholder="${T.redeemPh}" aria-label="${T.redeem}" autocomplete="off" autocapitalize="characters"><button class="btn ghost">${T.redeemBtn}</button></form>`}
+ ${S.owner?`<div class="sec">${T.giftT}</div><p style="font-size:13px;color:var(--soft);margin:0 0 6px">${T.giftP}</p><form class="row" id="gfF"><input id="gfC" placeholder="${T.redeemPh}" aria-label="${T.giftT}" autocomplete="off"><button class="btn">${T.giftShare}</button></form>`:''}
+ <div class="sec">${T.dataT}</div>
+ <div class="set" style="margin-top:6px"><button class="btn ghost w" id="syncO">${T.syncT}${S.pro?'':' · Pro'}</button><div class="two"><button class="btn ghost" id="bkSave">${T.backup}</button><button class="btn ghost" id="bkLoad">${T.restore}</button></div><button class="btn ghost w" id="impO">${T.imp}</button><button class="btn ghost w" id="reload">${T.reload}</button>${S.owner?'':`<button class="lnk" id="ownerO">${T.owner}</button>`}</div>`;
 }
 function sheet(html){$('sh').innerHTML=html;$('sheet').classList.add('on');const x=$('sh').querySelector('input:not([type=hidden]),textarea');x&&x.focus()}
-function close(){$('sheet').classList.remove('on')}
+function close(){$('sheet').classList.remove('on');if(syncing){syncing=false;const B=bridge();B&&B.syncStop&&B.syncStop()}}
 let BILL={available:false,offers:[]};
-window.pantrioBilling=st=>{BILL=st||{available:false,offers:[]};if(S&&$('sheet').classList.contains('on')&&$('buyArea'))paywall($('pwT').dataset.r||'')};
-window.pantrioEntitlement=(active,kind)=>{const was=S.storePro;S.storePro=!!active;S.storeKind=active?(kind||'sub'):'';
+window.pantrioBilling=st=>{BILL=st||{available:false,offers:[]};setTimeout(maybeWinback,400);if(S&&$('sheet').classList.contains('on')&&$('buyArea'))paywall($('pwT').dataset.r||'')};
+window.pantrioEntitlement=(active,kind)=>{const was=S.storePro;S.storePro=!!active;S.storeKind=active?(kind||'sub'):'';if(active&&S.storeKind==='sub')S.everSub=true;
  if(active&&!was&&S.pendingTrial>0&&S.storeKind==='sub')S.storeTrialEnd=fmtD(addDays(S.pendingTrial));
  if(!active||S.storeKind==='life')S.storeTrialEnd='';S.pendingTrial=0;
- syncPro();render();if(active&&!was){close();toast(S.storeKind==='life'?T.lifeOn:T.thanks)}};
+ syncPro();render();if(active&&!was){close();toast(S.storeKind==='life'?T.lifeOn:T.thanks)}if(!active)setTimeout(maybeWinback,400)};
 window.pantrioBuyError=()=>toast(T.netErr);
 function paywall(reason){
  const ok=isApp&&BILL.available&&BILL.offers.length>0;
@@ -734,6 +759,94 @@ function addForm(){
  <button class="btn w">${T.saveInv}</button>
  <button type="button" class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button></form>`);
 }
+function editForm(id){
+ const it=S.items.find(i=>i.id===id);if(!it)return;
+ sheet(`<h3>${T.editT}</h3><form id="editF" data-id="${id}">
+ <label class="fld">${T.fName}<input id="eN" required value="${esc(nm(it))}" autocomplete="off"></label>
+ <div class="two"><label class="fld">${T.fQty}<input id="eQ" required value="${esc(it.q)}" autocomplete="off"></label>
+ <label class="fld">${T.fWhere}<select id="eP">${LOCS.map(l=>`<option value="${l}" ${l===it.loc?'selected':''}>${locName(l)}</option>`).join('')}</select></label></div>
+ <div class="two"><label class="fld">${T.fDate}<input id="eD" value="${esc(it.date)}" inputmode="numeric" autocomplete="off"></label>
+ <label class="fld">${T.fExp}<input id="eE" value="${esc(it.exp||'')}" inputmode="numeric" autocomplete="off"></label></div>
+ <label class="fld">${T.fPrice}<input id="eR" inputmode="decimal" value="${it.pr>0?String(it.pr).replace('.',','):''}" autocomplete="off"></label>
+ <button class="btn w">${T.save2}</button>
+ <div class="two" style="margin-top:8px"><button type="button" class="btn ghost danger" id="delItem">${T.del}</button><button type="button" class="btn ghost" id="closeS">${T.cancel}</button></div></form>`);
+}
+function saveEdit(id){
+ const it=S.items.find(i=>i.id===id);if(!it)return close();
+ const n=$('eN').value.trim(),q=$('eQ').value.trim();if(!n||!q)return;
+ if(n!==nm(it)){it.n=n;delete it.k}
+ if(q!==it.q){const [a]=parseQty(q),[b]=parseQty(it.q0||it.q);if(a!==null&&(b===null||a>b))it.q0=q;it.q=q}
+ it.loc=$('eP').value;it.date=parseDate($('eD').value,true);it.exp=parseDate($('eE').value);
+ const pr=parseFloat(String($('eR').value).replace(',','.').replace(/[^\d.]/g,''));it.pr=pr>0?pr:undefined;
+ it.t=Date.now();close();S.loc=it.loc;render();toast(f(T.tEdit,{n:nm(it)}));
+}
+function deleteItem(id){const i=S.items.findIndex(x=>x.id===id);if(i<0)return;const it=S.items.splice(i,1)[0];S.gone=S.gone||{};S.gone[it.uid]=Date.now();close();render();toast(f(T.tDel,{n:nm(it)}))}
+/* --- backup: the whole inventory as one JSON file --- */
+function backupText(){return JSON.stringify({app:'pantrio',v:2,saved:new Date().toISOString(),items:S.items,finished:S.finished,shop:S.shop,st:S.st||{},gone:S.gone||{}},null,1)}
+function backupSave(){
+ const B=bridge(),name='pantrio-backup-'+fmtD(new Date())+'.json';
+ if(B&&B.saveFile)return B.saveFile(name,'application/json',backupText());
+ sheet(`<h3>${T.backup}</h3><p>${T.backupP}</p><textarea id="csvT" readonly aria-label="JSON">${esc(backupText())}</textarea><div class="two"><button class="btn" id="copyCsv">${T.copy}</button><button class="btn ghost" id="closeS">OK</button></div>`);
+}
+function restoreSheet(){
+ const B=bridge();
+ sheet(`<h3>${T.restore}</h3><p>${T.restoreP}</p>${B&&B.openFile?`<button class="btn w" id="pickFile">${T.pickFile}</button><p style="margin:10px 0 4px">${T.orPaste}</p>`:''}
+ <textarea id="impT" aria-label="JSON" placeholder='{"app":"pantrio", ...}'></textarea><div class="two"><button class="btn" id="restGo">${T.restore}</button><button class="btn ghost" id="closeS">${T.cancel}</button></div>`);
+}
+function restoreText(txt){
+ let d;try{d=JSON.parse(txt)}catch(e){return toast(T.impErr)}
+ if(d&&d.app==='pantrio'&&Array.isArray(d.items)){
+  S.items=d.items;S.finished=Array.isArray(d.finished)?d.finished:[];S.shop=Array.isArray(d.shop)?d.shop:[];S.st=d.st||{};S.gone=d.gone||{};S.demo=false;
+  ensureUids();renumber();close();S.tab='inv';S.view='list';render();return toast(f(T.restoreOk,{n:S.items.length}));
+ }
+ importJson(txt);
+}
+window.pantrioOpened=txt=>{if(txt)restoreText(txt)};
+/* --- nearby sync: both phones send their data, each merges what it receives --- */
+let syncing=false;
+function syncSheet(){
+ if(!S.pro)return paywall(T.syncPro);
+ const B=bridge();if(!B||!B.syncStart)return toast(T.appOnly);
+ sheet(`<h3>${T.syncT}</h3><p>${T.syncP}</p><p class="status" id="syncSt" role="status"></p>
+ <div class="two"><button class="btn" id="syncGo">${T.syncStart}</button><button class="btn ghost" id="closeS">${T.stop}</button></div>`);
+}
+function syncPayload(){return JSON.stringify({app:'pantrio',v:2,items:S.items,finished:S.finished,shop:S.shop,gone:S.gone||{}})}
+function mergeRemote(R){
+ if(!R||R.app!=='pantrio')return;
+ ensureUids();
+ const gone=Object.assign({},S.gone||{},R.gone||{});
+ const fin=new Map();for(const x of [...S.finished,...(R.finished||[])])if(x&&x.uid&&!fin.has(x.uid))fin.set(x.uid,x);
+ const map=new Map();for(const x of S.items)map.set(x.uid,x);
+ for(const x of R.items||[]){if(!x||!x.uid)continue;const m=map.get(x.uid);if(!m||(x.t||0)>(m.t||0))map.set(x.uid,x)}
+ S.items=[...map.values()].filter(x=>!fin.has(x.uid)&&!gone[x.uid]);
+ S.finished=[...fin.values()].filter(x=>!gone[x.uid]).sort((a,b)=>(toTime(b.fin)||0)-(toTime(a.fin)||0));
+ const sh=new Map();for(const x of [...S.shop,...(R.shop||[])]){if(!x)continue;const k=nm(x).toLowerCase();const m=sh.get(k);sh.set(k,m?Object.assign({},m,{done:m.done||x.done}):x)}
+ S.shop=[...sh.values()];S.gone=gone;S.demo=false;renumber();
+}
+window.pantrioSync=(state,info)=>{
+ const st=$('syncSt'),set=t=>{if(st)st.textContent=t};
+ if(state==='searching')set(T.syncing);
+ else if(state==='connected')set(f(T.syncFound,{n:info||'?'}));
+ else if(state==='data'){try{mergeRemote(JSON.parse(info))}catch(e){set(T.syncErr);return}store();render()}
+ else if(state==='done'){syncing=false;set(f(T.syncDone,{a:S.items.length}));toast(f(T.syncDone,{a:S.items.length}))}
+ else if(state==='perm'){syncing=false;set(T.syncPerm)}
+ else{syncing=false;set(T.syncErr)}
+};
+/* --- gifts (owner) and redeem --- */
+function redeemCode(){const c=String($('rdC').value||'').trim().replace(/\s+/g,'');if(!c)return;const B=bridge();if(B&&B.redeem)B.redeem(c);else toast(T.appOnly)}
+function shareGift(){const c=String($('gfC').value||'').trim();if(!c)return;const msg=f(T.giftMsg,{c});const B=bridge();
+ if(B&&B.share)return B.share(msg);
+ try{navigator.clipboard.writeText(msg).then(()=>toast(T.copied)).catch(()=>toast(msg))}catch(e){toast(msg)}}
+/* --- win-back: a special offer for former subscribers --- */
+function winbackSheet(){
+ const o=(BILL.offers||[]).find(x=>x.plan==='winback');if(!o)return paywall();
+ sheet(`<h3>${T.winT}</h3><p>${T.winP}</p><div class="winc"><b>${esc(o.price)}</b><p>${T.winOffer} · ${f(T.then,{p:esc(o.after)})}</p><button class="btn w" id="winBuy">${T.subscribe}</button></div><button class="btn ghost w" id="closeS">${T.notNow}</button><p style="font-size:12px;text-align:center">${T.playNote}</p>`);
+}
+function maybeWinback(){
+ if(!isApp||S.pro||!S.everSub||!(BILL.offers||[]).some(x=>x.plan==='winback'))return;
+ const td=fmtD(new Date());if(S.winSeen===td||$('sheet').classList.contains('on'))return;
+ S.winSeen=td;store();winbackSheet();
+}
 /* value still left in an item, from its price and remaining share of the original quantity */
 function leftValue(it){if(!(it.pr>0))return 0;const [nv]=parseQty(it.q),[n0]=parseQty(it.q0||it.q);return nv!==null&&n0>0?it.pr*Math.min(1,nv/n0):it.pr}
 function bump(k,v){S.st=S.st||{};const m=S.st[monKey()]||(S.st[monKey()]={u:0,w:0,nu:0,nw:0});m[k]+=v}
@@ -742,7 +855,7 @@ function updSug(){const n=$('aN'),h=$('sugH');if(!n||!h)return;const d=sugDays(n
 function finishItem(id,thrown){
  const idx=S.items.findIndex(i=>i.id===id);if(idx<0)return;
  const it=S.items[idx];const v=leftValue(it);
- S.items.splice(idx,1);it.fin=fmtD(new Date());if(thrown)it.thrown=true;S.finished.unshift(it);
+ S.items.splice(idx,1);it.fin=fmtD(new Date());it.t=Date.now();if(thrown)it.thrown=true;S.finished.unshift(it);
  if(thrown){bump('w',v);bump('nw',1)}else{bump('u',v);bump('nu',1)}
  if(!S.shop.some(x=>!x.done&&nm(x)===nm(it)))S.shop.push(it.k?{k:it.k,done:false}:{n:it.n,done:false});
  toast(f(thrown?T.tThrown:T.tDone,{n:nm(it)}));
@@ -752,7 +865,7 @@ function takeItem(id,raw){
  raw=String(raw||'').trim();if(!raw)return toast(T.badQty);
  const [cv]=parseQty(raw),[nv,unit]=parseQty(it.q);
  if(cv!==null&&nv!==null){const rem=nv-cv;
-  const [n0]=parseQty(it.q0||it.q);if(it.pr>0&&n0>0)bump('u',it.pr*Math.min(cv,nv)/n0);
+  it.t=Date.now();const [n0]=parseQty(it.q0||it.q);if(it.pr>0&&n0>0)bump('u',it.pr*Math.min(cv,nv)/n0);
   if(rem<=1e-9){it.q='0'+(unit?' '+unit:'');finishItem(id)}
   else{it.q=fmtNum(rem)+(unit?' '+unit:'');toast(f(T.tTake,{n:nm(it),q:it.q}))}}
  else if(ALL_WORDS.includes(raw.toLowerCase()))finishItem(id);
@@ -782,7 +895,7 @@ function importJson(txt){
  let d;try{d=JSON.parse(txt)}catch(e){return toast(T.impErr)}
  if(!d||!Array.isArray(d.items))return toast(T.impErr);
  if(S.demo){S.items=[];S.finished=[];S.shop=[];S.demo=false}
- const map=x=>({id:S.nextId++,n:String(x.name||'').trim()||'?',q:String(x.quantity??'1'),loc:LOCS.includes(x.location)?x.location:'freezer',date:parseDate(x.date,true),exp:x.exp?parseDate(x.exp):'',fin:x.finished_date||''});
+ const map=x=>({id:S.nextId++,uid:newUid(),t:Date.now(),n:String(x.name||'').trim()||'?',q:String(x.quantity??'1'),loc:LOCS.includes(x.location)?x.location:'freezer',date:parseDate(x.date,true),exp:x.exp?parseDate(x.exp):'',fin:x.finished_date||''});
  const a=d.items.filter(x=>x&&typeof x==='object').map(map),b=(Array.isArray(d.finished)?d.finished:[]).filter(x=>x&&typeof x==='object').map(map);
  S.items.push(...a);S.finished.push(...b);close();S.tab='inv';S.view='list';render();toast(f(T.impOk,{n:a.length+b.length}));
 }
@@ -795,6 +908,7 @@ app.addEventListener('click',e=>{
  else if(d.loc){S.loc=d.loc;render()}
  else if(d.fin){finishItem(+d.fin);render()}
  else if(d.bin){finishItem(+d.bin,true);render()}
+ else if(d.edit)editForm(+d.edit);
  else if(d.quick){const k=d.quick;$('aN').value=T.food[k];if(!$('aQ').value)$('aQ').value=k==='eggs'?'6':'1';$('aP').value=['pasta','rice'].includes(k)?'dispensa':'frigo';updSug()}
  else if(d.pay)paywall();
  else if(d.meal)openMeal(d.meal);
@@ -806,6 +920,14 @@ app.addEventListener('click',e=>{
   case 'toHist':S.view='hist';render();$('scr').scrollTop=0;break;
   case 'histBack':S.view='list';render();break;
   case 'toCsv':csvSheet();break;
+  case 'delItem':deleteItem(+$('editF').dataset.id);break;
+  case 'bkSave':backupSave();break;
+  case 'bkLoad':restoreSheet();break;
+  case 'pickFile':bridge().openFile();break;
+  case 'restGo':restoreText($('impT').value);break;
+  case 'syncO':syncSheet();break;
+  case 'syncGo':syncing=true;$('syncSt').textContent=T.syncing;bridge().syncStart(syncPayload());break;
+  case 'winBuy':bridge()&&bridge().buy&&bridge().buy('winback');break;
   case 'toStats':S.view='stats';render();$('scr').scrollTop=0;break;
   case 'notifT':if(!S.pro){b.checked=false;paywall(T.notifPro);break}S.notif=b.checked;store();if(S.notif&&bridge()&&bridge().askNotif)bridge().askNotif();break;
   case 'copyCsv':copyCsv();break;
@@ -836,17 +958,20 @@ app.addEventListener('submit',e=>{
   const loc=$('aP').value;let exp=parseDate($('aE').value);
   if(!exp){const d=sugDays(n,loc);if(d)exp=fmtD(addDays(d))}
   const pr=parseFloat(String($('aR').value).replace(',','.').replace(/[^\d.]/g,''));
-  S.items.push({id:S.nextId++,n,q,q0:q,pr:pr>0?pr:undefined,loc,date:parseDate($('aD').value,true),exp});
+  S.items.push({id:S.nextId++,uid:newUid(),t:Date.now(),n,q,q0:q,pr:pr>0?pr:undefined,loc,date:parseDate($('aD').value,true),exp});
   close();S.loc=loc;S.q='';render();toast(f(T.tAdd,{n}))}
+ if(fm.id==='editF')return saveEdit(+fm.dataset.id);
+ if(fm.id==='rdF')return redeemCode();
+ if(fm.id==='gfF')return shareGift();
  if(fm.id==='ownF')return ownerLogin($('oU').value.trim(),$('oP').value);
- if(fm.id==='shopF'){const v=$('shopIn').value.trim();if(v){S.shop.push({n:v,done:false});render();$('shopIn').focus()}}
+ if(fm.id==='shopF'){const v=$('shopIn').value.trim();if(v){S.shop.push({uid:newUid(),t:Date.now(),n:v,done:false});render();$('shopIn').focus()}}
 });
 $('langTop').addEventListener('change',e=>setLang(e.target.value));
 $('langApp').addEventListener('change',e=>setLang(e.target.value));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 window.pantrioBack=()=>{if($('sheet').classList.contains('on')){close();return true}if(S.view==='hist'||S.view==='stats'){S.view='list';render();return true}if(S.tab!=='inv'){S.tab='inv';render();return true}return false};
 window.pantrioSaved=ok=>{if(ok){close();toast(T.saved)}};
-const start=d=>{let s=d&&d.v===2?d:null;if(!s){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)s=j}catch(e){}}S=s||fresh();if(S.pro&&S.trialStart&&S.simPro===undefined)S.simPro=true;setLang(L[S.lang]?S.lang:pickLang())};
+const start=d=>{let s=d&&d.v===2?d:null;if(!s){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)s=j}catch(e){}}S=s||fresh();if(S.pro&&S.trialStart&&S.simPro===undefined)S.simPro=true;ensureUids();setLang(L[S.lang]?S.lang:pickLang())};
 window.claude?.hot?.snapshot(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
