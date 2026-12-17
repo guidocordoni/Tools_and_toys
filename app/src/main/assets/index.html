@@ -146,6 +146,17 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .cmp td,.cmp th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
 .cmp td:first-child,.cmp th:first-child{text-align:left}
 .set{margin-top:20px;display:grid;gap:8px}
+.mc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-radius:16px;padding:8px;margin-bottom:8px}
+.mc img,.mc .ph{flex:none;width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--line)}
+.mt{display:grid;gap:2px}.mt b{font-size:15px;line-height:1.25}
+.src{font-size:12px;color:var(--soft);text-align:center;margin:12px 0}
+.warnbox{background:light-dark(#fff3d6,#3a2c05);border-radius:12px;padding:10px 12px;font-size:13px}
+.mimg{width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px;background:var(--line)}
+.ing{margin:0;padding-left:18px;font-size:14px}.ing li.have{color:var(--tom);font-weight:800}
+.method{font-size:14px;line-height:1.55}
+.bc{display:grid;gap:4px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.bc .row{margin:0}
+a.btn{display:grid;place-items:center;text-decoration:none}
 </style>
 <template id="phoneTpl">
 <div class="phone" id="app">
@@ -291,6 +302,45 @@ tTrial:"Pro 试用已开启 14 天",tEnd:"试用结束：已回到免费版，�
 food:{milk:"全脂牛奶",spin:"新鲜菠菜",yog:"希腊酸奶",chick:"鸡胸肉",mozz:"马苏里拉奶酪",eggs:"鸡蛋",peas:"冷冻豌豆",saus:"香肠",bread:"切片面包",pasta:"笔管面",tom:"去皮番茄",ban:"香蕉",cof:"咖啡"},
 rec:["菠菜马苏里拉煎蛋饼","柠檬酸奶鸡","豌豆香肠笔管面","番茄面包汤","快手法式吐司"]}
 };
+/* Corrected claims + recipe / barcode strings */
+const FIX={
+it:{p1:"Gratis fino a 12 alimenti: frigo, freezer e dispensa, prelievo parziale, storico e scadenze evidenziate.",p2:"Pro, 14 giorni di prova: alimenti illimitati, ricette illimitate da TheMealDB, scansione dei codici a barre con Open Food Facts, export CSV.",note:"Demo con dati di esempio: l'abbonamento è simulato. Ricette online e codici a barre funzionano nell'app Android.",s2:"Fino a 12 alimenti attivi, prelievo parziale, storico, scadenze evidenziate e una ricetta al giorno.",s3:"Tutto sbloccato per 14 giorni; il contatore dei giorni restanti è nella scheda Pro.",pcFree:"Gratis · 12 alimenti, storico, scadenze, 1 ricetta al giorno",
+cmp:[["Alimenti attivi","12","Illimitati"],["Prelievo parziale e storico","✓","✓"],["Scadenze evidenziate nell'app","✓","✓"],["Ricette da TheMealDB","1 al giorno","Illimitate"],["Scansione codici a barre","—","✓"],["Esporta CSV","—","✓"]],
+feats:["Alimenti illimitati","Ricette illimitate","Scansione dei codici a barre","Esportazione CSV"],payP:"14 giorni gratis, poi si rinnova finché non disdici.",noPay:"Demo: abbonamento simulato, nessun pagamento.",trialLeft:"Prova gratuita: mancano {n} giorni.",
+recIntro:"Ricette che usano prima quello che sta per scadere.",recLoading:"Cerco ricette...",recOffline:"Le ricette online non sono raggiungibili da qui: ecco qualche esempio offline.",recNone:"Nessuna ricetta trovata con i tuoi ingredienti. Aggiungi qualche alimento comune (pollo, uova, riso...).",recEn:"ricetta in inglese",recSrc:"Ricette e foto: TheMealDB",recIng:"Ingredienti",recSteps:"Preparazione",recVideo:"Video",recLink:"Fonte",oneDay:"Gratis: 1 ricetta al giorno. Con Pro sono illimitate.",
+scan:"Scansiona codice a barre",code:"Codice a barre",lookup:"Cerca",found:"Trovato: {n}",notFound:"Prodotto non trovato in Open Food Facts",netErr:"Connessione non disponibile, riprova.",appOnly:"Disponibile nell'app Android",offSrc:"Dati prodotto: Open Food Facts (ODbL)",scanPro:"La scansione dei codici a barre è inclusa in Pro"},
+en:{p1:"Free for up to 12 items: fridge, freezer and cupboard, partial use, history and highlighted expiry dates.",p2:"Pro, 14-day free trial: unlimited items, unlimited recipes from TheMealDB, barcode scanning with Open Food Facts, CSV export.",note:"Demo with sample data: the subscription is simulated. Online recipes and barcodes work in the Android app.",s2:"Up to 12 active items, partial use, history, highlighted expiry dates and one recipe a day.",s3:"Everything unlocked for 14 days; the days left are shown in the Pro tab.",pcFree:"Free · 12 items, history, expiry dates, 1 recipe a day",
+cmp:[["Active items","12","Unlimited"],["Partial use and history","✓","✓"],["Expiry dates highlighted in the app","✓","✓"],["Recipes from TheMealDB","1 a day","Unlimited"],["Barcode scanning","—","✓"],["CSV export","—","✓"]],
+feats:["Unlimited items","Unlimited recipes","Barcode scanning","CSV export"],payP:"14 days free, then it renews until you cancel.",noPay:"Demo: simulated subscription, no payment.",trialLeft:"Free trial: {n} days left.",
+recIntro:"Recipes that use up what expires first.",recLoading:"Finding recipes...",recOffline:"Online recipes can't be reached from here: here are a few offline examples.",recNone:"No recipes found with your ingredients. Add some common foods (chicken, eggs, rice...).",recEn:"recipe in English",recSrc:"Recipes and photos: TheMealDB",recIng:"Ingredients",recSteps:"Method",recVideo:"Video",recLink:"Source",oneDay:"Free: 1 recipe a day. Unlimited with Pro.",
+scan:"Scan barcode",code:"Barcode",lookup:"Look up",found:"Found: {n}",notFound:"Product not found in Open Food Facts",netErr:"No connection, try again.",appOnly:"Available in the Android app",offSrc:"Product data: Open Food Facts (ODbL)",scanPro:"Barcode scanning is included in Pro"},
+es:{p1:"Gratis hasta 12 alimentos: nevera, congelador y despensa, consumo parcial, historial y caducidades resaltadas.",p2:"Pro, 14 días de prueba: alimentos ilimitados, recetas ilimitadas de TheMealDB, escaneo de códigos de barras con Open Food Facts, exportación CSV.",note:"Demo con datos de ejemplo: la suscripción es simulada. Las recetas online y los códigos de barras funcionan en la app Android.",s2:"Hasta 12 alimentos activos, consumo parcial, historial, caducidades resaltadas y una receta al día.",s3:"Todo desbloqueado durante 14 días; los días restantes aparecen en la pestaña Pro.",pcFree:"Gratis · 12 alimentos, historial, caducidades, 1 receta al día",
+cmp:[["Alimentos activos","12","Ilimitados"],["Consumo parcial e historial","✓","✓"],["Caducidades resaltadas en la app","✓","✓"],["Recetas de TheMealDB","1 al día","Ilimitadas"],["Escaneo de códigos","—","✓"],["Exportar CSV","—","✓"]],
+feats:["Alimentos ilimitados","Recetas ilimitadas","Escaneo de códigos de barras","Exportación CSV"],payP:"14 días gratis, luego se renueva hasta que canceles.",noPay:"Demo: suscripción simulada, sin pagos.",trialLeft:"Prueba gratuita: quedan {n} días.",
+recIntro:"Recetas que usan primero lo que caduca antes.",recLoading:"Buscando recetas...",recOffline:"No se puede acceder a las recetas online desde aquí: aquí tienes algunos ejemplos offline.",recNone:"No hay recetas con tus ingredientes. Añade alimentos comunes (pollo, huevos, arroz...).",recEn:"receta en inglés",recSrc:"Recetas y fotos: TheMealDB",recIng:"Ingredientes",recSteps:"Preparación",recVideo:"Vídeo",recLink:"Fuente",oneDay:"Gratis: 1 receta al día. Ilimitadas con Pro.",
+scan:"Escanear código de barras",code:"Código de barras",lookup:"Buscar",found:"Encontrado: {n}",notFound:"Producto no encontrado en Open Food Facts",netErr:"Sin conexión, inténtalo de nuevo.",appOnly:"Disponible en la app Android",offSrc:"Datos del producto: Open Food Facts (ODbL)",scanPro:"El escaneo de códigos de barras está incluido en Pro"},
+fr:{p1:"Gratuit jusqu'à 12 aliments : frigo, congélateur et placard, prélèvement partiel, historique et dates de péremption mises en avant.",p2:"Pro, 14 jours d'essai : aliments illimités, recettes illimitées de TheMealDB, scan des codes-barres avec Open Food Facts, export CSV.",note:"Démo avec des données d'exemple : l'abonnement est simulé. Les recettes en ligne et les codes-barres fonctionnent dans l'app Android.",s2:"Jusqu'à 12 aliments actifs, prélèvement partiel, historique, dates mises en avant et une recette par jour.",s3:"Tout est débloqué pendant 14 jours ; les jours restants s'affichent dans l'onglet Pro.",pcFree:"Gratuit · 12 aliments, historique, dates, 1 recette par jour",
+cmp:[["Aliments actifs","12","Illimités"],["Prélèvement partiel et historique","✓","✓"],["Dates mises en avant dans l'app","✓","✓"],["Recettes TheMealDB","1 par jour","Illimitées"],["Scan des codes-barres","—","✓"],["Export CSV","—","✓"]],
+feats:["Aliments illimités","Recettes illimitées","Scan des codes-barres","Export CSV"],payP:"14 jours gratuits, puis renouvellement jusqu'à résiliation.",noPay:"Démo : abonnement simulé, aucun paiement.",trialLeft:"Essai gratuit : encore {n} jours.",
+recIntro:"Des recettes qui utilisent d'abord ce qui va périmer.",recLoading:"Recherche de recettes...",recOffline:"Les recettes en ligne ne sont pas accessibles d'ici : voici quelques exemples hors ligne.",recNone:"Aucune recette avec vos ingrédients. Ajoutez des aliments courants (poulet, œufs, riz...).",recEn:"recette en anglais",recSrc:"Recettes et photos : TheMealDB",recIng:"Ingrédients",recSteps:"Préparation",recVideo:"Vidéo",recLink:"Source",oneDay:"Gratuit : 1 recette par jour. Illimitées avec Pro.",
+scan:"Scanner un code-barres",code:"Code-barres",lookup:"Chercher",found:"Trouvé : {n}",notFound:"Produit introuvable dans Open Food Facts",netErr:"Pas de connexion, réessayez.",appOnly:"Disponible dans l'app Android",offSrc:"Données produit : Open Food Facts (ODbL)",scanPro:"Le scan des codes-barres est inclus dans Pro"},
+de:{p1:"Gratis bis 12 Lebensmittel: Kühlschrank, Gefrierfach und Vorrat, Teilentnahme, Verlauf und hervorgehobene Ablaufdaten.",p2:"Pro, 14 Tage gratis: unbegrenzte Lebensmittel, unbegrenzte Rezepte von TheMealDB, Barcode-Scan mit Open Food Facts, CSV-Export.",note:"Demo mit Beispieldaten: das Abo ist simuliert. Online-Rezepte und Barcodes funktionieren in der Android-App.",s2:"Bis zu 12 aktive Lebensmittel, Teilentnahme, Verlauf, hervorgehobene Ablaufdaten und ein Rezept pro Tag.",s3:"14 Tage alles freigeschaltet; die verbleibenden Tage stehen im Pro-Tab.",pcFree:"Gratis · 12 Lebensmittel, Verlauf, Ablaufdaten, 1 Rezept pro Tag",
+cmp:[["Aktive Lebensmittel","12","Unbegrenzt"],["Teilentnahme und Verlauf","✓","✓"],["Ablaufdaten in der App hervorgehoben","✓","✓"],["Rezepte von TheMealDB","1 pro Tag","Unbegrenzt"],["Barcode-Scan","—","✓"],["CSV-Export","—","✓"]],
+feats:["Unbegrenzte Lebensmittel","Unbegrenzte Rezepte","Barcode-Scan","CSV-Export"],payP:"14 Tage gratis, danach Verlängerung bis zur Kündigung.",noPay:"Demo: simuliertes Abo, keine Zahlung.",trialLeft:"Gratis-Test: noch {n} Tage.",
+recIntro:"Rezepte, die zuerst verbrauchen, was bald abläuft.",recLoading:"Suche Rezepte...",recOffline:"Online-Rezepte sind von hier nicht erreichbar: hier ein paar Offline-Beispiele.",recNone:"Keine Rezepte mit deinen Zutaten. Füge gängige Lebensmittel hinzu (Hähnchen, Eier, Reis...).",recEn:"Rezept auf Englisch",recSrc:"Rezepte und Fotos: TheMealDB",recIng:"Zutaten",recSteps:"Zubereitung",recVideo:"Video",recLink:"Quelle",oneDay:"Gratis: 1 Rezept pro Tag. Unbegrenzt mit Pro.",
+scan:"Barcode scannen",code:"Barcode",lookup:"Suchen",found:"Gefunden: {n}",notFound:"Produkt nicht in Open Food Facts gefunden",netErr:"Keine Verbindung, versuch es erneut.",appOnly:"In der Android-App verfügbar",offSrc:"Produktdaten: Open Food Facts (ODbL)",scanPro:"Der Barcode-Scan ist in Pro enthalten"},
+pt:{p1:"Grátis até 12 alimentos: frigorífico, congelador e despensa, consumo parcial, histórico e validades destacadas.",p2:"Pro, 14 dias de teste: alimentos ilimitados, receitas ilimitadas do TheMealDB, leitura de códigos de barras com Open Food Facts, exportação CSV.",note:"Demo com dados de exemplo: a assinatura é simulada. As receitas online e os códigos de barras funcionam na app Android.",s2:"Até 12 alimentos ativos, consumo parcial, histórico, validades destacadas e uma receita por dia.",s3:"Tudo desbloqueado durante 14 dias; os dias restantes aparecem no separador Pro.",pcFree:"Grátis · 12 alimentos, histórico, validades, 1 receita por dia",
+cmp:[["Alimentos ativos","12","Ilimitados"],["Consumo parcial e histórico","✓","✓"],["Validades destacadas na app","✓","✓"],["Receitas do TheMealDB","1 por dia","Ilimitadas"],["Leitura de códigos","—","✓"],["Exportar CSV","—","✓"]],
+feats:["Alimentos ilimitados","Receitas ilimitadas","Leitura de códigos de barras","Exportação CSV"],payP:"14 dias grátis, depois renova até cancelares.",noPay:"Demo: assinatura simulada, sem pagamentos.",trialLeft:"Teste grátis: faltam {n} dias.",
+recIntro:"Receitas que usam primeiro o que expira antes.",recLoading:"A procurar receitas...",recOffline:"As receitas online não estão acessíveis daqui: aqui ficam alguns exemplos offline.",recNone:"Nenhuma receita com os teus ingredientes. Adiciona alimentos comuns (frango, ovos, arroz...).",recEn:"receita em inglês",recSrc:"Receitas e fotos: TheMealDB",recIng:"Ingredientes",recSteps:"Preparação",recVideo:"Vídeo",recLink:"Fonte",oneDay:"Grátis: 1 receita por dia. Ilimitadas com Pro.",
+scan:"Ler código de barras",code:"Código de barras",lookup:"Procurar",found:"Encontrado: {n}",notFound:"Produto não encontrado no Open Food Facts",netErr:"Sem ligação, tenta outra vez.",appOnly:"Disponível na app Android",offSrc:"Dados do produto: Open Food Facts (ODbL)",scanPro:"A leitura de códigos de barras está incluída no Pro"},
+zh:{p1:"免费版最多 12 种食物：冰箱、冷冻室和储藏柜，部分取用、历史记录和醒目的过期日期。",p2:"Pro 版 14 天免费试用：食物数量不限、TheMealDB 食谱不限、用 Open Food Facts 扫描条形码、CSV 导出。",note:"演示使用示例数据，订阅为模拟。在线食谱和条形码功能在 Android 应用中可用。",s2:"最多 12 种在库食物，支持部分取用、历史记录、醒目的过期日期，每天一份食谱。",s3:"14 天内所有功能解锁；剩余天数显示在 Pro 页面。",pcFree:"免费 · 12 种食物、历史、过期日期、每天 1 份食谱",
+cmp:[["在库食物","12","不限"],["部分取用与历史","✓","✓"],["应用内醒目显示过期日期","✓","✓"],["TheMealDB 食谱","每天 1 份","不限"],["扫描条形码","—","✓"],["导出 CSV","—","✓"]],
+feats:["食物数量不限","食谱不限","扫描条形码","CSV 导出"],payP:"14 天免费，之后自动续订，直到你取消。",noPay:"演示：订阅为模拟，不会付款。",trialLeft:"免费试用：还剩 {n} 天。",
+recIntro:"优先用掉快过期食物的食谱。",recLoading:"正在查找食谱...",recOffline:"这里无法访问在线食谱，以下是几个离线示例。",recNone:"没有找到适合你食材的食谱。添加一些常见食物（鸡肉、鸡蛋、米饭……）。",recEn:"英文食谱",recSrc:"食谱和图片：TheMealDB",recIng:"食材",recSteps:"做法",recVideo:"视频",recLink:"来源",oneDay:"免费版：每天 1 份食谱。Pro 不限。",
+scan:"扫描条形码",code:"条形码",lookup:"查找",found:"已找到：{n}",notFound:"Open Food Facts 中没有这个商品",netErr:"无网络连接，请重试。",appOnly:"在 Android 应用中可用",offSrc:"商品数据：Open Food Facts (ODbL)",scanPro:"条形码扫描包含在 Pro 中"}
+};
+for(const k in FIX)Object.assign(L[k],FIX[k]);
 </script>
 
 <script>
@@ -358,6 +408,7 @@ function setLang(l){S.lang=l;T=L[l];document.documentElement.lang=l;
  render()}
 
 function render(){
+ if(S.pro&&S.trialStart){const l=14-Math.round((addDays(0).getTime()-toTime(S.trialStart))/864e5);if(!(l>0)){S.pro=false;S.trialStart=null;S.trialDays=0;setTimeout(()=>toast(T.tEnd),50)}else S.trialDays=l}
  $('plan').textContent=S.pro?(S.trialDays?f(T.trial,{n:S.trialDays}):'Pro'):T.free;
  $('plan').className='chip'+(S.pro?' pro':'');
  $('demo').style.display=S.demo?'':'none';$('demoTxt').textContent=T.demo;$('startEmpty').textContent=T.startEmpty;
@@ -365,6 +416,7 @@ function render(){
  $('title').textContent=S.tab==='inv'&&S.view==='hist'?T.hist:S.tab==='inv'?'Pantrio':T.tabs[TABK.indexOf(S.tab)];
  $('fab').style.display=S.tab==='inv'&&S.view==='list'?'':'none';
  if(S.tab==='inv')S.view==='hist'?vHist():vInv();else({rec:vRec,shop:vShop,pro:vPro})[S.tab]();
+ if(S.tab==='rec')loadRecipes();
  store();
 }
 
@@ -400,21 +452,101 @@ function vHist(){
 }
 const hasIng=(k)=>S.items.some(i=>i.k===k||(i.n&&STEMS[k].some(s=>i.n.toLowerCase().includes(s))));
 const soonIng=(k)=>S.items.some(i=>{const d=daysLeft(i);return d!==null&&d<=3&&(i.k===k||(i.n&&STEMS[k].some(s=>i.n.toLowerCase().includes(s))))});
-function vRec(){
+function localRecipes(){
  const rs=RECIPES.map(([m,ing],j)=>({t:T.rec[j],m,ing,hot:ing.filter(soonIng).length,ok:ing.filter(hasIng).length})).sort((a,b)=>b.hot-a.hot||b.ok-a.ok);
- $('scr').innerHTML=`<p style="margin:4px 0 12px;color:var(--soft);font-size:14px">${T.recIntro}</p>`+
- rs.map((r,k)=>`<div class="rc"><h3>${r.t}</h3><p>${f(T.recMeta,{m:r.m,a:r.ok,b:r.ing.length})}</p>
+ return rs.map((r,k)=>`<div class="rc"><h3>${r.t}</h3><p>${f(T.recMeta,{m:r.m,a:r.ok,b:r.ing.length})}</p>
  <div class="tags">${r.ing.map(x=>`<span class="tag ${soonIng(x)?'hot':hasIng(x)?'':'no'}">${T.food[x]}</span>`).join('')}</div>
  ${!S.pro&&k>0?`<div class="lock"><button data-pay="1">${T.unlock}</button></div>`:''}</div>`).join('');
 }
+/* --- network: Android bridge (no CORS, custom User-Agent) or fetch --- */
+const pend={};let reqN=0;
+const bridge=()=>window.PantrioAndroid;
+window.pantrioHttp=(id,status,body)=>{const p=pend[id];if(!p)return;delete pend[id];status>=200&&status<300?p.res(body):p.rej(new Error('http '+status))};
+function net(url){
+ const B=bridge();
+ if(B&&B.get)return new Promise((res,rej)=>{const id='r'+(++reqN);pend[id]={res,rej};B.get(url,id);setTimeout(()=>{if(pend[id]){delete pend[id];rej(new Error('timeout'))}},20000)});
+ const c=new AbortController();setTimeout(()=>c.abort(),12000);
+ return fetch(url,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
+}
+const getJSON=u=>net(u).then(t=>JSON.parse(t));
+/* --- recipes: TheMealDB --- */
+const MEALDB='https://www.themealdb.com/api/json/v1/1/';
+const EN={milk:'milk',spin:'spinach',yog:'greek_yogurt',chick:'chicken_breast',mozz:'mozzarella',eggs:'eggs',peas:'peas',saus:'sausages',bread:'bread',pasta:'penne_rigate',tom:'chopped_tomatoes'};
+const keyOf=it=>{if(it.k)return it.k;const n=(it.n||'').toLowerCase();for(const k in STEMS)if(STEMS[k].some(s=>n.includes(s)))return k;return null};
+const enIng=it=>{const k=keyOf(it);if(k&&EN[k])return EN[k];if(S.lang==='en'&&it.n)return it.n.trim().toLowerCase().replace(/\s+/g,'_');return null};
+const RC={};
+let RS={key:null,status:'idle',list:[],lab:{}};
+async function mealsFor(i){if(RC[i])return RC[i];const d=await getJSON(MEALDB+'filter.php?i='+encodeURIComponent(i));return RC[i]=d.meals||[]}
+async function loadRecipes(){
+ const its=[...S.items].sort((a,b)=>(daysLeft(a)??999)-(daysLeft(b)??999));
+ const ings=[],lab={};
+ for(const it of its){const e=enIng(it);if(e&&!ings.includes(e)){ings.push(e);lab[e]={name:nm(it),soon:(daysLeft(it)??999)<=3}}if(ings.length>=4)break}
+ const key=ings.join('|')+'@'+S.lang;
+ if(RS.key===key&&RS.status!=='error')return;
+ RS={key,status:'loading',list:[],lab};if(S.tab==='rec')vRec();
+ if(!ings.length){RS.status='done'}
+ else try{
+  const res=await Promise.all(ings.map(i=>mealsFor(i).catch(()=>null)));
+  if(res.every(r=>r===null))throw new Error('net');
+  const m={};
+  res.forEach((arr,j)=>(arr||[]).forEach(x=>{const o=m[x.idMeal]||(m[x.idMeal]={id:x.idMeal,t:x.strMeal,img:x.strMealThumb,uses:[],score:0});o.uses.push(ings[j]);o.score+=(lab[ings[j]].soon?3:2)-j*.1}));
+  if(RS.key!==key)return;
+  RS.list=Object.values(m).sort((a,b)=>b.score-a.score).slice(0,15);RS.status='done';
+ }catch(e){if(RS.key===key)RS.status='error'}
+ if(S.tab==='rec'&&RS.key===key)vRec();
+}
+const httpUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
+function vRec(){
+ let h=`<p style="margin:4px 0 12px;color:var(--soft);font-size:14px">${T.recIntro}</p>`;
+ if(RS.status==='loading'||RS.status==='idle')h+=`<p class="empty">${T.recLoading}</p>`;
+ else if(RS.status==='error')h+=`<p class="warnbox">${T.recOffline}</p>`+localRecipes();
+ else if(!RS.list.length)h+=`<p class="empty">${T.recNone}</p>`;
+ else h+=RS.list.map(r=>`<button class="mc" data-meal="${esc(r.id)}">${httpUrl(r.img)?`<img src="${esc(r.img)}/small" alt="" loading="lazy">`:'<span class="ph"></span>'}<span class="mt"><b>${esc(r.t)}</b><span class="tags">${r.uses.map(u=>`<span class="tag ${RS.lab[u]&&RS.lab[u].soon?'hot':''}">${esc(RS.lab[u]?RS.lab[u].name:u)}</span>`).join('')}</span></span></button>`).join('');
+ if(RS.status!=='error')h+=`<p class="src">${T.recSrc}${S.lang!=='en'?' · '+T.recEn:''}${S.pro?'':'<br>'+T.oneDay}</p>`;
+ $('scr').innerHTML=h;
+}
+async function openMeal(id){
+ if(!S.pro){const td=fmtD(new Date());if(S.recDay===td&&S.recId!==id)return paywall(T.oneDay);S.recDay=td;S.recId=id;store()}
+ sheet(`<p class="empty">${T.recLoading}</p>`);
+ try{
+  const d=await getJSON(MEALDB+'lookup.php?i='+encodeURIComponent(id));const m=d.meals&&d.meals[0];if(!m)throw new Error('none');
+  const ing=[];for(let i=1;i<=20;i++){const n=String(m['strIngredient'+i]||'').trim();if(n)ing.push([n,String(m['strMeasure'+i]||'').trim()])}
+  const r=RS.list.find(x=>x.id===id),have=new Set(r?r.uses:[]);
+  const yt=httpUrl(m.strYoutube),src=httpUrl(m.strSource);
+  sheet(`${httpUrl(m.strMealThumb)?`<img class="mimg" src="${esc(m.strMealThumb)}/medium" alt="">`:''}<h3>${esc(m.strMeal)}</h3><p>${esc([m.strArea,m.strCategory].filter(Boolean).join(' · '))}${S.lang!=='en'?' · '+T.recEn:''}</p>
+  <div class="sec">${T.recIng}</div><ul class="ing">${ing.map(([n,q])=>`<li class="${have.has(n.toLowerCase().replace(/\s+/g,'_'))?'have':''}">${esc(q)} ${esc(n)}</li>`).join('')}</ul>
+  <div class="sec">${T.recSteps}</div><div class="method">${esc(m.strInstructions).replace(/(\r?\n)+/g,'<br><br>')}</div>
+  ${yt||src?`<div class="two" style="margin-top:12px">${yt?`<a class="btn ghost" href="${esc(yt)}" target="_blank" rel="noopener">${T.recVideo}</a>`:''}${src?`<a class="btn ghost" href="${esc(src)}" target="_blank" rel="noopener">${T.recLink}</a>`:''}</div>`:''}
+  <button class="btn w" id="closeS" style="margin-top:8px">OK</button><p class="src">${T.recSrc}</p>`);
+ }catch(e){sheet(`<p>${bridge()?T.netErr:T.appOnly}</p><button class="btn w" id="closeS">OK</button>`)}
+}
+/* --- barcode: Open Food Facts --- */
+async function lookup(code){
+ code=String(code||'').replace(/\D/g,'');
+ if(!S.pro)return paywall(T.scanPro);
+ if(code.length<8)return toast(T.notFound);
+ const b=$('lookBtn');if(b)b.disabled=true;
+ try{
+  const fl=['product_name','product_name_'+S.lang,'product_name_en','product_name_it','brands','quantity'].join(',');
+  const d=await getJSON(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${fl}`);
+  const p=d&&d.status===1&&d.product;if(!p)return toast(T.notFound);
+  const name=String(p['product_name_'+S.lang]||p.product_name||p.product_name_en||p.product_name_it||'').trim();
+  const br=String(p.brands||'').split(',')[0].trim();
+  if(!name)return toast(T.notFound);
+  if($('aN')){$('aN').value=br&&!name.toLowerCase().includes(br.toLowerCase())?`${name} ${br}`:name;if(p.quantity&&!$('aQ').value)$('aQ').value=String(p.quantity);if($('aB'))$('aB').value=code}
+  toast(f(T.found,{n:name}));
+ }catch(e){toast(bridge()?(/404/.test(e.message)?T.notFound:T.netErr):T.appOnly)}
+ finally{if(b)b.disabled=false}
+}
+window.pantrioScanError=()=>toast(T.netErr);
+window.pantrioScan=code=>{code=String(code||'');if(!code)return;if(!$('aN'))addForm();if($('aB'))$('aB').value=code;lookup(code)};
 function vShop(){
  const todo=S.shop.filter(x=>!x.done),done=S.shop.filter(x=>x.done);
  const li=x=>`<label class="li ${x.done?'done':''}"><input type="checkbox" data-sh="${S.shop.indexOf(x)}" ${x.done?'checked':''}><span>${esc(nm(x))}</span></label>`;
  $('scr').innerHTML=`<form class="row" id="shopF"><input id="shopIn" placeholder="${T.shopPh}" aria-label="${T.shopPh}" autocomplete="off"><button class="btn">${T.add}</button></form>
  <p style="margin:0 0 6px;color:var(--soft);font-size:13px">${T.shopNote}</p>
  <div class="sec">${T.toBuy} · ${todo.length}</div>${todo.map(li).join('')||`<p class="empty">${T.listEmpty}</p>`}
- ${done.length?`<div class="sec">${T.inCart}</div>${done.map(li).join('')}`:''}
- <div style="margin-top:14px">${S.pro?`<p style="color:var(--soft);font-size:13px">${T.shareOn}</p>`:`<button class="btn ghost w" data-pay="1">${T.sharePro}</button>`}</div>`;
+ ${done.length?`<div class="sec">${T.inCart}</div>${done.map(li).join('')}`:''}`;
 }
 function vPro(){
  $('scr').innerHTML=`<h3 style="font-size:22px;line-height:1.15;margin:6px 0 4px">${S.pro?T.proOn:T.proT}</h3>
@@ -437,8 +569,12 @@ function paywall(reason){
 }
 function addForm(){
  if(!S.pro&&S.items.length>=FREE_MAX)return paywall(T.limit);
+ const B=bridge();
  sheet(`<h3>${T.newT}</h3>
  <form id="addF">
+ <div class="bc">${B&&B.scan?`<button type="button" class="btn ghost w" id="scanBtn">${T.scan}${S.pro?'':' · Pro'}</button>`:''}
+ <div class="row"><input id="aB" inputmode="numeric" placeholder="${T.code}" aria-label="${T.code}" autocomplete="off"><button type="button" class="btn ghost" id="lookBtn">${T.lookup}</button></div>
+ <span class="hint">${T.offSrc}</span></div>
  <label class="fld">${T.fName}<input id="aN" required placeholder="${T.fNamePh}" autocomplete="off"></label>
  <div class="two"><label class="fld">${T.fQty}<input id="aQ" required placeholder="${T.fQtyPh}" autocomplete="off"></label>
  <label class="fld">${T.fWhere}<select id="aP">${LOCS.map(l=>`<option value="${l}" ${l===S.loc?'selected':''}>${locName(l)}</option>`).join('')}</select></label></div>
@@ -500,6 +636,7 @@ app.addEventListener('click',e=>{
  else if(d.loc){S.loc=d.loc;render()}
  else if(d.fin){finishItem(+d.fin);render()}
  else if(d.pay)paywall();
+ else if(d.meal)openMeal(d.meal);
  else if(d.plan){S.plan=d.plan;app.querySelectorAll('.plan').forEach(p=>p.setAttribute('aria-pressed',p.dataset.plan===S.plan));store()}
  else if(d.sh!==undefined){S.shop[+d.sh].done=b.checked;render()}
  else switch(b.id){
@@ -512,11 +649,13 @@ app.addEventListener('click',e=>{
   case 'saveCsv':window.PantrioAndroid.saveCsv('\uFEFF'+csvText());break;
   case 'clearH':sheet(`<h3>${T.clear}</h3><p>${T.clearAsk}</p><button class="btn w" id="clearYes">${T.clear}</button><button class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button>`);break;
   case 'clearYes':S.finished=[];close();render();break;
-  case 'startTrial':S.pro=true;S.trialDays=14;close();render();toast(T.tTrial);break;
-  case 'cancel':if(S.trialDays){S.trialDays=0;S.pro=false;toast(T.tEnd)}else{S.pro=false;toast(T.tCancel)}render();break;
+  case 'startTrial':S.pro=true;S.trialDays=14;S.trialStart=fmtD(new Date());close();render();toast(T.tTrial);break;
+  case 'cancel':if(S.trialDays){S.trialDays=0;S.trialStart=null;S.pro=false;toast(T.tEnd)}else{S.pro=false;toast(T.tCancel)}render();break;
   case 'startEmpty':S.items=[];S.finished=[];S.shop=[];S.demo=false;S.view='list';S.tab='inv';render();toast(T.tEmpty);break;
   case 'reload':{const keep={pro:S.pro,trialDays:S.trialDays,lang:S.lang};S=Object.assign(fresh(S.lang),keep);render();toast(T.tReset);break}
   case 'impO':sheet(`<h3>${T.imp}</h3><p>${T.impP}</p><textarea id="impT" aria-label="freezer.json" placeholder='{"items": [...], "finished": [...]}'></textarea><div class="two"><button class="btn" id="impGo">${T.impBtn}</button><button class="btn ghost" id="closeS">${T.cancel}</button></div>`);break;
+  case 'scanBtn':if(!S.pro){paywall(T.scanPro);break}bridge().scan();break;
+  case 'lookBtn':lookup($('aB').value);break;
   case 'impGo':importJson($('impT').value);break;
  }
 });
