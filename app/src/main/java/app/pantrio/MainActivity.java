@@ -554,16 +554,21 @@ public class MainActivity extends Activity {
     private long sentId = 0;
     private final int myToken = new Random().nextInt(1000000);
 
+    /** Nearby still checks location on every Android version (error 8034 without it), so it is always requested. */
     private String[] nearbyPerms() {
         if (Build.VERSION.SDK_INT >= 33) return new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE,
-                Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.NEARBY_WIFI_DEVICES};
+                Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.NEARBY_WIFI_DEVICES,
+                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
         if (Build.VERSION.SDK_INT >= 31) return new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE,
-                Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.ACCESS_FINE_LOCATION};
-        return new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
+                Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
+        return new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
     }
 
     private boolean hasNearbyPerms() {
-        for (String p : nearbyPerms()) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;
+        for (String p : nearbyPerms()) {
+            if (Manifest.permission.ACCESS_FINE_LOCATION.equals(p)) continue; // approximate location is enough
+            if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;
+        }
         return true;
     }
 
@@ -583,12 +588,10 @@ public class MainActivity extends Activity {
             syncState("bt", "");
             return;
         }
-        if (Build.VERSION.SDK_INT < 31) {
-            LocationManager lm = getSystemService(LocationManager.class);
-            if (lm != null && !lm.isLocationEnabled()) {
-                syncState("loc", "");
-                return;
-            }
+        LocationManager lm = getSystemService(LocationManager.class);
+        if (lm != null && !lm.isLocationEnabled()) {
+            syncState("loc", "");
+            return;
         }
         stopSync();
         syncData = json;
