@@ -614,14 +614,10 @@ function ownerForm(){
 async function ownerLogin(u,pw){
  if(!(window.crypto&&crypto.subtle))return toast(T.noCrypto);
  if(u!==OWNER.user||!pw)return toast(T.badLogin);
- if(!OWNER.hash){
-  if(pw.length<12)return toast(T.short);
-  const h=await pwHash(pw);
-  sheet(`<h3>${T.setT}</h3><p>${T.setP}</p><label class="fld">${T.code2}<textarea id="hashT" readonly style="height:70px">${h}</textarea></label>
-  <div class="two"><button class="btn" id="copyHash">${T.copy}</button><button class="btn ghost" id="closeS">OK</button></div>`);return;
- }
+ if(!OWNER.hash)return toast(T.badLogin);
+ const now=Date.now();if((S.ownLock||0)>now)return toast(T.badLogin);
  const h=await pwHash(pw);
- if(h===OWNER.hash){S.owner=true;close();render();toast(T.ownerOn)}else toast(T.badLogin);
+ if(h===OWNER.hash){S.owner=true;S.ownFail=0;close();render();toast(T.ownerOn)}else{S.ownFail=(S.ownFail||0)+1;if(S.ownFail>=5){S.ownFail=0;S.ownLock=Date.now()+5*60000}store();toast(T.badLogin)}
 }
 function addForm(){
  if(!S.pro&&S.items.length>=FREE_MAX)return paywall(T.limit);
@@ -711,7 +707,6 @@ app.addEventListener('click',e=>{
   case 'manage':bridge()&&bridge().manage&&bridge().manage();break;
   case 'ownerO':ownerForm();break;
   case 'ownerOut':S.owner=false;render();break;
-  case 'copyHash':{const ta=$('hashT');let ok=false;try{ta.select();ok=document.execCommand('copy')}catch(e){}if(!ok)navigator.clipboard&&navigator.clipboard.writeText(ta.value).then(()=>toast(T.copied)).catch(()=>{});else toast(T.copied);break}
   case 'startEmpty':S.items=[];S.finished=[];S.shop=[];S.demo=false;S.view='list';S.tab='inv';render();toast(T.tEmpty);break;
   case 'reload':{const keep={simPro:S.simPro,trialDays:S.trialDays,trialStart:S.trialStart,owner:S.owner,storePro:S.storePro,lang:S.lang};S=Object.assign(fresh(S.lang),keep);render();toast(T.tReset);break}
   case 'impO':sheet(`<h3>${T.imp}</h3><p>${T.impP}</p><textarea id="impT" aria-label="freezer.json" placeholder='{"items": [...], "finished": [...]}'></textarea><div class="two"><button class="btn" id="impGo">${T.impBtn}</button><button class="btn ghost" id="closeS">${T.cancel}</button></div>`);break;
