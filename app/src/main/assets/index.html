@@ -134,6 +134,9 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .li input{width:22px;height:22px;accent-color:var(--tom)}
 .li.done span{text-decoration:line-through;color:var(--soft)}
+.li label{display:flex;align-items:center;gap:10px;flex:1}
+.rm{flex:none;width:40px;height:40px;border:0;background:none;color:var(--soft);font-size:22px;line-height:1;border-radius:10px}
+.rm:hover{color:var(--tom)}
 .sec{font-size:13px;font-weight:700;color:var(--soft);margin:14px 0 4px}
 .row{display:flex;gap:8px;margin:8px 0}
 .row input{flex:1;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
@@ -448,6 +451,16 @@ pt:{syncBt:"Ativa o Bluetooth e tenta outra vez (nos dois telemóveis).",syncLoc
 zh:{syncBt:"请打开蓝牙后重试（两部手机都要）。",syncLoc:"请打开定位（GPS）后重试：此 Android 版本需要它来寻找附近的手机。",syncNone:"未找到手机。请在另一部手机上打开同一页面并点“开始”；两部手机靠近，并打开蓝牙和 Wi-Fi。两部手机都需要最新版 Pantrio 和 Pro。",syncErrD:"同步失败（{e}）。请重试。"}
 };
 for(const k in L)Object.assign(L[k],NEW4.en,NEW4[k]);
+const NEW5={
+it:{clearCart:"Svuota carrello",toPantry:"Metti in dispensa",tToPantry:"{n} alimenti aggiunti all'inventario",tCleared:"Carrello svuotato",rmAria:"Rimuovi",shopNote:"Quello che finisci viene aggiunto qui da solo. Spunta ciò che compri, poi mettilo in dispensa."},
+en:{clearCart:"Clear basket",toPantry:"Put away",tToPantry:"{n} items added to the inventory",tCleared:"Basket cleared",rmAria:"Remove",shopNote:"Anything you finish is added here automatically. Tick what you buy, then put it away."},
+es:{clearCart:"Vaciar carrito",toPantry:"Guardar en despensa",tToPantry:"{n} alimentos añadidos al inventario",tCleared:"Carrito vaciado",rmAria:"Quitar",shopNote:"Lo que terminas se añade aquí solo. Marca lo que compras y luego guárdalo en la despensa."},
+fr:{clearCart:"Vider le panier",toPantry:"Ranger",tToPantry:"{n} aliments ajoutés à l'inventaire",tCleared:"Panier vidé",rmAria:"Retirer",shopNote:"Ce que vous finissez est ajouté ici automatiquement. Cochez ce que vous achetez, puis rangez-le."},
+de:{clearCart:"Wagen leeren",toPantry:"Einräumen",tToPantry:"{n} Lebensmittel zum Inventar hinzugefügt",tCleared:"Wagen geleert",rmAria:"Entfernen",shopNote:"Was du aufbrauchst, landet automatisch hier. Hak ab, was du kaufst, und räum es dann ein."},
+pt:{clearCart:"Esvaziar carrinho",toPantry:"Arrumar na despensa",tToPantry:"{n} alimentos adicionados ao inventário",tCleared:"Carrinho esvaziado",rmAria:"Remover",shopNote:"O que acabas é adicionado aqui sozinho. Marca o que compras e depois arruma-o."},
+zh:{clearCart:"清空购物车",toPantry:"放入库存",tToPantry:"已将 {n} 种食物加入库存",tCleared:"购物车已清空",rmAria:"移除",shopNote:"用完的食物会自动加入这里。勾选买到的东西，然后放入库存。"}
+};
+for(const k in L)Object.assign(L[k],NEW5.en,NEW5[k]);
 
 
 </script>
@@ -680,11 +693,23 @@ window.pantrioScanError=()=>toast(T.netErr);
 window.pantrioScan=code=>{code=String(code||'');if(!code)return;if(!$('aN'))addForm();if($('aB'))$('aB').value=code;lookup(code)};
 function vShop(){
  const todo=S.shop.filter(x=>!x.done),done=S.shop.filter(x=>x.done);
- const li=x=>`<label class="li ${x.done?'done':''}"><input type="checkbox" data-sh="${S.shop.indexOf(x)}" ${x.done?'checked':''}><span>${esc(nm(x))}</span></label>`;
+ const li=x=>`<div class="li ${x.done?'done':''}"><label><input type="checkbox" data-sh="${S.shop.indexOf(x)}" ${x.done?'checked':''}><span>${esc(nm(x))}</span></label><button class="rm" data-rm="${S.shop.indexOf(x)}" aria-label="${T.rmAria} ${esc(nm(x))}">×</button></div>`;
  $('scr').innerHTML=`<form class="row" id="shopF"><input id="shopIn" placeholder="${T.shopPh}" aria-label="${T.shopPh}" autocomplete="off"><button class="btn">${T.add}</button></form>
  <p style="margin:0 0 6px;color:var(--soft);font-size:13px">${T.shopNote}</p>
  <div class="sec">${T.toBuy} · ${todo.length}</div>${todo.map(li).join('')||`<p class="empty">${T.listEmpty}</p>`}
- ${done.length?`<div class="sec">${T.inCart}</div>${done.map(li).join('')}`:''}`;
+ ${done.length?`<div class="sec">${T.inCart} · ${done.length}</div>${done.map(li).join('')}<div class="two" style="margin-top:12px"><button class="btn" id="toPantry">${T.toPantry}</button><button class="btn ghost" id="clearCart">${T.clearCart}</button></div>`:''}`;
+}
+function shopRemove(list){S.gone=S.gone||{};for(const x of list)if(x.uid)S.gone[x.uid]=Date.now();S.shop=S.shop.filter(x=>!list.includes(x))}
+function cartToPantry(){
+ const done=S.shop.filter(x=>x.done),moved=[];
+ for(const x of done){
+  if(!S.pro&&S.items.length>=FREE_MAX)break;
+  const name=nm(x),k=x.k||keyOf({n:name}),loc=['pasta','rice','tom'].includes(k)?'dispensa':'frigo',d=sugDays(name,loc);
+  S.items.push(Object.assign({id:S.nextId++,uid:newUid(),t:Date.now(),q:'1',q0:'1',loc,date:fmtD(new Date()),exp:d?fmtD(addDays(d)):''},x.k?{k:x.k}:{n:name}));
+  moved.push(x);
+ }
+ shopRemove(moved);render();toast(f(T.tToPantry,{n:moved.length}));
+ if(moved.length<done.length)paywall(T.limit);
 }
 function vPro(){
  let st,btn;
@@ -845,7 +870,7 @@ function mergeRemote(R){
  S.items=[...map.values()].filter(x=>!fin.has(x.uid)&&!gone[x.uid]);
  S.finished=[...fin.values()].filter(x=>!gone[x.uid]).sort((a,b)=>(toTime(b.fin)||0)-(toTime(a.fin)||0));
  const sh=new Map();for(const x of [...S.shop,...(R.shop||[])]){if(!x)continue;const k=nm(x).toLowerCase();const m=sh.get(k);sh.set(k,m?Object.assign({},m,{done:m.done||x.done}):x)}
- S.shop=[...sh.values()];S.gone=gone;S.demo=false;renumber();
+ S.shop=[...sh.values()].filter(x=>!(x.uid&&gone[x.uid]));S.gone=gone;S.demo=false;renumber();
 }
 let syncTimer;
 window.pantrioSync=(state,info)=>{
@@ -905,7 +930,8 @@ function finishItem(id,thrown){
  const it=S.items[idx];const v=leftValue(it);
  S.items.splice(idx,1);it.fin=fmtD(new Date());it.t=Date.now();if(thrown)it.thrown=true;S.finished.unshift(it);
  if(thrown){bump('w',v);bump('nw',1)}else{bump('u',v);bump('nu',1)}
- if(!S.shop.some(x=>!x.done&&nm(x)===nm(it)))S.shop.push(it.k?{k:it.k,done:false}:{n:it.n,done:false});
+ const ex=S.shop.find(x=>nm(x).toLowerCase()===nm(it).toLowerCase());
+ if(ex){ex.done=false;ex.t=Date.now()}else S.shop.push(Object.assign({uid:newUid(),t:Date.now(),done:false},it.k?{k:it.k}:{n:it.n}));
  toast(f(thrown?T.tThrown:T.tDone,{n:nm(it)}));
 }
 function takeItem(id,raw){
@@ -961,6 +987,7 @@ app.addEventListener('click',e=>{
  else if(d.pay)paywall();
  else if(d.meal)openMeal(d.meal);
  else if(d.plan){S.plan=d.plan;app.querySelectorAll('.plan').forEach(p=>p.setAttribute('aria-pressed',p.dataset.plan===S.plan));store();if($('buyArea'))paywall($('pwT').dataset.r||'')}
+ else if(d.rm!==undefined){shopRemove([S.shop[+d.rm]]);render()}
  else if(d.sh!==undefined){S.shop[+d.sh].done=b.checked;render()}
  else switch(b.id){
   case 'fab':addForm();break;
@@ -975,6 +1002,8 @@ app.addEventListener('click',e=>{
   case 'restGo':restoreText($('impT').value);break;
   case 'syncO':syncSheet();break;
   case 'syncGo':syncing=true;$('syncSt').textContent=T.syncing;bridge().syncStart(syncPayload());break;
+  case 'toPantry':cartToPantry();break;
+  case 'clearCart':{shopRemove(S.shop.filter(x=>x.done));render();toast(T.tCleared);break}
   case 'askGift':askGift();break;
   case 'winBuy':bridge()&&bridge().buy&&bridge().buy('winback');break;
   case 'toStats':S.view='stats';render();$('scr').scrollTop=0;break;
