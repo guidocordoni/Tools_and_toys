@@ -17,6 +17,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Insert TheMealDB key (from the repository secret MEALDB_KEY)
+        env:
+          MEALDB_KEY: ${{ secrets.MEALDB_KEY }}
+        run: |
+          if [ -n "$MEALDB_KEY" ]; then
+            sed -i "s/__MEALDB_KEY__/$MEALDB_KEY/" app/src/main/assets/index.html
+            echo "Supporter key inserted"
+          else
+            echo "No MEALDB_KEY secret: using the free test key"
+          fi
       - name: Build
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties

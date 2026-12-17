@@ -636,13 +636,16 @@ function net(url){
 }
 const getJSON=u=>net(u).then(t=>JSON.parse(t));
 /* --- recipes: TheMealDB --- */
-const MEALDB='https://www.themealdb.com/api/json/v1/1/';
+/* The supporter key is inserted at build time from a GitHub secret (never stored in the code). */
+const MEALKEY='__MEALDB_KEY__';
+const MK=/^__/.test(MEALKEY)||!MEALKEY?'1':MEALKEY,PREMIUM=MK!=='1';
+const MEALDB=PREMIUM?'https://www.themealdb.com/api/json/v2/'+encodeURIComponent(MK)+'/':'https://www.themealdb.com/api/json/v1/1/';
 const EN={rice:'rice',ham:'ham',butter:'butter',cream:'double_cream',salad:'lettuce',cheese:'cheddar_cheese',milk:'milk',spin:'spinach',yog:'greek_yogurt',chick:'chicken_breast',mozz:'mozzarella',eggs:'eggs',peas:'peas',saus:'sausages',bread:'bread',pasta:'penne_rigate',tom:'chopped_tomatoes'};
 const keyOf=it=>{if(it.k)return it.k;const n=(it.n||'').toLowerCase();for(const k in STEMS)if(STEMS[k].some(s=>n.includes(s)))return k;return null};
 const enIng=it=>{const k=keyOf(it);if(k&&EN[k])return EN[k];if(S.lang==='en'&&it.n)return it.n.trim().toLowerCase().replace(/\s+/g,'_');return null};
 const RC={};
 let RS={key:null,status:'idle',list:[],lab:{}};
-async function mealsFor(i){if(RC[i])return RC[i];const d=await getJSON(MEALDB+'filter.php?i='+encodeURIComponent(i));return RC[i]=d.meals||[]}
+async function mealsFor(i){if(RC[i])return RC[i];const d=await getJSON(MEALDB+'filter.php?i='+i.split(',').map(encodeURIComponent).join(','));return RC[i]=d.meals||[]}
 async function loadRecipes(){
  if(RQ)return;
  const its=[...S.items].sort((a,b)=>(daysLeft(a)??999)-(daysLeft(b)??999));
@@ -657,6 +660,12 @@ async function loadRecipes(){
   if(res.every(r=>r===null))throw new Error('net');
   const m={};
   res.forEach((arr,j)=>(arr||[]).forEach(x=>{const o=m[x.idMeal]||(m[x.idMeal]={id:x.idMeal,t:x.strMeal,img:x.strMealThumb,uses:[],score:0});o.uses.push(ings[j]);o.score+=(lab[ings[j]].soon?3:2)-j*.1}));
+  /* premium key: dishes that use 2 or 3 of the first ingredients together go to the top */
+  if(PREMIUM&&ings.length>=2){
+   const combos=[ings.slice(0,2)];if(ings.length>=3)combos.push(ings.slice(0,3),[ings[0],ings[2]],[ings[1],ings[2]]);
+   const multi=await Promise.all(combos.map(c=>mealsFor(c.join(',')).catch(()=>null)));
+   multi.forEach((arr,j)=>(arr||[]).forEach(x=>{const o=m[x.idMeal]||(m[x.idMeal]={id:x.idMeal,t:x.strMeal,img:x.strMealThumb,uses:[],score:0});for(const u of combos[j])if(!o.uses.includes(u))o.uses.push(u);o.score+=combos[j].length*2}));
+  }
   if(RS.key!==key)return;
   RS.list=Object.values(m).sort((a,b)=>b.score-a.score);RS.status='done';
  }catch(e){if(RS.key===key)RS.status='error'}
