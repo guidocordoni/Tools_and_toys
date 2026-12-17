@@ -10,8 +10,8 @@ android {
         applicationId 'app.pantrio'
         minSdk 26
         targetSdk 34
-        versionCode 18
-        versionName '0.6.6'
+        versionCode 19
+        versionName '0.6.7'
     }
 
     // Demo key, kept in the repo so every build can update the previous one.
