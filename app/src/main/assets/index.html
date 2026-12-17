@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantrio demo</title>
+<meta name="claude:search" content="Demo interattiva e multilingua di Pantrio, app Android per l'inventario di frigo, freezer e dispensa, in sette lingue. Si aggiungono alimenti con data rapida e scadenza, si preleva una parte della quantità, si consultano storico dei finiti, ricette, lista della spesa ed esportazione CSV. Include modalità demo con dati di esempio, prova gratuita e abbonamento Pro. Simile a un mockup di app mobile funzionante.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08130f);--ink:light-dark(#10201a,#e8f2ec);--soft:light-dark(#5b6b64,#9fb3aa);--green:#0f3d2e;--card:light-dark(#f3f6f4,#12231c);--line:light-dark(#e1e8e4,#1f3329);--tom:#ff5a36;--warn:#f2a900}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--green);color:#eaf5ef;padding:28px 16px 40px}
+.wrap{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:40px;align-items:center}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--tom);display:grid;place-items:center}
+.lang{background:#1d5a45;color:#fff;border:0;border-radius:10px;padding:8px 10px;font-size:16px;font-weight:700;min-height:44px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weight:800}
+.lead{font-size:17px;max-width:540px;color:#c9e2d5}
+.pts{list-style:none;padding:0;margin:22px 0;display:grid;gap:10px}
+.pts li{display:flex;gap:10px;align-items:flex-start}
+.tick{flex:none;width:22px;height:22px;border-radius:50%;background:#1d6b4f;display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:2px}
+.note{font-size:13px;color:#9fc4b2}
+.appmode .hero{padding:0;background:var(--bg)}
+.appmode .wrap{display:block;max-width:none}
+.appmode .intro,.appmode .how{display:none}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="intro">
+   <div class="top">
+    <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M5 10h14M8.5 6v1.5M8.5 13.5v3"/></svg></span>Pantrio</div>
+    <select class="lang" id="langTop" aria-label="Lingua"></select>
+   </div>
+   <h1 data-i="h1">La dispensa che ti avvisa prima che il cibo scada.</h1>
+   <p class="lead" data-i="lead">Frigo, freezer e dispensa in un'app sola.</p>
+   <ul class="pts">
+    <li><span class="tick">✓</span><span data-i="p1"></span></li>
+    <li><span class="tick">✓</span><span data-i="p2"></span></li>
+    <li><span class="tick">✓</span><span data-i="p3"></span></li>
+   </ul>
+   <p class="note" data-i="note">Demo con dati di esempio. Nessun pagamento reale.</p>
+  </div>
+  <div id="phoneSlot"></div>
+ </div>
+</header>
+
+<style>
+.phone{background:var(--bg);color:var(--ink);border-radius:36px;border:10px solid #050b08;box-shadow:0 30px 60px rgba(0,0,0,.35);height:760px;max-height:88vh;min-height:600px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.appmode .phone{border:0;border-radius:0;box-shadow:none;height:100vh;height:100dvh;max-height:none;min-height:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px 8px}
+.bar h2{margin:0;font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .r{display:flex;gap:6px;align-items:center;flex:none}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.chip.pro{background:var(--tom);color:#fff;border-color:var(--tom)}
+.lsel{font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 6px;min-height:32px}
+.demo{margin:0 16px 8px;padding:6px 6px 6px 12px;border-radius:12px;background:light-dark(#fff3d6,#3a2c05);font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.demo button{background:none;border:0;font-weight:800;text-decoration:underline;padding:6px;min-height:32px}
+.scr{flex:1;overflow-y:auto;padding:4px 16px 16px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg)}
+.tabs button{background:none;border:0;padding:10px 0 12px;font-size:12px;font-weight:700;color:var(--soft);display:grid;justify-items:center;gap:3px;min-height:56px}
+.tabs button[aria-selected=true]{color:var(--tom)}
+.tabs svg{width:22px;height:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.stat{background:var(--card);border-radius:14px;padding:9px 10px}
+.stat b{display:block;font-size:20px;line-height:1.1}
+.stat span{font-size:12px;color:var(--soft)}
+.locs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.locs button{border:2px solid var(--line);background:none;border-radius:12px;padding:8px 4px;font-size:14px;font-weight:800;min-height:44px}
+.locs button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.locs small{font-weight:700;opacity:.75}
+.ctl{display:flex;gap:6px;margin-bottom:6px}
+.ctl input,.ctl select{font-size:16px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.ctl input{flex:1}
+.ctl select{flex:none;max-width:44%}
+.card{padding:12px 0;border-bottom:1px solid var(--line)}
+.ch{display:flex;align-items:flex-start;gap:10px}
+.ch .it{flex:1}
+.ch b{display:block;font-size:16px;line-height:1.25}
+.ch small{color:var(--soft);font-size:13px}
+.q{color:light-dark(#1d7a55,#7fd3a8);font-weight:800}
+.due{flex:none;font-size:12px;font-weight:800;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.d0{background:var(--tom);color:#fff}.d1{background:var(--warn);color:#2b1d00}.d2{background:var(--card);color:var(--soft)}
+.take{display:flex;gap:6px;margin-top:8px}
+.take input{flex:1;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.take button{flex:none;border-radius:10px;border:0;padding:8px 12px;font-weight:800;min-height:44px}
+.bt{background:var(--green);color:#fff}
+.bf{background:none;border:1px solid var(--line)!important;color:var(--ink)}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 76px}
+.fab{position:absolute;right:18px;bottom:76px;width:58px;height:58px;border-radius:18px;background:var(--tom);color:#fff;border:0;font-size:30px;line-height:1;box-shadow:0 8px 20px rgba(255,90,54,.4)}
+.empty{color:var(--soft);text-align:center;padding:26px 0}
+.back{background:none;border:0;font-weight:800;color:var(--tom);padding:6px 0;min-height:40px}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;color:#fff;margin-bottom:4px}
+.rc{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;position:relative}
+.rc h3{margin:0 0 4px;font-size:16px}
+.rc p{margin:0;font-size:13px;color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.tag.hot{background:var(--tom);color:#fff;border-color:var(--tom)}
+.tag.no{opacity:.5}
+.lock{position:absolute;inset:0;border-radius:16px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);background:light-dark(rgba(255,255,255,.6),rgba(8,19,15,.65));display:grid;place-items:center}
+.lock button,.btn{background:var(--tom);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:800;min-height:44px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.w{width:100%}
+.li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.li input{width:22px;height:22px;accent-color:var(--tom)}
+.li.done span{text-decoration:line-through;color:var(--soft)}
+.sec{font-size:13px;font-weight:700;color:var(--soft);margin:14px 0 4px}
+.row{display:flex;gap:8px;margin:8px 0}
+.row input{flex:1;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:5}
+.sheet.on{display:flex}
+.sh{background:var(--bg);width:100%;border-radius:24px 24px 0 0;padding:18px 18px 22px;max-height:94%;overflow-y:auto}
+.sh h3{margin:0 0 4px;font-size:22px;font-weight:800;line-height:1.15}
+.sh p{margin:0 0 12px;color:var(--soft);font-size:14px}
+.fld{display:grid;gap:4px;margin-bottom:10px;font-size:13px;font-weight:700}
+.fld input,.fld select,.sh textarea{font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500;width:100%}
+.sh textarea{font:13px/1.4 ui-monospace,monospace;height:150px;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{font-weight:500;color:var(--soft);font-size:12px}
+.plans{display:grid;gap:8px;margin:12px 0}
+.plan{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:16px;padding:12px;background:none;text-align:left;width:100%}
+.plan[aria-pressed=true]{border-color:var(--tom)}
+.plan b{display:block}
+.plan small{color:var(--soft)}
+.plan .pr{margin-left:auto;text-align:right;font-weight:800}
+.save{background:var(--green);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px}
+.feat{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;font-size:14px}
+.feat li::before{content:"✓ ";color:var(--tom);font-weight:800}
+.toast{position:absolute;left:16px;right:88px;bottom:80px;background:var(--green);color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:6}
+.toast.on{opacity:1;transform:none}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px}
+.cmp td,.cmp th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
+.cmp td:first-child,.cmp th:first-child{text-align:left}
+.set{margin-top:20px;display:grid;gap:8px}
+</style>
+<template id="phoneTpl">
+<div class="phone" id="app">
+ <div class="bar"><h2 id="title"></h2><div class="r"><select class="lsel" id="langApp" aria-label="Language"></select><span class="chip" id="plan"></span></div></div>
+ <div class="demo" id="demo"><span id="demoTxt"></span><button id="startEmpty"></button></div>
+ <div class="scr" id="scr"></div>
+ <button class="fab" id="fab">+</button>
+ <nav class="tabs" role="tablist" id="tabs"></nav>
+ <div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
+ <div class="toast" id="toast" role="status"></div>
+</div>
+</template>
+
+<style>
+.how{padding:44px 16px 56px}
+.how .in{max-width:1140px;margin:0 auto}
+.how h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;margin:0 0 20px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.step{background:var(--card);border-radius:18px;padding:18px}
+.step b{display:block;font-size:18px;margin-bottom:4px}
+.step p{margin:0;color:var(--soft);font-size:15px}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:28px}
+.pc{border:2px solid var(--line);border-radius:20px;padding:20px}
+.pc.best{border-color:var(--tom)}
+.pc .big{font-size:34px;font-weight:800;line-height:1.1}
+.pc p{margin:6px 0 0;color:var(--soft);font-size:15px}
+</style>
+<section class="how">
+ <div class="in">
+  <h2 data-i="howT">Come funziona l'abbonamento</h2>
+  <div class="steps">
+   <div class="step"><b data-i="s1t"></b><p data-i="s1"></p></div>
+   <div class="step"><b data-i="s2t"></b><p data-i="s2"></p></div>
+   <div class="step"><b data-i="s3t"></b><p data-i="s3"></p></div>
+   <div class="step"><b data-i="s4t"></b><p data-i="s4"></p></div>
+  </div>
+  <div class="price">
+   <div class="pc"><div class="big" id="pFree">0 €</div><p data-i="pcFree"></p></div>
+   <div class="pc"><div class="big"><span id="pMonth">2,99 €</span><small style="font-size:16px" data-i="perM"> /mese</small></div><p data-i="pcMonth"></p></div>
+   <div class="pc best"><div class="big"><span id="pYear">19,99 €</span><small style="font-size:16px" data-i="perY"> /anno</small></div><p data-i="pcYear"></p></div>
+  </div>
+ </div>
+</section>
+
+<script>
+const L={
+it:{name:"Italiano",
+h1:"La dispensa che ti avvisa prima che il cibo scada.",lead:"Pantrio tiene traccia di frigo, freezer e dispensa: prelevi solo quello che usi, vedi cosa sta per scadere, ritrovi tutto nello storico e la lista della spesa si compila da sola.",
+p1:"Gratis fino a 12 alimenti: frigo, freezer e dispensa, prelievo parziale, storico e avvisi di scadenza.",p2:"Pro, 14 giorni di prova: alimenti illimitati, ricette anti-spreco, esportazione CSV, lista della spesa condivisa.",p3:"{m} al mese oppure {y} all'anno (risparmi il 44%).",note:"Questa è una demo con dati di esempio: prova a prelevare una quantità, segnare un alimento come finito o sbloccare Pro. Nessun pagamento reale.",
+howT:"Come funziona l'abbonamento",s1t:"1. Prova la demo",s1:"Al primo avvio l'app si apre con un inventario di esempio. Con «Inizia da zero» passi ai tuoi dati.",s2t:"2. Usa la versione gratuita",s2:"Fino a 12 alimenti attivi, prelievo parziale, storico, avvisi di scadenza e una ricetta al giorno.",s3t:"3. Prova Pro per 14 giorni",s3:"Tutto sbloccato. Ricevi un promemoria 2 giorni prima della fine della prova.",s4t:"4. Abbonati o resta gratis",s4:"Se non ti abboni torni alla versione gratuita senza perdere i dati.",pcFree:"Gratis · 12 alimenti, storico, avvisi, 1 ricetta al giorno",pcMonth:"Pro mensile · disdici quando vuoi",pcYear:"Pro annuale · {pm} al mese, il piano consigliato",perM:" /mese",perY:" /anno",
+tabs:["Inventario","Ricette","Spesa","Pro"],locs:["Frigo","Freezer","Dispensa"],free:"Gratis",trial:"Pro · {n} gg",demo:"Dati di esempio",startEmpty:"Inizia da zero",nItems:"alimenti",soon:"in scadenza",nDone:"finiti",search:"Cerca cibo...",sortNew:"Più recenti",sortExp:"Prima in scadenza",empty:"Niente qui. Tocca + per aggiungere.",noMatch:"Nessun risultato.",
+added:"Inserito il {d}",today:"Scade oggi",tomorrow:"Scade domani",days:"{n} giorni",expired:"Scaduto",takePh:"Quantità da prelevare",take:"Prendi",finish:"Finito",tTake:"{n}: rimangono {q}",tDone:"{n} finito · aggiunto alla spesa",tAdd:"{n} aggiunto",badQty:"Scrivi una quantità, oppure «tutto».",
+hist:"Storico finiti",histEmpty:"Nessun articolo nello storico.",finOn:"Finito il {d}",clear:"Svuota storico",clearAsk:"Svuotare lo storico? Non si può annullare.",csv:"Esporta CSV",csvP:"Copia il testo o salvalo come file.",copy:"Copia",copied:"Copiato",saveFile:"Salva file",saved:"File salvato",
+recIntro:"Ricette ordinate per usare prima quello che sta per scadere.",recMeta:"{m} min · hai {a} ingredienti su {b}",unlock:"Sblocca con Pro",shopPh:"Aggiungi alla lista",add:"Aggiungi",shopNote:"Quello che finisci viene aggiunto qui da solo.",toBuy:"Da comprare",inCart:"Nel carrello",listEmpty:"Lista vuota",shareOn:"Lista condivisa con la famiglia: attiva.",sharePro:"Condividi la lista con la famiglia · Pro",
+proT:"Spreca meno, risparmia di più",proOn:"Pro è attivo",trialLeft:"Prova gratuita: mancano {n} giorni. Ti avviseremo 2 giorni prima della fine.",thanks:"Grazie per l'abbonamento.",pitch:"Pro ti aiuta a usare tutto quello che compri prima che scada.",cmp:[["Alimenti attivi","12","Illimitati"],["Prelievo parziale e storico","✓","✓"],["Avvisi di scadenza","✓","✓"],["Ricette anti-spreco","1 al giorno","Tutte"],["Esporta CSV","—","✓"],["Lista spesa condivisa","—","✓"],["Scansione codici a barre","—","✓"]],simEnd:"Simula: fine della prova",simCancel:"Simula: disdici abbonamento",tryPro:"Prova Pro gratis per 14 giorni",
+payT:"Passa a Pantrio Pro",payP:"14 giorni gratis, poi si rinnova. Disdici quando vuoi dal Play Store.",feats:["Alimenti illimitati","Tutte le ricette anti-spreco","Esportazione CSV","Lista della spesa condivisa"],monthly:"Mensile",yearly:"Annuale",anyTime:"Disdici quando vuoi",perMonth:"{p} al mese",m:"/mese",y:"/anno",start:"Inizia la prova gratuita",notNow:"Non ora",noPay:"Demo: nessun pagamento viene effettuato.",limit:"Hai raggiunto 12 alimenti",csvPro:"L'esportazione CSV è inclusa in Pro",
+newT:"Aggiungi articolo",fName:"Nome",fNamePh:"Es. Salsiccia",fQty:"Quantità",fQtyPh:"Es. 500 g",fDate:"Data di inserimento",fExp:"Scadenza (facoltativa)",dHint:"Anche rapida: 15926 = 15-09-2026. Vuota = oggi.",eHint:"Es. 201226 = 20-12-2026",fWhere:"Dove",saveInv:"Salva nell'inventario",cancel:"Annulla",
+tTrial:"Prova Pro attiva per 14 giorni",tEnd:"Prova finita: torni a Gratis, i dati restano",tCancel:"Abbonamento disdetto",tReset:"Demo ricaricata",tEmpty:"Inventario vuoto: aggiungi i tuoi alimenti",reload:"Ricarica la demo",imp:"Importa da Smart Food Inventory",impP:"Incolla il contenuto del file freezer.json.",impBtn:"Importa",impOk:"{n} articoli importati",impErr:"Il testo non è un freezer.json valido",addAria:"Aggiungi articolo",
+food:{milk:"Latte intero",spin:"Spinaci freschi",yog:"Yogurt greco",chick:"Petto di pollo",mozz:"Mozzarella",eggs:"Uova",peas:"Piselli surgelati",saus:"Salsicce",bread:"Pane in cassetta",pasta:"Pasta penne",tom:"Pomodori pelati",ban:"Banane",cof:"Caffè"},
+rec:["Frittata di spinaci e mozzarella","Pollo allo yogurt e limone","Penne con piselli e salsiccia","Pancotto al pomodoro","French toast veloce"]},
+en:{name:"English",
+h1:"The pantry that warns you before food goes off.",lead:"Pantrio tracks your fridge, freezer and cupboards: take out only what you use, see what's about to expire, find everything in your history, and let the shopping list write itself.",
+p1:"Free for up to 12 items: fridge, freezer and cupboard, partial use, history and expiry alerts.",p2:"Pro, 14-day free trial: unlimited items, zero-waste recipes, CSV export, shared shopping list.",p3:"{m} a month or {y} a year (save 44%).",note:"This is a demo with sample data: try taking out part of an item, marking one as finished or unlocking Pro. No real payment.",
+howT:"How the subscription works",s1t:"1. Try the demo",s1:"On first launch the app opens with a sample inventory. Tap “Start empty” to switch to your own data.",s2t:"2. Use the free version",s2:"Up to 12 active items, partial use, history, expiry alerts and one recipe a day.",s3t:"3. Try Pro for 14 days",s3:"Everything unlocked. You get a reminder 2 days before the trial ends.",s4t:"4. Subscribe or stay free",s4:"If you don't subscribe you go back to the free version and keep your data.",pcFree:"Free · 12 items, history, alerts, 1 recipe a day",pcMonth:"Pro monthly · cancel any time",pcYear:"Pro yearly · {pm} a month, best value",perM:" /month",perY:" /year",
+tabs:["Inventory","Recipes","Shopping","Pro"],locs:["Fridge","Freezer","Cupboard"],free:"Free",trial:"Pro · {n} d",demo:"Sample data",startEmpty:"Start empty",nItems:"items",soon:"expiring",nDone:"finished",search:"Search food...",sortNew:"Newest first",sortExp:"Expiring first",empty:"Nothing here. Tap + to add.",noMatch:"No results.",
+added:"Added {d}",today:"Expires today",tomorrow:"Expires tomorrow",days:"{n} days",expired:"Expired",takePh:"Amount to take",take:"Take",finish:"Finished",tTake:"{n}: {q} left",tDone:"{n} finished · added to shopping",tAdd:"{n} added",badQty:"Enter an amount, or “all”.",
+hist:"Finished history",histEmpty:"Nothing in the history.",finOn:"Finished {d}",clear:"Clear history",clearAsk:"Clear the history? This can't be undone.",csv:"Export CSV",csvP:"Copy the text or save it as a file.",copy:"Copy",copied:"Copied",saveFile:"Save file",saved:"File saved",
+recIntro:"Recipes sorted to use up what expires first.",recMeta:"{m} min · you have {a} of {b} ingredients",unlock:"Unlock with Pro",shopPh:"Add to list",add:"Add",shopNote:"Anything you finish is added here automatically.",toBuy:"To buy",inCart:"In the basket",listEmpty:"List is empty",shareOn:"Family shared list: on.",sharePro:"Share the list with your family · Pro",
+proT:"Waste less, save more",proOn:"Pro is active",trialLeft:"Free trial: {n} days left. We'll remind you 2 days before it ends.",thanks:"Thanks for subscribing.",pitch:"Pro helps you use everything you buy before it expires.",cmp:[["Active items","12","Unlimited"],["Partial use and history","✓","✓"],["Expiry alerts","✓","✓"],["Zero-waste recipes","1 a day","All"],["CSV export","—","✓"],["Shared shopping list","—","✓"],["Barcode scanning","—","✓"]],simEnd:"Simulate: trial ends",simCancel:"Simulate: cancel subscription",tryPro:"Try Pro free for 14 days",
+payT:"Go Pantrio Pro",payP:"14 days free, then it renews. Cancel any time in the Play Store.",feats:["Unlimited items","All zero-waste recipes","CSV export","Shared shopping list"],monthly:"Monthly",yearly:"Yearly",anyTime:"Cancel any time",perMonth:"{p} a month",m:"/month",y:"/year",start:"Start free trial",notNow:"Not now",noPay:"Demo: no payment is made.",limit:"You've reached 12 items",csvPro:"CSV export is included in Pro",
+newT:"Add item",fName:"Name",fNamePh:"e.g. Sausages",fQty:"Quantity",fQtyPh:"e.g. 500 g",fDate:"Date added",fExp:"Expiry (optional)",dHint:"Short form works: 15926 = 15-09-2026. Empty = today.",eHint:"e.g. 201226 = 20-12-2026",fWhere:"Where",saveInv:"Save to inventory",cancel:"Cancel",
+tTrial:"Pro trial active for 14 days",tEnd:"Trial over: back to Free, your data stays",tCancel:"Subscription cancelled",tReset:"Demo reloaded",tEmpty:"Inventory empty: add your food",reload:"Reload the demo",imp:"Import from Smart Food Inventory",impP:"Paste the contents of freezer.json.",impBtn:"Import",impOk:"{n} items imported",impErr:"That isn't a valid freezer.json",addAria:"Add item",
+food:{milk:"Whole milk",spin:"Fresh spinach",yog:"Greek yoghurt",chick:"Chicken breast",mozz:"Mozzarella",eggs:"Eggs",peas:"Frozen peas",saus:"Sausages",bread:"Sliced bread",pasta:"Penne pasta",tom:"Chopped tomatoes",ban:"Bananas",cof:"Coffee"},
+rec:["Spinach and mozzarella frittata","Lemon yoghurt chicken","Penne with peas and sausage","Tomato bread soup","Quick French toast"]},
+es:{name:"Español",
+h1:"La despensa que te avisa antes de que caduque la comida.",lead:"Pantrio controla la nevera, el congelador y la despensa: sacas solo lo que usas, ves lo que está por caducar, lo encuentras todo en el historial y la lista de la compra se hace sola.",
+p1:"Gratis hasta 12 alimentos: nevera, congelador y despensa, consumo parcial, historial y avisos de caducidad.",p2:"Pro, 14 días de prueba: alimentos ilimitados, recetas antidesperdicio, exportación CSV, lista de la compra compartida.",p3:"{m} al mes o {y} al año (ahorras un 44%).",note:"Esta es una demo con datos de ejemplo: prueba a sacar una parte, marcar un alimento como terminado o desbloquear Pro. Sin pagos reales.",
+howT:"Cómo funciona la suscripción",s1t:"1. Prueba la demo",s1:"La primera vez la app se abre con un inventario de ejemplo. Con «Empezar de cero» pasas a tus datos.",s2t:"2. Usa la versión gratuita",s2:"Hasta 12 alimentos activos, consumo parcial, historial, avisos de caducidad y una receta al día.",s3t:"3. Prueba Pro 14 días",s3:"Todo desbloqueado. Recibes un aviso 2 días antes de que termine la prueba.",s4t:"4. Suscríbete o sigue gratis",s4:"Si no te suscribes vuelves a la versión gratuita sin perder tus datos.",pcFree:"Gratis · 12 alimentos, historial, avisos, 1 receta al día",pcMonth:"Pro mensual · cancela cuando quieras",pcYear:"Pro anual · {pm} al mes, el plan recomendado",perM:" /mes",perY:" /año",
+tabs:["Inventario","Recetas","Compra","Pro"],locs:["Nevera","Congelador","Despensa"],free:"Gratis",trial:"Pro · {n} d",demo:"Datos de ejemplo",startEmpty:"Empezar de cero",nItems:"alimentos",soon:"caducan pronto",nDone:"terminados",search:"Buscar comida...",sortNew:"Más recientes",sortExp:"Caducan antes",empty:"No hay nada. Toca + para añadir.",noMatch:"Sin resultados.",
+added:"Añadido el {d}",today:"Caduca hoy",tomorrow:"Caduca mañana",days:"{n} días",expired:"Caducado",takePh:"Cantidad a sacar",take:"Sacar",finish:"Terminado",tTake:"{n}: quedan {q}",tDone:"{n} terminado · añadido a la compra",tAdd:"{n} añadido",badQty:"Escribe una cantidad o «todo».",
+hist:"Historial de terminados",histEmpty:"No hay nada en el historial.",finOn:"Terminado el {d}",clear:"Vaciar historial",clearAsk:"¿Vaciar el historial? No se puede deshacer.",csv:"Exportar CSV",csvP:"Copia el texto o guárdalo como archivo.",copy:"Copiar",copied:"Copiado",saveFile:"Guardar archivo",saved:"Archivo guardado",
+recIntro:"Recetas ordenadas para usar primero lo que caduca antes.",recMeta:"{m} min · tienes {a} de {b} ingredientes",unlock:"Desbloquear con Pro",shopPh:"Añadir a la lista",add:"Añadir",shopNote:"Lo que terminas se añade aquí solo.",toBuy:"Por comprar",inCart:"En el carrito",listEmpty:"Lista vacía",shareOn:"Lista compartida con la familia: activa.",sharePro:"Comparte la lista con tu familia · Pro",
+proT:"Desperdicia menos, ahorra más",proOn:"Pro está activo",trialLeft:"Prueba gratuita: quedan {n} días. Te avisaremos 2 días antes del final.",thanks:"Gracias por suscribirte.",pitch:"Pro te ayuda a usar todo lo que compras antes de que caduque.",cmp:[["Alimentos activos","12","Ilimitados"],["Consumo parcial e historial","✓","✓"],["Avisos de caducidad","✓","✓"],["Recetas antidesperdicio","1 al día","Todas"],["Exportar CSV","—","✓"],["Lista compartida","—","✓"],["Escaneo de códigos","—","✓"]],simEnd:"Simular: fin de la prueba",simCancel:"Simular: cancelar suscripción",tryPro:"Prueba Pro gratis 14 días",
+payT:"Pásate a Pantrio Pro",payP:"14 días gratis, luego se renueva. Cancela cuando quieras en Play Store.",feats:["Alimentos ilimitados","Todas las recetas antidesperdicio","Exportación CSV","Lista de la compra compartida"],monthly:"Mensual",yearly:"Anual",anyTime:"Cancela cuando quieras",perMonth:"{p} al mes",m:"/mes",y:"/año",start:"Empezar la prueba gratuita",notNow:"Ahora no",noPay:"Demo: no se realiza ningún pago.",limit:"Has llegado a 12 alimentos",csvPro:"La exportación CSV está incluida en Pro",
+newT:"Añadir artículo",fName:"Nombre",fNamePh:"Ej. Salchichas",fQty:"Cantidad",fQtyPh:"Ej. 500 g",fDate:"Fecha de entrada",fExp:"Caducidad (opcional)",dHint:"También rápida: 15926 = 15-09-2026. Vacía = hoy.",eHint:"Ej. 201226 = 20-12-2026",fWhere:"Dónde",saveInv:"Guardar en el inventario",cancel:"Cancelar",
+tTrial:"Prueba Pro activa durante 14 días",tEnd:"Prueba terminada: vuelves a Gratis, tus datos se quedan",tCancel:"Suscripción cancelada",tReset:"Demo recargada",tEmpty:"Inventario vacío: añade tus alimentos",reload:"Recargar la demo",imp:"Importar desde Smart Food Inventory",impP:"Pega el contenido de freezer.json.",impBtn:"Importar",impOk:"{n} artículos importados",impErr:"El texto no es un freezer.json válido",addAria:"Añadir artículo",
+food:{milk:"Leche entera",spin:"Espinacas frescas",yog:"Yogur griego",chick:"Pechuga de pollo",mozz:"Mozzarella",eggs:"Huevos",peas:"Guisantes congelados",saus:"Salchichas",bread:"Pan de molde",pasta:"Macarrones",tom:"Tomate triturado",ban:"Plátanos",cof:"Café"},
+rec:["Tortilla de espinacas y mozzarella","Pollo al yogur y limón","Macarrones con guisantes y salchicha","Sopa de pan y tomate","Torrijas rápidas"]},
+fr:{name:"Français",
+h1:"Le garde-manger qui vous prévient avant que ça périme.",lead:"Pantrio suit votre frigo, congélateur et placards : vous prélevez juste ce qu'il faut, voyez ce qui va périmer, retrouvez tout dans l'historique, et la liste de courses se remplit toute seule.",
+p1:"Gratuit jusqu'à 12 aliments : frigo, congélateur et placard, prélèvement partiel, historique et alertes de péremption.",p2:"Pro, 14 jours d'essai : aliments illimités, recettes anti-gaspi, export CSV, liste de courses partagée.",p3:"{m} par mois ou {y} par an (44 % d'économie).",note:"Ceci est une démo avec des données d'exemple : prélevez une partie, marquez un aliment comme fini ou débloquez Pro. Aucun paiement réel.",
+howT:"Comment fonctionne l'abonnement",s1t:"1. Essayez la démo",s1:"Au premier lancement, l'app s'ouvre avec un inventaire d'exemple. « Partir de zéro » passe à vos données.",s2t:"2. Utilisez la version gratuite",s2:"Jusqu'à 12 aliments actifs, prélèvement partiel, historique, alertes et une recette par jour.",s3t:"3. Essayez Pro 14 jours",s3:"Tout est débloqué. Un rappel arrive 2 jours avant la fin de l'essai.",s4t:"4. Abonnez-vous ou restez gratuit",s4:"Sans abonnement, vous revenez à la version gratuite sans perdre vos données.",pcFree:"Gratuit · 12 aliments, historique, alertes, 1 recette par jour",pcMonth:"Pro mensuel · résiliable à tout moment",pcYear:"Pro annuel · {pm} par mois, l'offre conseillée",perM:" /mois",perY:" /an",
+tabs:["Inventaire","Recettes","Courses","Pro"],locs:["Frigo","Congélateur","Placard"],free:"Gratuit",trial:"Pro · {n} j",demo:"Données d'exemple",startEmpty:"Partir de zéro",nItems:"aliments",soon:"bientôt périmés",nDone:"finis",search:"Chercher un aliment...",sortNew:"Plus récents",sortExp:"Péremption proche",empty:"Rien ici. Touchez + pour ajouter.",noMatch:"Aucun résultat.",
+added:"Ajouté le {d}",today:"Périme aujourd'hui",tomorrow:"Périme demain",days:"{n} jours",expired:"Périmé",takePh:"Quantité à prélever",take:"Prendre",finish:"Fini",tTake:"{n} : il reste {q}",tDone:"{n} fini · ajouté aux courses",tAdd:"{n} ajouté",badQty:"Saisissez une quantité, ou « tout ».",
+hist:"Historique des finis",histEmpty:"Rien dans l'historique.",finOn:"Fini le {d}",clear:"Vider l'historique",clearAsk:"Vider l'historique ? C'est définitif.",csv:"Exporter en CSV",csvP:"Copiez le texte ou enregistrez-le comme fichier.",copy:"Copier",copied:"Copié",saveFile:"Enregistrer",saved:"Fichier enregistré",
+recIntro:"Recettes triées pour utiliser d'abord ce qui périme.",recMeta:"{m} min · vous avez {a} ingrédients sur {b}",unlock:"Débloquer avec Pro",shopPh:"Ajouter à la liste",add:"Ajouter",shopNote:"Ce que vous finissez est ajouté ici automatiquement.",toBuy:"À acheter",inCart:"Dans le panier",listEmpty:"Liste vide",shareOn:"Liste partagée en famille : activée.",sharePro:"Partager la liste en famille · Pro",
+proT:"Gaspillez moins, économisez plus",proOn:"Pro est actif",trialLeft:"Essai gratuit : encore {n} jours. Rappel 2 jours avant la fin.",thanks:"Merci pour votre abonnement.",pitch:"Pro vous aide à utiliser tout ce que vous achetez avant la date.",cmp:[["Aliments actifs","12","Illimités"],["Prélèvement partiel et historique","✓","✓"],["Alertes de péremption","✓","✓"],["Recettes anti-gaspi","1 par jour","Toutes"],["Export CSV","—","✓"],["Liste partagée","—","✓"],["Scan des codes-barres","—","✓"]],simEnd:"Simuler : fin de l'essai",simCancel:"Simuler : résilier",tryPro:"Essayer Pro gratuitement 14 jours",
+payT:"Passez à Pantrio Pro",payP:"14 jours gratuits, puis renouvellement. Résiliable à tout moment sur le Play Store.",feats:["Aliments illimités","Toutes les recettes anti-gaspi","Export CSV","Liste de courses partagée"],monthly:"Mensuel",yearly:"Annuel",anyTime:"Résiliable à tout moment",perMonth:"{p} par mois",m:"/mois",y:"/an",start:"Commencer l'essai gratuit",notNow:"Plus tard",noPay:"Démo : aucun paiement n'est effectué.",limit:"Vous avez atteint 12 aliments",csvPro:"L'export CSV est inclus dans Pro",
+newT:"Ajouter un article",fName:"Nom",fNamePh:"Ex. Saucisses",fQty:"Quantité",fQtyPh:"Ex. 500 g",fDate:"Date d'entrée",fExp:"Péremption (facultative)",dHint:"Forme courte possible : 15926 = 15-09-2026. Vide = aujourd'hui.",eHint:"Ex. 201226 = 20-12-2026",fWhere:"Où",saveInv:"Enregistrer dans l'inventaire",cancel:"Annuler",
+tTrial:"Essai Pro actif pendant 14 jours",tEnd:"Essai terminé : retour à Gratuit, vos données restent",tCancel:"Abonnement résilié",tReset:"Démo rechargée",tEmpty:"Inventaire vide : ajoutez vos aliments",reload:"Recharger la démo",imp:"Importer depuis Smart Food Inventory",impP:"Collez le contenu de freezer.json.",impBtn:"Importer",impOk:"{n} articles importés",impErr:"Ce texte n'est pas un freezer.json valide",addAria:"Ajouter un article",
+food:{milk:"Lait entier",spin:"Épinards frais",yog:"Yaourt grec",chick:"Blanc de poulet",mozz:"Mozzarella",eggs:"Œufs",peas:"Petits pois surgelés",saus:"Saucisses",bread:"Pain de mie",pasta:"Penne",tom:"Tomates pelées",ban:"Bananes",cof:"Café"},
+rec:["Omelette épinards et mozzarella","Poulet au yaourt et citron","Penne aux petits pois et saucisse","Soupe de pain à la tomate","Pain perdu express"]},
+de:{name:"Deutsch",
+h1:"Die Vorratskammer, die dich warnt, bevor Essen abläuft.",lead:"Pantrio behält Kühlschrank, Gefrierfach und Vorrat im Blick: du entnimmst nur, was du brauchst, siehst, was bald abläuft, findest alles im Verlauf, und die Einkaufsliste füllt sich von selbst.",
+p1:"Gratis bis 12 Lebensmittel: Kühlschrank, Gefrierfach und Vorrat, Teilentnahme, Verlauf und Ablauf-Erinnerungen.",p2:"Pro, 14 Tage gratis testen: unbegrenzte Lebensmittel, Resteverwertung, CSV-Export, geteilte Einkaufsliste.",p3:"{m} im Monat oder {y} im Jahr (44 % sparen).",note:"Dies ist eine Demo mit Beispieldaten: entnimm eine Teilmenge, markiere etwas als aufgebraucht oder schalte Pro frei. Keine echte Zahlung.",
+howT:"So funktioniert das Abo",s1t:"1. Demo ausprobieren",s1:"Beim ersten Start öffnet sich die App mit einem Beispielinventar. Mit „Leer starten“ wechselst du zu deinen Daten.",s2t:"2. Gratisversion nutzen",s2:"Bis zu 12 aktive Lebensmittel, Teilentnahme, Verlauf, Erinnerungen und ein Rezept pro Tag.",s3t:"3. Pro 14 Tage testen",s3:"Alles freigeschaltet. 2 Tage vor Testende kommt eine Erinnerung.",s4t:"4. Abonnieren oder gratis bleiben",s4:"Ohne Abo kehrst du zur Gratisversion zurück und behältst deine Daten.",pcFree:"Gratis · 12 Lebensmittel, Verlauf, Erinnerungen, 1 Rezept pro Tag",pcMonth:"Pro monatlich · jederzeit kündbar",pcYear:"Pro jährlich · {pm} im Monat, empfohlen",perM:" /Monat",perY:" /Jahr",
+tabs:["Inventar","Rezepte","Einkauf","Pro"],locs:["Kühlschrank","Gefrierfach","Vorrat"],free:"Gratis",trial:"Pro · {n} T",demo:"Beispieldaten",startEmpty:"Leer starten",nItems:"Lebensmittel",soon:"laufen bald ab",nDone:"aufgebraucht",search:"Lebensmittel suchen...",sortNew:"Neueste zuerst",sortExp:"Bald ablaufend",empty:"Hier ist nichts. Tippe auf + zum Hinzufügen.",noMatch:"Keine Treffer.",
+added:"Eingelagert am {d}",today:"Läuft heute ab",tomorrow:"Läuft morgen ab",days:"{n} Tage",expired:"Abgelaufen",takePh:"Menge entnehmen",take:"Nehmen",finish:"Leer",tTake:"{n}: noch {q}",tDone:"{n} aufgebraucht · zur Einkaufsliste",tAdd:"{n} hinzugefügt",badQty:"Gib eine Menge ein oder „alles“.",
+hist:"Verlauf",histEmpty:"Der Verlauf ist leer.",finOn:"Aufgebraucht am {d}",clear:"Verlauf leeren",clearAsk:"Verlauf leeren? Das lässt sich nicht rückgängig machen.",csv:"CSV exportieren",csvP:"Kopiere den Text oder speichere ihn als Datei.",copy:"Kopieren",copied:"Kopiert",saveFile:"Datei speichern",saved:"Datei gespeichert",
+recIntro:"Rezepte so sortiert, dass zuerst verbraucht wird, was bald abläuft.",recMeta:"{m} Min · du hast {a} von {b} Zutaten",unlock:"Mit Pro freischalten",shopPh:"Zur Liste hinzufügen",add:"Hinzufügen",shopNote:"Was du aufbrauchst, landet automatisch hier.",toBuy:"Zu kaufen",inCart:"Im Wagen",listEmpty:"Liste ist leer",shareOn:"Mit der Familie geteilte Liste: aktiv.",sharePro:"Liste mit der Familie teilen · Pro",
+proT:"Weniger wegwerfen, mehr sparen",proOn:"Pro ist aktiv",trialLeft:"Gratis-Test: noch {n} Tage. Wir erinnern dich 2 Tage vor Ende.",thanks:"Danke für dein Abo.",pitch:"Pro hilft dir, alles zu verbrauchen, bevor es abläuft.",cmp:[["Aktive Lebensmittel","12","Unbegrenzt"],["Teilentnahme und Verlauf","✓","✓"],["Ablauf-Erinnerungen","✓","✓"],["Resteverwertung","1 pro Tag","Alle"],["CSV-Export","—","✓"],["Geteilte Liste","—","✓"],["Barcode-Scan","—","✓"]],simEnd:"Simulieren: Testende",simCancel:"Simulieren: Abo kündigen",tryPro:"Pro 14 Tage gratis testen",
+payT:"Wechsle zu Pantrio Pro",payP:"14 Tage gratis, danach Verlängerung. Jederzeit im Play Store kündbar.",feats:["Unbegrenzte Lebensmittel","Alle Resteverwertungs-Rezepte","CSV-Export","Geteilte Einkaufsliste"],monthly:"Monatlich",yearly:"Jährlich",anyTime:"Jederzeit kündbar",perMonth:"{p} im Monat",m:"/Monat",y:"/Jahr",start:"Gratis-Test starten",notNow:"Nicht jetzt",noPay:"Demo: es wird keine Zahlung ausgeführt.",limit:"Du hast 12 Lebensmittel erreicht",csvPro:"Der CSV-Export ist in Pro enthalten",
+newT:"Artikel hinzufügen",fName:"Name",fNamePh:"z. B. Würstchen",fQty:"Menge",fQtyPh:"z. B. 500 g",fDate:"Eingelagert am",fExp:"Ablaufdatum (optional)",dHint:"Kurzform geht: 15926 = 15-09-2026. Leer = heute.",eHint:"z. B. 201226 = 20-12-2026",fWhere:"Wo",saveInv:"Im Inventar speichern",cancel:"Abbrechen",
+tTrial:"Pro-Test 14 Tage aktiv",tEnd:"Test beendet: zurück zu Gratis, Daten bleiben",tCancel:"Abo gekündigt",tReset:"Demo neu geladen",tEmpty:"Inventar leer: füge deine Lebensmittel hinzu",reload:"Demo neu laden",imp:"Aus Smart Food Inventory importieren",impP:"Füge den Inhalt von freezer.json ein.",impBtn:"Importieren",impOk:"{n} Artikel importiert",impErr:"Das ist keine gültige freezer.json",addAria:"Artikel hinzufügen",
+food:{milk:"Vollmilch",spin:"Frischer Spinat",yog:"Griechischer Joghurt",chick:"Hähnchenbrust",mozz:"Mozzarella",eggs:"Eier",peas:"TK-Erbsen",saus:"Würstchen",bread:"Toastbrot",pasta:"Penne",tom:"Geschälte Tomaten",ban:"Bananen",cof:"Kaffee"},
+rec:["Spinat-Mozzarella-Frittata","Zitronen-Joghurt-Hähnchen","Penne mit Erbsen und Wurst","Tomaten-Brotsuppe","Schneller Arme Ritter"]},
+pt:{name:"Português",
+h1:"A despensa que avisa antes de a comida estragar.",lead:"O Pantrio controla o frigorífico, o congelador e a despensa: tiras só o que usas, vês o que está a expirar, encontras tudo no histórico e a lista de compras faz-se sozinha.",
+p1:"Grátis até 12 alimentos: frigorífico, congelador e despensa, consumo parcial, histórico e alertas de validade.",p2:"Pro, 14 dias de teste: alimentos ilimitados, receitas antidesperdício, exportação CSV, lista de compras partilhada.",p3:"{m} por mês ou {y} por ano (poupas 44%).",note:"Esta é uma demo com dados de exemplo: experimenta tirar uma parte, marcar um alimento como acabado ou desbloquear o Pro. Sem pagamentos reais.",
+howT:"Como funciona a assinatura",s1t:"1. Experimenta a demo",s1:"No primeiro arranque a app abre com um inventário de exemplo. Com «Começar do zero» passas para os teus dados.",s2t:"2. Usa a versão grátis",s2:"Até 12 alimentos ativos, consumo parcial, histórico, alertas e uma receita por dia.",s3t:"3. Experimenta o Pro 14 dias",s3:"Tudo desbloqueado. Recebes um lembrete 2 dias antes do fim do teste.",s4t:"4. Assina ou continua grátis",s4:"Se não assinares voltas à versão grátis sem perder os dados.",pcFree:"Grátis · 12 alimentos, histórico, alertas, 1 receita por dia",pcMonth:"Pro mensal · cancela quando quiseres",pcYear:"Pro anual · {pm} por mês, o plano recomendado",perM:" /mês",perY:" /ano",
+tabs:["Inventário","Receitas","Compras","Pro"],locs:["Frigorífico","Congelador","Despensa"],free:"Grátis",trial:"Pro · {n} d",demo:"Dados de exemplo",startEmpty:"Começar do zero",nItems:"alimentos",soon:"a expirar",nDone:"acabados",search:"Procurar comida...",sortNew:"Mais recentes",sortExp:"Expiram primeiro",empty:"Nada aqui. Toca em + para adicionar.",noMatch:"Sem resultados.",
+added:"Adicionado a {d}",today:"Expira hoje",tomorrow:"Expira amanhã",days:"{n} dias",expired:"Expirado",takePh:"Quantidade a tirar",take:"Tirar",finish:"Acabou",tTake:"{n}: restam {q}",tDone:"{n} acabou · adicionado às compras",tAdd:"{n} adicionado",badQty:"Escreve uma quantidade ou «tudo».",
+hist:"Histórico de acabados",histEmpty:"Nada no histórico.",finOn:"Acabou a {d}",clear:"Limpar histórico",clearAsk:"Limpar o histórico? Não dá para desfazer.",csv:"Exportar CSV",csvP:"Copia o texto ou guarda-o como ficheiro.",copy:"Copiar",copied:"Copiado",saveFile:"Guardar ficheiro",saved:"Ficheiro guardado",
+recIntro:"Receitas ordenadas para usar primeiro o que expira antes.",recMeta:"{m} min · tens {a} de {b} ingredientes",unlock:"Desbloquear com Pro",shopPh:"Adicionar à lista",add:"Adicionar",shopNote:"O que acabas é adicionado aqui sozinho.",toBuy:"Para comprar",inCart:"No carrinho",listEmpty:"Lista vazia",shareOn:"Lista partilhada com a família: ativa.",sharePro:"Partilhar a lista com a família · Pro",
+proT:"Desperdiça menos, poupa mais",proOn:"O Pro está ativo",trialLeft:"Teste grátis: faltam {n} dias. Avisamos 2 dias antes do fim.",thanks:"Obrigado pela assinatura.",pitch:"O Pro ajuda-te a usar tudo o que compras antes de expirar.",cmp:[["Alimentos ativos","12","Ilimitados"],["Consumo parcial e histórico","✓","✓"],["Alertas de validade","✓","✓"],["Receitas antidesperdício","1 por dia","Todas"],["Exportar CSV","—","✓"],["Lista partilhada","—","✓"],["Leitura de códigos","—","✓"]],simEnd:"Simular: fim do teste",simCancel:"Simular: cancelar assinatura",tryPro:"Experimenta o Pro grátis 14 dias",
+payT:"Passa para o Pantrio Pro",payP:"14 dias grátis, depois renova. Cancela quando quiseres na Play Store.",feats:["Alimentos ilimitados","Todas as receitas antidesperdício","Exportação CSV","Lista de compras partilhada"],monthly:"Mensal",yearly:"Anual",anyTime:"Cancela quando quiseres",perMonth:"{p} por mês",m:"/mês",y:"/ano",start:"Começar o teste grátis",notNow:"Agora não",noPay:"Demo: não é feito nenhum pagamento.",limit:"Chegaste aos 12 alimentos",csvPro:"A exportação CSV está incluída no Pro",
+newT:"Adicionar artigo",fName:"Nome",fNamePh:"Ex. Salsichas",fQty:"Quantidade",fQtyPh:"Ex. 500 g",fDate:"Data de entrada",fExp:"Validade (opcional)",dHint:"Também rápida: 15926 = 15-09-2026. Vazia = hoje.",eHint:"Ex. 201226 = 20-12-2026",fWhere:"Onde",saveInv:"Guardar no inventário",cancel:"Cancelar",
+tTrial:"Teste Pro ativo durante 14 dias",tEnd:"Teste terminado: voltas ao Grátis, os dados ficam",tCancel:"Assinatura cancelada",tReset:"Demo recarregada",tEmpty:"Inventário vazio: adiciona os teus alimentos",reload:"Recarregar a demo",imp:"Importar do Smart Food Inventory",impP:"Cola o conteúdo do freezer.json.",impBtn:"Importar",impOk:"{n} artigos importados",impErr:"O texto não é um freezer.json válido",addAria:"Adicionar artigo",
+food:{milk:"Leite gordo",spin:"Espinafres frescos",yog:"Iogurte grego",chick:"Peito de frango",mozz:"Mozzarella",eggs:"Ovos",peas:"Ervilhas congeladas",saus:"Salsichas",bread:"Pão de forma",pasta:"Massa penne",tom:"Tomate pelado",ban:"Bananas",cof:"Café"},
+rec:["Omelete de espinafres e mozzarella","Frango com iogurte e limão","Penne com ervilhas e salsicha","Sopa de pão e tomate","Rabanadas rápidas"]},
+zh:{name:"中文",
+h1:"食物快过期时，你的储藏室会提醒你。",lead:"Pantrio 管理冰箱、冷冻室和储藏柜：用多少取多少，随时看到快过期的食物，历史记录一目了然，购物清单自动生成。",
+p1:"免费版最多 12 种食物：冰箱、冷冻室和储藏柜，部分取用、历史记录和过期提醒。",p2:"Pro 版 14 天免费试用：食物数量不限、防浪费食谱、CSV 导出、共享购物清单。",p3:"每月 {m}，或每年 {y}（省 44%）。",note:"这是一个使用示例数据的演示：试试取用一部分、标记用完或解锁 Pro。不会产生真实付款。",
+howT:"订阅如何运作",s1t:"1. 试用演示",s1:"首次打开时会显示示例库存。点「从空白开始」即可录入自己的数据。",s2t:"2. 使用免费版",s2:"最多 12 种在库食物，支持部分取用、历史记录、过期提醒，每天一份食谱。",s3t:"3. 免费试用 Pro 14 天",s3:"所有功能解锁。试用结束前 2 天会提醒你。",s4t:"4. 订阅或继续免费",s4:"不订阅也会回到免费版，数据不会丢失。",pcFree:"免费 · 12 种食物、历史、提醒、每天 1 份食谱",pcMonth:"Pro 月付 · 随时取消",pcYear:"Pro 年付 · 每月 {pm}，推荐方案",perM:" /月",perY:" /年",
+tabs:["库存","食谱","购物","Pro"],locs:["冰箱","冷冻室","储藏柜"],free:"免费",trial:"Pro · {n} 天",demo:"示例数据",startEmpty:"从空白开始",nItems:"种食物",soon:"快过期",nDone:"已用完",search:"搜索食物...",sortNew:"最新放入",sortExp:"最先过期",empty:"这里还没有东西。点 + 添加。",noMatch:"没有结果。",
+added:"放入于 {d}",today:"今天过期",tomorrow:"明天过期",days:"{n} 天",expired:"已过期",takePh:"取用数量",take:"取用",finish:"用完",tTake:"{n}：剩余 {q}",tDone:"{n} 已用完 · 已加入购物清单",tAdd:"已添加 {n}",badQty:"请输入数量，或输入「全部」。",
+hist:"用完记录",histEmpty:"记录为空。",finOn:"用完于 {d}",clear:"清空记录",clearAsk:"确定清空记录吗？此操作无法撤销。",csv:"导出 CSV",csvP:"复制文本，或保存为文件。",copy:"复制",copied:"已复制",saveFile:"保存文件",saved:"文件已保存",
+recIntro:"食谱按优先使用快过期食物排序。",recMeta:"{m} 分钟 · 你有 {b} 种食材中的 {a} 种",unlock:"用 Pro 解锁",shopPh:"添加到清单",add:"添加",shopNote:"用完的食物会自动加入这里。",toBuy:"待购买",inCart:"已放入购物车",listEmpty:"清单为空",shareOn:"家庭共享清单：已开启。",sharePro:"与家人共享清单 · Pro",
+proT:"少浪费，多省钱",proOn:"Pro 已开启",trialLeft:"免费试用：还剩 {n} 天。结束前 2 天会提醒你。",thanks:"感谢订阅。",pitch:"Pro 帮你在过期前用完买来的每样东西。",cmp:[["在库食物","12","不限"],["部分取用与历史","✓","✓"],["过期提醒","✓","✓"],["防浪费食谱","每天 1 份","全部"],["导出 CSV","—","✓"],["共享清单","—","✓"],["扫描条形码","—","✓"]],simEnd:"模拟：试用结束",simCancel:"模拟：取消订阅",tryPro:"免费试用 Pro 14 天",
+payT:"升级到 Pantrio Pro",payP:"14 天免费，之后自动续订。可随时在 Play 商店取消。",feats:["食物数量不限","全部防浪费食谱","CSV 导出","共享购物清单"],monthly:"月付",yearly:"年付",anyTime:"随时取消",perMonth:"每月 {p}",m:"/月",y:"/年",start:"开始免费试用",notNow:"以后再说",noPay:"演示：不会产生任何付款。",limit:"已达到 12 种食物",csvPro:"CSV 导出包含在 Pro 中",
+newT:"添加物品",fName:"名称",fNamePh:"例如：香肠",fQty:"数量",fQtyPh:"例如：500 g",fDate:"放入日期",fExp:"过期日期（可选）",dHint:"可简写：15926 = 15-09-2026。留空 = 今天。",eHint:"例如：201226 = 20-12-2026",fWhere:"位置",saveInv:"保存到库存",cancel:"取消",
+tTrial:"Pro 试用已开启 14 天",tEnd:"试用结束：已回到免费版，数据保留",tCancel:"订阅已取消",tReset:"演示已重新载入",tEmpty:"库存为空：添加你的食物吧",reload:"重新载入演示",imp:"从 Smart Food Inventory 导入",impP:"粘贴 freezer.json 文件的内容。",impBtn:"导入",impOk:"已导入 {n} 件物品",impErr:"这不是有效的 freezer.json",addAria:"添加物品",
+food:{milk:"全脂牛奶",spin:"新鲜菠菜",yog:"希腊酸奶",chick:"鸡胸肉",mozz:"马苏里拉奶酪",eggs:"鸡蛋",peas:"冷冻豌豆",saus:"香肠",bread:"切片面包",pasta:"笔管面",tom:"去皮番茄",ban:"香蕉",cof:"咖啡"},
+rec:["菠菜马苏里拉煎蛋饼","柠檬酸奶鸡","豌豆香肠笔管面","番茄面包汤","快手法式吐司"]}
+};
+</script>
+
+<script>
+{
+const LANGS=Object.keys(L);
+const LOCS=['frigo','freezer','dispensa'];
+const LCOL={frigo:'#1d8a6a',freezer:'#3a6fd8',dispensa:'#c7832b'};
+const FREE_MAX=12,PRICE={m:2.99,y:19.99},KEY='pantrio-v2';
+const ALL_WORDS=['tutto','all','finito','todo','tout','alles','tudo','全部'];
+const STEMS={milk:['latte','milk','leche','lait','milch','leite','牛奶'],spin:['spinac','spinach','espinac','épinard','epinard','spinat','espinafre','菠菜'],yog:['yogurt','yoghurt','yogur','yaourt','joghurt','iogurte','酸奶'],chick:['pollo','chicken','poulet','hähnchen','huhn','frango','鸡胸','鸡肉'],mozz:['mozzarell','马苏里拉'],eggs:['uov','egg','huevo','œuf','oeuf','eier','ovo','鸡蛋'],peas:['pisell','peas','guisante','petits pois','erbse','ervilha','豌豆'],saus:['salsicc','sausage','salchich','saucisse','würst','wurst','salsicha','linguiça','香肠'],bread:['pane','bread','pan de','pain','brot','pão','面包','toast'],pasta:['pasta','penne','macarr','nudel','massa','意面','面条'],tom:['pomodor','tomat','番茄','西红柿']};
+const RECIPES=[[20,['spin','eggs','mozz']],[30,['chick','yog']],[25,['pasta','peas','saus']],[15,['bread','tom']],[10,['bread','milk','eggs']]];
+const ICONS=['<path d="M4 7h16v13H4zM4 7l2-4h12l2 4M10 11h4"/>','<path d="M5 3v8a3 3 0 0 0 6 0V3M8 3v18M16 3c-2 2-2 7 0 9v9"/>','<path d="M3 4h2l2 11h11l2-8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'];
+const TABK=['inv','rec','shop','pro'];
+const isApp=/PantrioApp/.test(navigator.userAgent)||location.hash==='#app';
+if(isApp)document.documentElement.classList.add('appmode');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(s,o)=>String(s).replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+let S,T;
+
+/* --- date helpers (same rules as freezer.py: dd-mm-yyyy, shorthand 15926 etc.) --- */
+const pad=n=>String(n).padStart(2,'0');
+const fmtD=d=>`${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`;
+const addDays=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d};
+function parseDate(s,blankToday){
+ s=String(s||'').trim();
+ if(!s)return blankToday?fmtD(new Date()):'';
+ if(/^\d+$/.test(s)){
+  if(s.length===4)return `${pad(s[0])}-${pad(s[1])}-20${s.slice(2)}`;
+  if(s.length===5)return `${s.slice(0,2)}-${pad(s[2])}-20${s.slice(3)}`;
+  if(s.length===6)return `${s.slice(0,2)}-${s.slice(2,4)}-20${s.slice(4)}`;
+  if(s.length===8)return `${s.slice(0,2)}-${s.slice(2,4)}-${s.slice(4)}`;
+ }
+ const m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
+ if(m)return `${pad(m[1])}-${pad(m[2])}-${m[3].length===2?'20'+m[3]:m[3]}`;
+ return s;
+}
+function toTime(ds){const p=String(ds||'').split('-');if(p.length===3){const d=new Date(+p[2],p[1]-1,+p[0]);if(!isNaN(d))return d.getTime()}return NaN}
+const daysLeft=it=>{const t=toTime(it.exp);if(isNaN(t))return null;return Math.round((t-addDays(0).getTime())/864e5)};
+const showD=ds=>{const t=toTime(ds);return isNaN(t)?esc(ds):new Date(t).toLocaleDateString(S.lang,{day:'numeric',month:'short',year:'numeric'})};
+
+/* --- quantity helpers (port of parse_quantity_string / format_number) --- */
+function parseQty(q){const m=String(q??'').trim().match(/^([\d.,]+)\s*(.*)$/);if(m){const v=parseFloat(m[1].replace(',','.'));if(!isNaN(v))return[v,m[2].trim()]}return[null,String(q??'')]}
+function fmtNum(v){if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v));return v.toFixed(2).replace(/0+$/,'').replace(/\.$/,'')}
+
+const money=v=>new Intl.NumberFormat(S.lang,{style:'currency',currency:'EUR'}).format(v);
+const nm=x=>x.n||T.food[x.k]||'';
+const locName=l=>T.locs[LOCS.indexOf(l)]||l;
+const sample=()=>{const it=[['milk','frigo','1 L',-2,1],['spin','frigo','250 g',-3,0],['yog','frigo','500 g',-4,3],['chick','frigo','400 g',-1,2],['mozz','frigo','2',-2,4],['eggs','frigo','6',-5,9],['peas','freezer','450 g',-30,120],['saus','freezer','6',-12,60],['bread','dispensa','400 g',-1,5],['pasta','dispensa','1000 g',-20,240],['tom','dispensa','800 g',-20,400]];
+ return it.map(([k,loc,q,a,e],i)=>({id:i+1,k,q,loc,date:fmtD(addDays(a)),exp:fmtD(addDays(e))}))};
+const pickLang=()=>{const l=(navigator.language||'it').slice(0,2).toLowerCase();return LANGS.includes(l)?l:'en'};
+const fresh=lang=>({v:2,demo:true,items:sample(),finished:[{id:20,k:'cof',q:'0 g',loc:'dispensa',date:fmtD(addDays(-25)),exp:'',fin:fmtD(addDays(-1))}],nextId:21,tab:'inv',view:'list',loc:'frigo',sort:'exp',q:'',pro:false,trialDays:0,shop:[{k:'ban',done:false},{k:'cof',done:false}],plan:'year',lang:lang||pickLang()});
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+
+$('phoneSlot').appendChild($('phoneTpl').content.cloneNode(true));
+
+function setLang(l){S.lang=l;T=L[l];document.documentElement.lang=l;
+ const o={m:money(PRICE.m),y:money(PRICE.y),pm:money(PRICE.y/12)};
+ document.querySelectorAll('[data-i]').forEach(e=>{const v=T[e.dataset.i];if(v!=null)e.textContent=f(v,o)});
+ $('pFree').textContent=money(0);$('pMonth').textContent=money(PRICE.m);$('pYear').textContent=money(PRICE.y);
+ $('langTop').innerHTML=LANGS.map(k=>`<option value="${k}" ${k===l?'selected':''}>${L[k].name}</option>`).join('');
+ $('langApp').innerHTML=LANGS.map(k=>`<option value="${k}" ${k===l?'selected':''}>${k.toUpperCase()}</option>`).join('');
+ $('fab').setAttribute('aria-label',T.addAria);
+ render()}
+
+function render(){
+ $('plan').textContent=S.pro?(S.trialDays?f(T.trial,{n:S.trialDays}):'Pro'):T.free;
+ $('plan').className='chip'+(S.pro?' pro':'');
+ $('demo').style.display=S.demo?'':'none';$('demoTxt').textContent=T.demo;$('startEmpty').textContent=T.startEmpty;
+ $('tabs').innerHTML=TABK.map((k,i)=>`<button role="tab" data-t="${k}" aria-selected="${S.tab===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[i]}</svg>${T.tabs[i]}</button>`).join('');
+ $('title').textContent=S.tab==='inv'&&S.view==='hist'?T.hist:S.tab==='inv'?'Pantrio':T.tabs[TABK.indexOf(S.tab)];
+ $('fab').style.display=S.tab==='inv'&&S.view==='list'?'':'none';
+ if(S.tab==='inv')S.view==='hist'?vHist():vInv();else({rec:vRec,shop:vShop,pro:vPro})[S.tab]();
+ store();
+}
+
+function vInv(){
+ const soon=S.items.filter(i=>{const d=daysLeft(i);return d!==null&&d<=3}).length;
+ $('scr').innerHTML=`
+ <div class="stats">
+  <div class="stat"><b>${S.items.length}${S.pro?'':'<small style="font-size:13px;color:var(--soft)">/'+FREE_MAX+'</small>'}</b><span>${T.nItems}</span></div>
+  <div class="stat"><b style="color:var(--tom)">${soon}</b><span>${T.soon}</span></div>
+  <div class="stat"><b>${S.finished.length}</b><span>${T.nDone}</span></div>
+ </div>
+ <div class="locs">${LOCS.map(l=>`<button data-loc="${l}" aria-pressed="${S.loc===l}">${locName(l)} <small>${S.items.filter(i=>i.loc===l).length}</small></button>`).join('')}</div>
+ <div class="ctl"><input id="q" type="search" placeholder="${T.search}" aria-label="${T.search}" value="${esc(S.q)}" autocomplete="off"><select id="sort" aria-label="${T.sortExp}"><option value="exp" ${S.sort==='exp'?'selected':''}>${T.sortExp}</option><option value="new" ${S.sort==='new'?'selected':''}>${T.sortNew}</option></select></div>
+ <div id="list"></div>
+ <div class="links"><button class="btn ghost" id="toHist">${T.hist}</button><button class="btn ghost" id="toCsv">${T.csv}</button></div>`;
+ vList();
+}
+function vList(){
+ const q=S.q.toLowerCase();
+ let list=S.items.filter(i=>i.loc===S.loc&&nm(i).toLowerCase().includes(q));
+ const inv=t=>isNaN(t)?Infinity:t;
+ list.sort(S.sort==='new'?(a,b)=>(toTime(b.date)||0)-(toTime(a.date)||0):(a,b)=>inv(toTime(a.exp))-inv(toTime(b.exp))||(toTime(a.date)||0)-(toTime(b.date)||0));
+ const none=!S.items.some(i=>i.loc===S.loc);
+ $('list').innerHTML=list.length?list.map(i=>{const d=daysLeft(i);const badge=d===null?'':`<span class="due ${d<=1?'d0':d<=3?'d1':'d2'}">${d<0?T.expired:d===0?T.today:d===1?T.tomorrow:d<=7?f(T.days,{n:d}):showD(i.exp)}</span>`;
+ return `<div class="card"><div class="ch"><div class="it"><b>${esc(nm(i))}</b><small><span class="q">${esc(i.q)}</span> · ${f(T.added,{d:showD(i.date)})}</small></div>${badge}</div>
+ <form class="take" data-take="${i.id}"><input name="t" placeholder="${T.takePh}" aria-label="${T.takePh} · ${esc(nm(i))}" autocomplete="off" inputmode="decimal"><button class="bt">${T.take}</button><button type="button" class="bf" data-fin="${i.id}">${T.finish}</button></form></div>`}).join('')
+ :`<p class="empty">${none?T.empty:T.noMatch}</p>`;
+}
+function vHist(){
+ $('scr').innerHTML=`<button class="back" id="histBack">← ${T.tabs[0]}</button>`+
+ (S.finished.length?S.finished.map(i=>`<div class="card"><span class="badge" style="background:${LCOL[i.loc]||'#777'}">${esc(locName(i.loc))}</span><div class="ch"><div class="it"><b>${esc(nm(i))}</b><small>${esc(i.q)} · ${showD(i.date)}${i.fin?' · '+f(T.finOn,{d:showD(i.fin)}):''}</small></div></div></div>`).join('')+`<button class="btn ghost w" id="clearH" style="margin:16px 0">${T.clear}</button>`
+ :`<p class="empty">${T.histEmpty}</p>`);
+}
+const hasIng=(k)=>S.items.some(i=>i.k===k||(i.n&&STEMS[k].some(s=>i.n.toLowerCase().includes(s))));
+const soonIng=(k)=>S.items.some(i=>{const d=daysLeft(i);return d!==null&&d<=3&&(i.k===k||(i.n&&STEMS[k].some(s=>i.n.toLowerCase().includes(s))))});
+function vRec(){
+ const rs=RECIPES.map(([m,ing],j)=>({t:T.rec[j],m,ing,hot:ing.filter(soonIng).length,ok:ing.filter(hasIng).length})).sort((a,b)=>b.hot-a.hot||b.ok-a.ok);
+ $('scr').innerHTML=`<p style="margin:4px 0 12px;color:var(--soft);font-size:14px">${T.recIntro}</p>`+
+ rs.map((r,k)=>`<div class="rc"><h3>${r.t}</h3><p>${f(T.recMeta,{m:r.m,a:r.ok,b:r.ing.length})}</p>
+ <div class="tags">${r.ing.map(x=>`<span class="tag ${soonIng(x)?'hot':hasIng(x)?'':'no'}">${T.food[x]}</span>`).join('')}</div>
+ ${!S.pro&&k>0?`<div class="lock"><button data-pay="1">${T.unlock}</button></div>`:''}</div>`).join('');
+}
+function vShop(){
+ const todo=S.shop.filter(x=>!x.done),done=S.shop.filter(x=>x.done);
+ const li=x=>`<label class="li ${x.done?'done':''}"><input type="checkbox" data-sh="${S.shop.indexOf(x)}" ${x.done?'checked':''}><span>${esc(nm(x))}</span></label>`;
+ $('scr').innerHTML=`<form class="row" id="shopF"><input id="shopIn" placeholder="${T.shopPh}" aria-label="${T.shopPh}" autocomplete="off"><button class="btn">${T.add}</button></form>
+ <p style="margin:0 0 6px;color:var(--soft);font-size:13px">${T.shopNote}</p>
+ <div class="sec">${T.toBuy} · ${todo.length}</div>${todo.map(li).join('')||`<p class="empty">${T.listEmpty}</p>`}
+ ${done.length?`<div class="sec">${T.inCart}</div>${done.map(li).join('')}`:''}
+ <div style="margin-top:14px">${S.pro?`<p style="color:var(--soft);font-size:13px">${T.shareOn}</p>`:`<button class="btn ghost w" data-pay="1">${T.sharePro}</button>`}</div>`;
+}
+function vPro(){
+ $('scr').innerHTML=`<h3 style="font-size:22px;line-height:1.15;margin:6px 0 4px">${S.pro?T.proOn:T.proT}</h3>
+ <p style="color:var(--soft);margin:0 0 10px;font-size:14px">${S.pro?(S.trialDays?f(T.trialLeft,{n:S.trialDays}):T.thanks):T.pitch}</p>
+ <table class="cmp"><tr><th></th><th>${T.free}</th><th style="color:var(--tom)">Pro</th></tr>${T.cmp.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+ ${S.pro?`<button class="btn ghost w" id="cancel">${S.trialDays?T.simEnd:T.simCancel}</button>`:`<button class="btn w" data-pay="1">${T.tryPro}</button>`}
+ <div class="set"><button class="btn ghost w" id="impO">${T.imp}</button><button class="btn ghost w" id="reload">${T.reload}</button></div>`;
+}
+
+function sheet(html){$('sh').innerHTML=html;$('sheet').classList.add('on');const x=$('sh').querySelector('input:not([type=hidden]),textarea');x&&x.focus()}
+function close(){$('sheet').classList.remove('on')}
+function paywall(reason){
+ const plans=[['month',T.monthly,T.anyTime,money(PRICE.m),T.m],['year',T.yearly,f(T.perMonth,{p:money(PRICE.y/12)}),money(PRICE.y),T.y]];
+ sheet(`<h3>${reason||T.payT}</h3><p>${T.payP}</p>
+ <ul class="feat">${T.feats.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="plans">${plans.map(p=>`<button class="plan" data-plan="${p[0]}" aria-pressed="${S.plan===p[0]}"><span><b>${p[1]}${p[0]==='year'?'<span class="save">-44%</span>':''}</b><small>${p[2]}</small></span><span class="pr">${p[3]}<br><small>${p[4]}</small></span></button>`).join('')}</div>
+ <button class="btn w" id="startTrial">${T.start}</button>
+ <button class="btn ghost w" id="closeS" style="margin-top:8px">${T.notNow}</button>
+ <p style="font-size:12px;margin:10px 0 0;text-align:center">${T.noPay}</p>`);
+}
+function addForm(){
+ if(!S.pro&&S.items.length>=FREE_MAX)return paywall(T.limit);
+ sheet(`<h3>${T.newT}</h3>
+ <form id="addF">
+ <label class="fld">${T.fName}<input id="aN" required placeholder="${T.fNamePh}" autocomplete="off"></label>
+ <div class="two"><label class="fld">${T.fQty}<input id="aQ" required placeholder="${T.fQtyPh}" autocomplete="off"></label>
+ <label class="fld">${T.fWhere}<select id="aP">${LOCS.map(l=>`<option value="${l}" ${l===S.loc?'selected':''}>${locName(l)}</option>`).join('')}</select></label></div>
+ <label class="fld">${T.fDate}<input id="aD" placeholder="15926" inputmode="numeric" autocomplete="off"><span class="hint">${T.dHint}</span></label>
+ <label class="fld">${T.fExp}<input id="aE" placeholder="201226" inputmode="numeric" autocomplete="off"><span class="hint">${T.eHint}</span></label>
+ <button class="btn w">${T.saveInv}</button>
+ <button type="button" class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button></form>`);
+}
+function finishItem(id){
+ const idx=S.items.findIndex(i=>i.id===id);if(idx<0)return;
+ const it=S.items.splice(idx,1)[0];it.fin=fmtD(new Date());S.finished.unshift(it);
+ if(!S.shop.some(x=>!x.done&&nm(x)===nm(it)))S.shop.push(it.k?{k:it.k,done:false}:{n:it.n,done:false});
+ toast(f(T.tDone,{n:nm(it)}));
+}
+function takeItem(id,raw){
+ const it=S.items.find(i=>i.id===id);if(!it)return;
+ raw=String(raw||'').trim();if(!raw)return toast(T.badQty);
+ const [cv]=parseQty(raw),[nv,unit]=parseQty(it.q);
+ if(cv!==null&&nv!==null){const rem=nv-cv;
+  if(rem<=1e-9){it.q='0'+(unit?' '+unit:'');finishItem(id)}
+  else{it.q=fmtNum(rem)+(unit?' '+unit:'');toast(f(T.tTake,{n:nm(it),q:it.q}))}}
+ else if(ALL_WORDS.includes(raw.toLowerCase()))finishItem(id);
+ else return toast(T.badQty);
+ render();
+}
+function csvText(){
+ const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=[['stato','id','nome','quantita','posizione','data','scadenza','data_fine']];
+ S.items.forEach(i=>rows.push(['attivo',i.id,nm(i),i.q,i.loc,i.date,i.exp||'','']));
+ S.finished.forEach(i=>rows.push(['finito',i.id,nm(i),i.q,i.loc,i.date,i.exp||'',i.fin||'']));
+ return rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+function csvSheet(){
+ if(!S.pro)return paywall(T.csvPro);
+ const canSave=!!(window.PantrioAndroid&&window.PantrioAndroid.saveCsv);
+ sheet(`<h3>${T.csv}</h3><p>${T.csvP}</p><textarea id="csvT" readonly aria-label="CSV">${esc(csvText())}</textarea>
+ <div class="two"><button class="btn ${canSave?'ghost':''}" id="copyCsv">${T.copy}</button>${canSave?`<button class="btn" id="saveCsv">${T.saveFile}</button>`:`<button class="btn ghost" id="closeS">${T.cancel}</button>`}</div>`);
+}
+async function copyCsv(){
+ const ta=$('csvT');let ok=false;
+ try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){}
+ if(!ok){try{ta.select();ok=document.execCommand('copy')}catch(e){}}
+ if(ok)toast(T.copied);
+}
+function importJson(txt){
+ let d;try{d=JSON.parse(txt)}catch(e){return toast(T.impErr)}
+ if(!d||!Array.isArray(d.items))return toast(T.impErr);
+ if(S.demo){S.items=[];S.finished=[];S.shop=[];S.demo=false}
+ const map=x=>({id:S.nextId++,n:String(x.name||'').trim()||'?',q:String(x.quantity??'1'),loc:LOCS.includes(x.location)?x.location:'freezer',date:parseDate(x.date,true),exp:x.exp?parseDate(x.exp):'',fin:x.finished_date||''});
+ const a=d.items.filter(x=>x&&typeof x==='object').map(map),b=(Array.isArray(d.finished)?d.finished:[]).filter(x=>x&&typeof x==='object').map(map);
+ S.items.push(...a);S.finished.push(...b);close();S.tab='inv';S.view='list';render();toast(f(T.impOk,{n:a.length+b.length}));
+}
+
+const app=$('app');
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button,input[type=checkbox]');if(!b)return;
+ const d=b.dataset;
+ if(d.t){S.tab=d.t;S.view='list';render();$('scr').scrollTop=0}
+ else if(d.loc){S.loc=d.loc;render()}
+ else if(d.fin){finishItem(+d.fin);render()}
+ else if(d.pay)paywall();
+ else if(d.plan){S.plan=d.plan;app.querySelectorAll('.plan').forEach(p=>p.setAttribute('aria-pressed',p.dataset.plan===S.plan));store()}
+ else if(d.sh!==undefined){S.shop[+d.sh].done=b.checked;render()}
+ else switch(b.id){
+  case 'fab':addForm();break;
+  case 'closeS':close();break;
+  case 'toHist':S.view='hist';render();$('scr').scrollTop=0;break;
+  case 'histBack':S.view='list';render();break;
+  case 'toCsv':csvSheet();break;
+  case 'copyCsv':copyCsv();break;
+  case 'saveCsv':window.PantrioAndroid.saveCsv('\uFEFF'+csvText());break;
+  case 'clearH':sheet(`<h3>${T.clear}</h3><p>${T.clearAsk}</p><button class="btn w" id="clearYes">${T.clear}</button><button class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button>`);break;
+  case 'clearYes':S.finished=[];close();render();break;
+  case 'startTrial':S.pro=true;S.trialDays=14;close();render();toast(T.tTrial);break;
+  case 'cancel':if(S.trialDays){S.trialDays=0;S.pro=false;toast(T.tEnd)}else{S.pro=false;toast(T.tCancel)}render();break;
+  case 'startEmpty':S.items=[];S.finished=[];S.shop=[];S.demo=false;S.view='list';S.tab='inv';render();toast(T.tEmpty);break;
+  case 'reload':{const keep={pro:S.pro,trialDays:S.trialDays,lang:S.lang};S=Object.assign(fresh(S.lang),keep);render();toast(T.tReset);break}
+  case 'impO':sheet(`<h3>${T.imp}</h3><p>${T.impP}</p><textarea id="impT" aria-label="freezer.json" placeholder='{"items": [...], "finished": [...]}'></textarea><div class="two"><button class="btn" id="impGo">${T.impBtn}</button><button class="btn ghost" id="closeS">${T.cancel}</button></div>`);break;
+  case 'impGo':importJson($('impT').value);break;
+ }
+});
+app.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;vList();store()}});
+app.addEventListener('change',e=>{if(e.target.id==='sort'){S.sort=e.target.value;vList();store()}});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
+app.addEventListener('submit',e=>{
+ e.preventDefault();const fm=e.target;
+ if(fm.dataset.take)return takeItem(+fm.dataset.take,fm.t.value);
+ if(fm.id==='addF'){const n=$('aN').value.trim(),q=$('aQ').value.trim();if(!n||!q)return;
+  const loc=$('aP').value;
+  S.items.push({id:S.nextId++,n,q,loc,date:parseDate($('aD').value,true),exp:parseDate($('aE').value)});
+  close();S.loc=loc;S.q='';render();toast(f(T.tAdd,{n}))}
+ if(fm.id==='shopF'){const v=$('shopIn').value.trim();if(v){S.shop.push({n:v,done:false});render();$('shopIn').focus()}}
+});
+$('langTop').addEventListener('change',e=>setLang(e.target.value));
+$('langApp').addEventListener('change',e=>setLang(e.target.value));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+window.pantrioBack=()=>{if($('sheet').classList.contains('on')){close();return true}if(S.view==='hist'){S.view='list';render();return true}if(S.tab!=='inv'){S.tab='inv';render();return true}return false};
+window.pantrioSaved=ok=>{if(ok){close();toast(T.saved)}};
+const start=d=>{let s=d&&d.v===2?d:null;if(!s){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)s=j}catch(e){}}S=s||fresh();setLang(L[S.lang]?S.lang:pickLang())};
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

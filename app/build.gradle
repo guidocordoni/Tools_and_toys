@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.pantrio'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.pantrio'
+        minSdk 26
+        targetSdk 34
+        versionCode 2
+        versionName '0.2.0-demo'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Demo: firmata con la chiave di debug. Per il Play Store usa la tua chiave di caricamento.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
