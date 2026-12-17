@@ -2,6 +2,10 @@ package app.pantrio;
 
 import android.Manifest;
 import android.app.Activity;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothManager;
+import android.location.LocationManager;
+import com.google.android.gms.common.api.ApiException;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -573,6 +577,19 @@ public class MainActivity extends Activity {
             requestPermissions(nearbyPerms(), REQ_NEARBY_PERMS);
             return;
         }
+        BluetoothManager bm = getSystemService(BluetoothManager.class);
+        BluetoothAdapter ba = bm == null ? null : bm.getAdapter();
+        if (ba == null || !ba.isEnabled()) {
+            syncState("bt", "");
+            return;
+        }
+        if (Build.VERSION.SDK_INT < 31) {
+            LocationManager lm = getSystemService(LocationManager.class);
+            if (lm != null && !lm.isLocationEnabled()) {
+                syncState("loc", "");
+                return;
+            }
+        }
         stopSync();
         syncData = json;
         sent = received = false;
@@ -580,8 +597,8 @@ public class MainActivity extends Activity {
         nearby = Nearby.getConnectionsClient(this);
         String me = Build.MODEL + "|" + myToken;
         nearby.startAdvertising(me, SERVICE_ID, lifecycle,
-                        new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_POINT_TO_POINT).build())
-                .addOnFailureListener(e -> syncState("error", e.getMessage()));
+                        new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
+                .addOnFailureListener(e -> syncState("error", errText(e)));
         nearby.startDiscovery(SERVICE_ID, new EndpointDiscoveryCallback() {
                     @Override
                     public void onEndpointFound(String id, DiscoveredEndpointInfo info) {
@@ -593,9 +610,18 @@ public class MainActivity extends Activity {
                     @Override
                     public void onEndpointLost(String id) {
                     }
-                }, new DiscoveryOptions.Builder().setStrategy(Strategy.P2P_POINT_TO_POINT).build())
-                .addOnFailureListener(e -> syncState("error", e.getMessage()));
+                }, new DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
+                .addOnFailureListener(e -> syncState("error", errText(e)));
         syncState("searching", "");
+    }
+
+    private static String errText(Exception e) {
+        if (e instanceof ApiException) {
+            int c = ((ApiException) e).getStatusCode();
+            // 8001 already active, 8002 already advertising/discovering: not real errors
+            return "codice " + c;
+        }
+        return e.getMessage() == null ? "" : e.getMessage();
     }
 
     private static int tokenOf(String name) {
@@ -634,6 +660,7 @@ public class MainActivity extends Activity {
         public void onConnectionResult(String id, ConnectionResolution result) {
             if (!result.getStatus().isSuccess()) {
                 if (id.equals(peer)) peer = null;
+                syncState("error", "connessione rifiutata, codice " + result.getStatus().getStatusCode());
                 return;
             }
             nearby.stopAdvertising();

@@ -438,6 +438,16 @@ pt:{askGift:"Pedir o Pro de oferta",askGiftP:"Envia um pedido ao programador. Se
 zh:{askGift:"申请免费赠送 Pro",askGiftP:"向开发者发送申请。如果获批，你会通过邮件收到解锁码，在下方输入即可。",reqCode:"你的申请码",mailSubj:"Pantrio Pro 赠送申请",mailBody:"你好！我想申请免费获得 Pantrio Pro。\n\n申请码：{c}\n\n谢谢！",unlockPh:"解锁码",giftOn:"赠送的 Pro 已开启，祝使用愉快！",badCode:"此代码不适用于这部手机",mailHint:"如果邮件没有打开，请带上申请码写信至 {m}。",redeem:"有代码吗？"}
 };
 for(const k in L)Object.assign(L[k],NEW3.en,NEW3[k]);
+const NEW4={
+it:{syncBt:"Attiva il Bluetooth e riprova (su entrambi i telefoni).",syncLoc:"Attiva la posizione (GPS) e riprova: su questa versione di Android serve per trovare i telefoni vicini.",syncNone:"Nessun telefono trovato. Sull'altro telefono apri questa stessa schermata e premi Avvia; tienili vicini con Bluetooth e Wi-Fi attivi. Servono Pantrio aggiornato e Pro su entrambi.",syncErrD:"Sincronizzazione non riuscita ({e}). Riprova o mandami questo messaggio."},
+en:{syncBt:"Turn on Bluetooth and try again (on both phones).",syncLoc:"Turn on location (GPS) and try again: this Android version needs it to find nearby phones.",syncNone:"No phone found. On the other phone open this same screen and tap Start; keep them close with Bluetooth and Wi-Fi on. Both need the latest Pantrio and Pro.",syncErrD:"Sync failed ({e}). Try again or report this message."},
+es:{syncBt:"Activa el Bluetooth y vuelve a intentarlo (en ambos teléfonos).",syncLoc:"Activa la ubicación (GPS) y vuelve a intentarlo: esta versión de Android la necesita para encontrar teléfonos cercanos.",syncNone:"No se encontró ningún teléfono. En el otro abre esta misma pantalla y pulsa Empezar; mantenlos cerca con Bluetooth y Wi-Fi activos. Ambos necesitan Pantrio actualizado y Pro.",syncErrD:"La sincronización falló ({e}). Vuelve a intentarlo."},
+fr:{syncBt:"Activez le Bluetooth et réessayez (sur les deux téléphones).",syncLoc:"Activez la localisation (GPS) et réessayez : cette version d'Android en a besoin pour trouver les téléphones proches.",syncNone:"Aucun téléphone trouvé. Sur l'autre, ouvrez ce même écran et touchez Démarrer ; gardez-les proches avec Bluetooth et Wi-Fi activés. Les deux doivent avoir Pantrio à jour et Pro.",syncErrD:"Échec de la synchronisation ({e}). Réessayez."},
+de:{syncBt:"Schalte Bluetooth ein und versuch es erneut (auf beiden Handys).",syncLoc:"Schalte den Standort (GPS) ein und versuch es erneut: diese Android-Version braucht ihn, um Handys in der Nähe zu finden.",syncNone:"Kein Handy gefunden. Öffne auf dem anderen Handy dieselbe Ansicht und tippe auf Starten; halte beide nah, mit Bluetooth und WLAN an. Beide brauchen das aktuelle Pantrio und Pro.",syncErrD:"Synchronisierung fehlgeschlagen ({e}). Bitte erneut versuchen."},
+pt:{syncBt:"Ativa o Bluetooth e tenta outra vez (nos dois telemóveis).",syncLoc:"Ativa a localização (GPS) e tenta outra vez: esta versão do Android precisa dela para encontrar telemóveis próximos.",syncNone:"Nenhum telemóvel encontrado. No outro abre este mesmo ecrã e toca em Iniciar; mantém-nos perto com Bluetooth e Wi-Fi ligados. Ambos precisam do Pantrio atualizado e do Pro.",syncErrD:"A sincronização falhou ({e}). Tenta outra vez."},
+zh:{syncBt:"请打开蓝牙后重试（两部手机都要）。",syncLoc:"请打开定位（GPS）后重试：此 Android 版本需要它来寻找附近的手机。",syncNone:"未找到手机。请在另一部手机上打开同一页面并点“开始”；两部手机靠近，并打开蓝牙和 Wi-Fi。两部手机都需要最新版 Pantrio 和 Pro。",syncErrD:"同步失败（{e}）。请重试。"}
+};
+for(const k in L)Object.assign(L[k],NEW4.en,NEW4[k]);
 
 
 </script>
@@ -837,14 +847,18 @@ function mergeRemote(R){
  const sh=new Map();for(const x of [...S.shop,...(R.shop||[])]){if(!x)continue;const k=nm(x).toLowerCase();const m=sh.get(k);sh.set(k,m?Object.assign({},m,{done:m.done||x.done}):x)}
  S.shop=[...sh.values()];S.gone=gone;S.demo=false;renumber();
 }
+let syncTimer;
 window.pantrioSync=(state,info)=>{
  const st=$('syncSt'),set=t=>{if(st)st.textContent=t};
- if(state==='searching')set(T.syncing);
+ clearTimeout(syncTimer);
+ if(state==='searching'){set(T.syncing);syncTimer=setTimeout(()=>{if(syncing)set(T.syncNone)},40000)}
+ else if(state==='bt'){syncing=false;set(T.syncBt)}
+ else if(state==='loc'){syncing=false;set(T.syncLoc)}
  else if(state==='connected')set(f(T.syncFound,{n:info||'?'}));
  else if(state==='data'){try{mergeRemote(JSON.parse(info))}catch(e){set(T.syncErr);return}store();render()}
  else if(state==='done'){syncing=false;set(f(T.syncDone,{a:S.items.length}));toast(f(T.syncDone,{a:S.items.length}))}
  else if(state==='perm'){syncing=false;set(T.syncPerm)}
- else{syncing=false;set(T.syncErr)}
+ else{syncing=false;set(info?f(T.syncErrD,{e:info}):T.syncErr)}
 };
 /* --- gifts: the user emails a request code, the owner replies with a code signed by his private key --- */
 const GIFT_MAIL='emporium900gc@gmail.com';
