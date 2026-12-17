@@ -827,7 +827,7 @@ function vPro(){
  <button class="btn ghost w" id="askGift">${T.askGift}</button><p class="src" style="text-align:left;margin:6px 0 10px">${f(T.mailHint,{m:GIFT_MAIL})}</p>
  <div class="sec">${T.redeem}</div><form class="row" id="rdF"><input id="rdC" placeholder="${T.unlockPh}" aria-label="${T.redeem}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn ghost">${T.redeemBtn}</button></form>`}
  <div class="sec">${T.dataT}</div>
- <div class="set" style="margin-top:6px"><button class="btn ghost w" id="syncO">${T.syncT}${S.pro?'':' · Pro'}</button><div class="two"><button class="btn ghost" id="bkSave">${T.backup}</button><button class="btn ghost" id="bkLoad">${T.restore}</button></div><button class="btn ghost w" id="impO">${T.imp}</button><button class="btn ghost w" id="reload">${T.reload}</button>${S.owner?'':`<button class="lnk" id="ownerO">${T.owner}</button>`}</div>`;
+ <div class="set" style="margin-top:6px"><button class="btn ghost w" id="syncO">${T.syncT}${S.pro?'':' · Pro'}</button><div class="two"><button class="btn ghost" id="bkSave">${T.backup}</button><button class="btn ghost" id="bkLoad">${T.restore}</button></div><button class="btn ghost w" id="reload">${T.reload}</button>${S.owner?'':`<button class="lnk" id="ownerO">${T.owner}</button>`}</div>`;
 }
 function sheet(html){$('sh').innerHTML=html;$('sheet').classList.add('on');const x=$('sh').querySelector('input:not([type=hidden]),textarea');x&&x.focus()}
 function close(){$('sheet').classList.remove('on');if(syncing){syncing=false;const B=bridge();B&&B.syncStop&&B.syncStop()}}
