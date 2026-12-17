@@ -10,15 +10,25 @@ android {
         applicationId 'app.pantrio'
         minSdk 26
         targetSdk 34
-        versionCode 3
-        versionName '0.3.0-demo'
+        versionCode 4
+        versionName '0.3.1-demo'
+    }
+
+    // Demo key, kept in the repo so every build can update the previous one.
+    // For the Play Store use a private upload key that is NOT committed.
+    signingConfigs {
+        demo {
+            storeFile file('pantrio-demo.jks')
+            storePassword 'pantrio-demo'
+            keyAlias 'pantrio'
+            keyPassword 'pantrio-demo'
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            // Demo: firmata con la chiave di debug. Per il Play Store usa la tua chiave di caricamento.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.demo
         }
     }
 
