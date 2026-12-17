@@ -141,12 +141,14 @@ public class MainActivity extends Activity {
                         if (o == null) continue;
                         try {
                             List<ProductDetails.PricingPhase> phases = o.getPricingPhases().getPricingPhaseList();
-                            String price = phases.get(phases.size() - 1).getFormattedPrice();
+                            ProductDetails.PricingPhase last = phases.get(phases.size() - 1);
+                            String price = last.getFormattedPrice();
+                            long micros = last.getPriceAmountMicros();
                             int trialDays = 0;
                             for (ProductDetails.PricingPhase ph : phases) {
                                 if (ph.getPriceAmountMicros() == 0) trialDays = periodDays(ph.getBillingPeriod());
                             }
-                            offers.put(new JSONObject().put("plan", plan).put("price", price).put("trialDays", trialDays));
+                            offers.put(new JSONObject().put("plan", plan).put("price", price).put("micros", micros).put("trialDays", trialDays));
                         } catch (Exception ignored) {
                         }
                     }
