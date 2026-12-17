@@ -78,8 +78,9 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .stat{background:var(--card);border-radius:14px;padding:9px 10px}
 .stat b{display:block;font-size:20px;line-height:1.1}
 .stat span{font-size:12px;color:var(--soft)}
-.locs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-.locs button{border:2px solid var(--line);background:none;border-radius:12px;padding:8px 4px;font-size:14px;font-weight:800;min-height:44px}
+.locs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.locs .addp{flex:0 0 44px!important;padding:0!important;font-size:22px!important;color:var(--soft)}
+.locs button{flex:1 0 auto;border:2px solid var(--line);background:none;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:800;min-height:44px;white-space:nowrap}
 .locs button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
 .locs small{font-weight:700;opacity:.75}
 .ctl{display:flex;gap:6px;margin-bottom:6px}
@@ -175,6 +176,15 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .cmp td,.cmp th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
 .cmp td:first-child,.cmp th:first-child{text-align:left}
 .set{margin-top:20px;display:grid;gap:8px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.tools .btn{padding:8px 4px;font-size:13px}
+.rrow{display:grid;grid-template-columns:28px minmax(0,1fr) 5.5em;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.rrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--tom)}
+.rrow input[type=text]{font-size:15px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+.onb{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px}
+.onb section{flex:0 0 100%;scroll-snap-align:start;padding:10px 18px 4px;min-width:0}
+.onb h3{font-size:26px!important;margin:8px 0 10px!important}.onb p{font-size:16px!important;color:var(--ink)!important;line-height:1.5}
+.onbn{display:inline-block;background:var(--tom);color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px}
+.dots{display:flex;justify-content:center;gap:6px;margin:12px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--tom);width:20px;border-radius:4px}
 .lnk{background:none;border:0;color:var(--soft);font-size:13px;text-decoration:underline;padding:10px;min-height:44px}
 .mc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-radius:16px;padding:8px;margin-bottom:8px}
 .mcw{position:relative}.mcw .mc{padding-right:44px}
@@ -517,6 +527,26 @@ pt:{sChart:"Últimos 6 meses",sChartE:"Valor em euros",sTop:"Os mais deitados fo
 zh:{sChart:"最近 6 个月",sChartE:"金额（欧元）",sTop:"最常丢弃",sNoData:"数据还不多：标记已用完或已丢弃的食物后，图表会逐渐充实。"}
 };
 for(const k in L)Object.assign(L[k],NEW9.en,NEW9[k]);
+const NEW10={
+it:{onb1t:"Tutto il cibo di casa, in un posto",onb1:"Aggiungi gli alimenti in frigo, freezer e dispensa. Quando usi una parte scrivi quanto prendi: la quantità si aggiorna da sola.",onb2t:"Niente più cibo scaduto",onb2:"Vedi subito cosa scade, ricevi ricette per usarlo e la lista della spesa si riempie con quello che finisci.",onb3t:"Prova Pro gratis per 1 mese",onb3:"Avvisi ogni mattina, ricette illimitate, codici a barre e sincronizzazione con il telefono di casa. Puoi disdire quando vuoi.",next:"Avanti",go:"Inizia",openBtn:"Aperto oggi",openedOn:"aperto il {d}",tOpened:"{n} aperto: ora scade il {d}",addPlace:"Nuovo posto",placeName:"Nome del posto",placePh:"Es. Cantina",placesT:"I tuoi posti",placesPro:"I posti personalizzati sono inclusi in Pro",tPlace:"{n} aggiunto",sSpend:"Spesa al mese",sSpendHint:"Conta i prezzi degli alimenti che aggiungi."},
+en:{onb1t:"All your food, in one place",onb1:"Add food in the fridge, freezer and cupboard. When you use part of it, type how much you take: the amount updates itself.",onb2t:"No more expired food",onb2:"See at a glance what's expiring, get recipes to use it up, and your shopping list fills with what you finish.",onb3t:"Try Pro free for 1 month",onb3:"Morning alerts, unlimited recipes, barcodes and sync with your household's phone. Cancel any time.",next:"Next",go:"Get started",openBtn:"Opened today",openedOn:"opened {d}",tOpened:"{n} opened: now expires {d}",addPlace:"New place",placeName:"Place name",placePh:"e.g. Garage",placesT:"Your places",placesPro:"Custom places are included in Pro",tPlace:"{n} added",sSpend:"Spending per month",sSpendHint:"Adds up the prices of the food you add."},
+es:{onb1t:"Toda la comida de casa, en un sitio",onb1:"Añade alimentos de la nevera, el congelador y la despensa. Cuando uses una parte, escribe cuánto sacas: la cantidad se actualiza sola.",onb2t:"Se acabó la comida caducada",onb2:"Ves enseguida lo que caduca, recibes recetas para usarlo y la lista de la compra se llena con lo que terminas.",onb3t:"Prueba Pro gratis 1 mes",onb3:"Avisos cada mañana, recetas ilimitadas, códigos de barras y sincronización con el teléfono de casa. Cancela cuando quieras.",next:"Siguiente",go:"Empezar",openBtn:"Abierto hoy",openedOn:"abierto el {d}",tOpened:"{n} abierto: ahora caduca el {d}",addPlace:"Nuevo lugar",placeName:"Nombre del lugar",placePh:"Ej. Trastero",placesT:"Tus lugares",placesPro:"Los lugares personalizados están incluidos en Pro",tPlace:"{n} añadido",sSpend:"Gasto al mes",sSpendHint:"Suma los precios de los alimentos que añades."},
+fr:{onb1t:"Toute la nourriture de la maison, au même endroit",onb1:"Ajoutez les aliments du frigo, du congélateur et du placard. Quand vous en utilisez une partie, indiquez combien : la quantité se met à jour.",onb2t:"Fini la nourriture périmée",onb2:"Voyez tout de suite ce qui va périmer, recevez des recettes pour l'utiliser, et la liste de courses se remplit avec ce que vous finissez.",onb3t:"Essayez Pro gratuitement 1 mois",onb3:"Alertes chaque matin, recettes illimitées, codes-barres et synchronisation avec le téléphone de la maison. Résiliable à tout moment.",next:"Suivant",go:"Commencer",openBtn:"Ouvert aujourd'hui",openedOn:"ouvert le {d}",tOpened:"{n} ouvert : périme maintenant le {d}",addPlace:"Nouvel endroit",placeName:"Nom de l'endroit",placePh:"Ex. Cave",placesT:"Vos endroits",placesPro:"Les endroits personnalisés sont inclus dans Pro",tPlace:"{n} ajouté",sSpend:"Dépenses par mois",sSpendHint:"Additionne les prix des aliments que vous ajoutez."},
+de:{onb1t:"Alle Lebensmittel zu Hause, an einem Ort",onb1:"Füge Lebensmittel aus Kühlschrank, Gefrierfach und Vorrat hinzu. Wenn du einen Teil verbrauchst, gib die Menge ein: der Rest aktualisiert sich von selbst.",onb2t:"Schluss mit abgelaufenem Essen",onb2:"Sieh sofort, was abläuft, bekomme Rezepte zum Verwerten, und die Einkaufsliste füllt sich mit dem, was du aufbrauchst.",onb3t:"Pro 1 Monat gratis testen",onb3:"Erinnerungen jeden Morgen, unbegrenzte Rezepte, Barcodes und Sync mit dem Handy deiner Familie. Jederzeit kündbar.",next:"Weiter",go:"Los geht's",openBtn:"Heute geöffnet",openedOn:"geöffnet am {d}",tOpened:"{n} geöffnet: läuft jetzt am {d} ab",addPlace:"Neuer Ort",placeName:"Name des Orts",placePh:"z. B. Keller",placesT:"Deine Orte",placesPro:"Eigene Orte sind in Pro enthalten",tPlace:"{n} hinzugefügt",sSpend:"Ausgaben pro Monat",sSpendHint:"Summiert die Preise der Lebensmittel, die du hinzufügst."},
+pt:{onb1t:"Toda a comida de casa, num só sítio",onb1:"Adiciona alimentos do frigorífico, do congelador e da despensa. Quando usares uma parte, escreve quanto tiras: a quantidade atualiza-se sozinha.",onb2t:"Acabou a comida estragada",onb2:"Vês logo o que está a expirar, recebes receitas para o usar e a lista de compras enche-se com o que acabas.",onb3t:"Experimenta o Pro grátis 1 mês",onb3:"Alertas todas as manhãs, receitas ilimitadas, códigos de barras e sincronização com o telemóvel de casa. Cancela quando quiseres.",next:"Seguinte",go:"Começar",openBtn:"Aberto hoje",openedOn:"aberto a {d}",tOpened:"{n} aberto: agora expira a {d}",addPlace:"Novo sítio",placeName:"Nome do sítio",placePh:"Ex. Garagem",placesT:"Os teus sítios",placesPro:"Os sítios personalizados estão incluídos no Pro",tPlace:"{n} adicionado",sSpend:"Despesa por mês",sSpendHint:"Soma os preços dos alimentos que adicionas."},
+zh:{onb1t:"家里所有食物，一处管理",onb1:"添加冰箱、冷冻室和储藏柜里的食物。用掉一部分时，输入取用量，剩余数量会自动更新。",onb2t:"告别过期食物",onb2:"一眼看到快过期的食物，获取用掉它们的食谱，用完的东西会自动进入购物清单。",onb3t:"免费试用 Pro 1 个月",onb3:"每天早上提醒、食谱不限、条形码，以及与家人手机同步。可随时取消。",next:"下一步",go:"开始使用",openBtn:"今天已开封",openedOn:"开封于 {d}",tOpened:"{n} 已开封：现在 {d} 过期",addPlace:"新位置",placeName:"位置名称",placePh:"例如：地下室",placesT:"你的位置",placesPro:"自定义位置包含在 Pro 中",tPlace:"已添加 {n}",sSpend:"每月花费",sSpendHint:"统计你添加的食物价格。"}
+};
+for(const k in L)Object.assign(L[k],NEW10.en,NEW10[k]);
+const NEW11={
+it:{wTitle:"Pantrio · in scadenza",wEmpty:"Niente in scadenza nei prossimi 7 giorni",scanExp:"Leggi la scadenza",scanRec:"Leggi lo scontrino",ocrPro:"La lettura con la fotocamera è inclusa in Pro",ocrNone:"Non ho trovato una data: riprova più vicino e con più luce",ocrFound:"Scadenza letta: {d}",recT:"Dallo scontrino",recP:"Controlla i nomi e togli la spunta a quello che non vuoi aggiungere.",recAdd:"Aggiungi selezionati",recNone:"Non ho trovato prodotti: riprova con lo scontrino disteso e ben illuminato.",voiceBtn:"Detta",voiceNone:"Non ho capito, riprova",invite:"Invita un amico",inviteMsg:"Uso Pantrio per non buttare più cibo: tiene traccia di frigo, freezer e dispensa e avvisa prima delle scadenze. Provalo: {u}",tAdded2:"{n} alimenti aggiunti",unitPz:"pz"},
+en:{wTitle:"Pantrio · expiring soon",wEmpty:"Nothing expiring in the next 7 days",scanExp:"Read expiry date",scanRec:"Read receipt",ocrPro:"Camera reading is included in Pro",ocrNone:"No date found: try again closer and with more light",ocrFound:"Expiry read: {d}",recT:"From the receipt",recP:"Check the names and untick anything you don't want to add.",recAdd:"Add selected",recNone:"No products found: try again with the receipt flat and well lit.",voiceBtn:"Dictate",voiceNone:"I didn't catch that, try again",invite:"Invite a friend",inviteMsg:"I use Pantrio to stop wasting food: it tracks the fridge, freezer and cupboard and warns me before things expire. Try it: {u}",tAdded2:"{n} items added",unitPz:"pcs"},
+es:{wTitle:"Pantrio · caducan pronto",wEmpty:"Nada caduca en los próximos 7 días",scanExp:"Leer la caducidad",scanRec:"Leer el tique",ocrPro:"La lectura con la cámara está incluida en Pro",ocrNone:"No encontré una fecha: inténtalo más cerca y con más luz",ocrFound:"Caducidad leída: {d}",recT:"Del tique",recP:"Revisa los nombres y desmarca lo que no quieras añadir.",recAdd:"Añadir seleccionados",recNone:"No encontré productos: inténtalo con el tique estirado y bien iluminado.",voiceBtn:"Dictar",voiceNone:"No te he entendido, inténtalo de nuevo",invite:"Invita a un amigo",inviteMsg:"Uso Pantrio para no tirar comida: controla la nevera, el congelador y la despensa y avisa antes de que caduque. Pruébalo: {u}",tAdded2:"{n} alimentos añadidos",unitPz:"ud"},
+fr:{wTitle:"Pantrio · bientôt périmés",wEmpty:"Rien ne périme dans les 7 prochains jours",scanExp:"Lire la date",scanRec:"Lire le ticket",ocrPro:"La lecture par caméra est incluse dans Pro",ocrNone:"Aucune date trouvée : réessayez plus près et avec plus de lumière",ocrFound:"Date lue : {d}",recT:"Depuis le ticket",recP:"Vérifiez les noms et décochez ce que vous ne voulez pas ajouter.",recAdd:"Ajouter la sélection",recNone:"Aucun produit trouvé : réessayez avec le ticket bien à plat et éclairé.",voiceBtn:"Dicter",voiceNone:"Je n'ai pas compris, réessayez",invite:"Inviter un ami",inviteMsg:"J'utilise Pantrio pour ne plus gaspiller : il suit le frigo, le congélateur et le placard et prévient avant la date. Essaie-le : {u}",tAdded2:"{n} aliments ajoutés",unitPz:"pcs"},
+de:{wTitle:"Pantrio · läuft bald ab",wEmpty:"Nichts läuft in den nächsten 7 Tagen ab",scanExp:"Ablaufdatum lesen",scanRec:"Kassenbon lesen",ocrPro:"Das Lesen mit der Kamera ist in Pro enthalten",ocrNone:"Kein Datum gefunden: versuch es näher und mit mehr Licht",ocrFound:"Ablaufdatum gelesen: {d}",recT:"Vom Kassenbon",recP:"Prüfe die Namen und entferne den Haken bei allem, was du nicht hinzufügen willst.",recAdd:"Auswahl hinzufügen",recNone:"Keine Produkte gefunden: versuch es mit flachem, gut beleuchtetem Bon.",voiceBtn:"Diktieren",voiceNone:"Nicht verstanden, bitte noch einmal",invite:"Freund einladen",inviteMsg:"Ich nutze Pantrio, um kein Essen mehr wegzuwerfen: es behält Kühlschrank, Gefrierfach und Vorrat im Blick und warnt vor dem Ablaufdatum. Probier es aus: {u}",tAdded2:"{n} Lebensmittel hinzugefügt",unitPz:"Stk"},
+pt:{wTitle:"Pantrio · a expirar",wEmpty:"Nada expira nos próximos 7 dias",scanExp:"Ler a validade",scanRec:"Ler o talão",ocrPro:"A leitura com a câmara está incluída no Pro",ocrNone:"Não encontrei uma data: tenta mais perto e com mais luz",ocrFound:"Validade lida: {d}",recT:"Do talão",recP:"Verifica os nomes e tira o visto ao que não queres adicionar.",recAdd:"Adicionar selecionados",recNone:"Não encontrei produtos: tenta com o talão esticado e bem iluminado.",voiceBtn:"Ditar",voiceNone:"Não percebi, tenta outra vez",invite:"Convidar um amigo",inviteMsg:"Uso o Pantrio para não deitar comida fora: controla o frigorífico, o congelador e a despensa e avisa antes de expirar. Experimenta: {u}",tAdded2:"{n} alimentos adicionados",unitPz:"un"},
+zh:{wTitle:"Pantrio · 快过期",wEmpty:"未来 7 天没有快过期的食物",scanExp:"识别过期日期",scanRec:"识别购物小票",ocrPro:"相机识别包含在 Pro 中",ocrNone:"没有找到日期：请靠近一点并增加光线后重试",ocrFound:"已识别过期日期：{d}",recT:"来自购物小票",recP:"检查名称，取消勾选不想添加的项目。",recAdd:"添加所选",recNone:"没有找到商品：请把小票摊平并在明亮处重试。",voiceBtn:"语音输入",voiceNone:"没听清，请重试",invite:"邀请朋友",inviteMsg:"我用 Pantrio 来避免浪费食物：它管理冰箱、冷冻室和储藏柜，并在过期前提醒。试试看：{u}",tAdded2:"已添加 {n} 种食物",unitPz:"个"}
+};
+for(const k in L)Object.assign(L[k],NEW11.en,NEW11[k]);
 
 
 </script>
@@ -525,12 +555,16 @@ for(const k in L)Object.assign(L[k],NEW9.en,NEW9[k]);
 {
 const LANGS=Object.keys(L);
 const LOCS=['frigo','freezer','dispensa'];
+const allLocs=()=>[...LOCS,...((S&&S.places)||[]).map(p=>p.id)];
 const LCOL={frigo:'#1d8a6a',freezer:'#3a6fd8',dispensa:'#c7832b'};
+const lcol=l=>LCOL[l]||'#7a5af8';
 const FREE_MAX=12,PRICE={m:1.49,y:7.99,l:24.99},TRIAL=30,KEY='pantrio-v2';
 const ALL_WORDS=['tutto','all','finito','todo','tout','alles','tudo','全部'];
 const STEMS={milk:['latte','milk','leche','lait','milch','leite','牛奶'],spin:['spinac','spinach','espinac','épinard','epinard','spinat','espinafre','菠菜'],yog:['yogurt','yoghurt','yogur','yaourt','joghurt','iogurte','酸奶'],chick:['pollo','chicken','poulet','hähnchen','huhn','frango','鸡胸','鸡肉'],mozz:['mozzarell','马苏里拉'],eggs:['uov','egg','huevo','œuf','oeuf','eier','ovo','鸡蛋'],peas:['pisell','peas','guisante','petits pois','erbse','ervilha','豌豆'],saus:['salsicc','sausage','salchich','saucisse','würst','wurst','salsicha','linguiça','香肠'],bread:['pane','bread','pan de','pain','brot','pão','面包','toast'],pasta:['pasta','penne','macarr','nudel','massa','意面','面条'],tom:['pomodor','tomat','番茄','西红柿']};
 Object.assign(STEMS,{rice:['riso','rice','arroz','riz','reis','米饭','大米'],ham:['prosciutto','ham','jamón','jamon','jambon','schinken','fiambre','presunto','火腿'],fish:['pesce','fish','pescado','poisson','fisch','peixe','鱼','salmon','salmone','merluzzo','tonno','tuna'],butter:['burro','butter','mantequilla','beurre','manteiga','黄油'],cream:['panna','cream','nata','crème','creme','sahne','natas','奶油'],salad:['insalat','lettuce','salad','lechuga','salade','salat','alface','生菜'],cheese:['formagg','cheese','queso','fromage','käse','kase','queijo','奶酪','parmigian','grana','pecorino']});
 /* typical shelf life in days, by place */
+/* days a food keeps once opened */
+const OPENED={milk:3,cream:3,yog:5,tom:5,mozz:2,ham:3,cheese:14,butter:30,saus:2,chick:1,fish:1,bread:4,spin:2,salad:2,peas:2,eggs:0};
 const SHELF={milk:7,spin:4,yog:14,chick:2,mozz:5,eggs:21,peas:90,saus:3,bread:5,pasta:365,tom:365,rice:365,ham:5,fish:2,butter:30,cream:7,salad:5,cheese:14};
 const QUICK=['milk','eggs','bread','chick','yog','cheese','ham','salad','fish','butter','rice','pasta'];
 const RECIPES=[[20,['spin','eggs','mozz']],[30,['chick','yog']],[25,['pasta','peas','saus']],[15,['bread','tom']],[10,['bread','milk','eggs']]];
@@ -570,7 +604,7 @@ function fmtNum(v){if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v)
 
 const money=v=>new Intl.NumberFormat(S.lang,{style:'currency',currency:'EUR'}).format(v);
 const nm=x=>x.n||T.food[x.k]||'';
-const locName=l=>T.locs[LOCS.indexOf(l)]||l;
+const locName=l=>LOCS.includes(l)?T.locs[LOCS.indexOf(l)]:((((S&&S.places)||[]).find(p=>p.id===l)||{}).name||T.locs[0]);
 const sample=()=>{const it=[['milk','frigo','1 L',-2,1,1.3],['spin','frigo','250 g',-3,0,1.9],['yog','frigo','500 g',-4,3,2.2],['chick','frigo','400 g',-1,2,4.5],['mozz','frigo','2',-2,4,1.8],['eggs','frigo','6',-5,9,2.1],['peas','freezer','450 g',-30,120,1.5],['saus','freezer','6',-12,60,3.9],['bread','dispensa','400 g',-1,5,1.4],['pasta','dispensa','1000 g',-20,240,1.6],['tom','dispensa','800 g',-20,400,1.8]];
  return it.map(([k,loc,q,a,e,pr],i)=>({id:i+1,k,q,q0:q,pr,loc,date:fmtD(addDays(a)),exp:fmtD(addDays(e))}))};
 const monKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1);
@@ -583,13 +617,20 @@ function qtyOf(it){if(it.qb===undefined)return it.q;const [b,unit]=parseQty(it.q
 function renumber(){let n=1;for(const x of [...S.items,...S.finished])x.id=n++;S.nextId=n}
 const prevKey=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return monKey(d)};
 const pickLang=()=>{const l=(navigator.language||'it').slice(0,2).toLowerCase();return LANGS.includes(l)?l:'en'};
-const fresh=lang=>({v:2,demo:true,items:sample(),finished:[{id:20,k:'cof',q:'0 g',loc:'dispensa',date:fmtD(addDays(-25)),exp:'',fin:fmtD(addDays(-1))}],nextId:21,st:{[monKey()]:{u:9.8,w:1.3,nu:6,nw:1},[prevKey()]:{u:38.5,w:6.2,nu:24,nw:3}},notif:true,tab:'inv',view:'list',loc:'frigo',sort:'exp',q:'',pro:false,trialDays:0,shop:[{k:'ban',done:false},{k:'cof',done:false}],plan:'year',lang:lang||pickLang()});
+const fresh=lang=>({v:2,demo:true,items:sample(),finished:[{id:20,k:'cof',q:'0 g',loc:'dispensa',date:fmtD(addDays(-25)),exp:'',fin:fmtD(addDays(-1))}],nextId:21,st:{[monKey()]:{u:9.8,w:1.3,nu:6,nw:1,s:24.6,ns:11},[prevKey()]:{u:38.5,w:6.2,nu:24,nw:3,s:61.2,ns:29}},notif:true,tab:'inv',view:'list',loc:'frigo',sort:'exp',q:'',pro:false,trialDays:0,shop:[{k:'ban',done:false},{k:'cof',done:false}],plan:'year',lang:lang||pickLang()});
 let lastRem='';
 function pushReminders(){const B=window.PantrioAndroid;if(!B||!B.setReminders||!T)return;
  const on=!!(S.pro&&S.notif!==false);
  const p=JSON.stringify({on,title:T.nTitle,today:T.nToday,tomorrow:T.nTomorrow,inD:T.nIn,expired:T.nExpired,items:on?S.items.filter(i=>i.exp).map(i=>({n:nm(i),e:i.exp})):[],trialEnd:S.storeTrialEnd||'',trTitle:T.trTitle,trBody:T.trBody});
  if(p!==lastRem){lastRem=p;try{B.setReminders(p)}catch(e){}}}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushReminders()}
+let lastWid='';
+function pushWidget(){const B=window.PantrioAndroid;if(!B||!B.setWidget||!T)return;
+ const p=JSON.stringify({title:T.wTitle,empty:T.wEmpty,today:T.nToday,tomorrow:T.nTomorrow,inD:T.nIn,expired:T.nExpired,items:S.items.filter(i=>i.exp).map(i=>({n:nm(i),e:i.exp}))});
+ if(p!==lastWid){lastWid=p;try{B.setWidget(p)}catch(e){}}}
+/* ask for a Play Store review once, after a week of real use */
+function act(){S.acts=(S.acts||0)+1;if(!S.first)S.first=fmtD(new Date());const B=window.PantrioAndroid;
+ if(!S.revAsked&&S.acts>=15&&B&&B.askReview&&(Date.now()-toTime(S.first))>7*864e5){S.revAsked=true;setTimeout(()=>{try{B.askReview()}catch(e){}},1500)}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushReminders();pushWidget()}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 
 $('phoneSlot').appendChild($('phoneTpl').content.cloneNode(true));
@@ -628,7 +669,7 @@ function vInv(){
   <div class="stat"><b style="color:var(--tom)">${soon}</b><span>${T.soon}</span></div>
   <div class="stat"><b>${S.finished.length}</b><span>${T.nDone}</span></div>
  </div>
- <div class="locs">${LOCS.map(l=>`<button data-loc="${l}" aria-pressed="${S.loc===l}">${locName(l)} <small>${S.items.filter(i=>i.loc===l).length}</small></button>`).join('')}</div>
+ <div class="locs">${allLocs().map(l=>`<button data-loc="${esc(l)}" aria-pressed="${S.loc===l}">${esc(locName(l))} <small>${S.items.filter(i=>i.loc===l).length}</small></button>`).join('')}<button class="addp" id="addPlace" aria-label="${T.addPlace}">+</button></div>
  <div class="ctl"><input id="q" type="search" placeholder="${T.search}" aria-label="${T.search}" value="${esc(S.q)}" autocomplete="off"><select id="sort" aria-label="${T.sortExp}"><option value="exp" ${S.sort==='exp'?'selected':''}>${T.sortExp}</option><option value="new" ${S.sort==='new'?'selected':''}>${T.sortNew}</option></select></div>
  <div id="list"></div>
  <div class="links"><button class="btn ghost" id="toHist">${T.hist}</button><button class="btn ghost" id="toStats">${T.stats}</button><button class="btn ghost" id="toCsv">${T.csv}</button></div>`;
@@ -641,12 +682,12 @@ function vList(){
  list.sort(S.sort==='new'?(a,b)=>(toTime(b.date)||0)-(toTime(a.date)||0):(a,b)=>inv(toTime(a.exp))-inv(toTime(b.exp))||(toTime(a.date)||0)-(toTime(b.date)||0));
  const none=!S.items.some(i=>i.loc===S.loc);
  $('list').innerHTML=list.length?list.map(i=>{const d=daysLeft(i);const badge=d===null?'':`<span class="due ${d<=1?'d0':d<=3?'d1':'d2'}">${d<0?T.expired:d===0?T.today:d===1?T.tomorrow:d<=7?f(T.days,{n:d}):showD(i.exp)}</span>`;
- return `<div class="card"><div class="ch"><button class="it nm" data-edit="${i.id}" aria-label="${T.editT}: ${esc(nm(i))}"><b>${esc(nm(i))}</b><small><span class="q">${esc(i.q)}</span>${i.pr>0?' · '+money(i.pr):''} · ${f(T.added,{d:showD(i.date)})}</small></button>${badge}</div>
+ return `<div class="card"><div class="ch"><button class="it nm" data-edit="${i.id}" aria-label="${T.editT}: ${esc(nm(i))}"><b>${esc(nm(i))}</b><small><span class="q">${esc(i.q)}</span>${i.pr>0?' · '+money(i.pr):''} · ${i.opened?f(T.openedOn,{d:showD(i.opened)}):f(T.added,{d:showD(i.date)})}</small></button>${badge}</div>
  <form class="take" data-take="${i.id}"><input name="t" placeholder="${T.takePh}" aria-label="${T.takePh} · ${esc(nm(i))}" autocomplete="off" inputmode="decimal"><button class="bt">${T.take}</button><button type="button" class="bf" data-fin="${i.id}">${T.finish}</button><button type="button" class="bf bx" data-bin="${i.id}" aria-label="${T.thrown} · ${esc(nm(i))}" title="${T.thrown}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></form></div>`}).join('')
  :`<p class="empty">${none?T.empty:T.noMatch}</p>`;
 }
 function vStats(){
- const st=S.st||{},sum=keys=>keys.reduce((a,k)=>{const m=st[k];if(m)for(const x in a)a[x]+=m[x]||0;return a},{u:0,w:0,nu:0,nw:0});
+ const st=S.st||{},sum=keys=>keys.reduce((a,k)=>{const m=st[k];if(m)for(const x in a)a[x]+=m[x]||0;return a},{u:0,w:0,nu:0,nw:0,s:0,ns:0});
  const months=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return {k:monKey(d),l:d.toLocaleDateString(S.lang,{month:'short'}),v:sum([monKey(d)])}});
  const maxN=Math.max(1,...months.map(m=>m.v.nu+m.v.nw)),maxE=Math.max(0.01,...months.map(m=>m.v.u+m.v.w));
  const anyVal=months.some(m=>m.v.u+m.v.w>0),anyN=months.some(m=>m.v.nu+m.v.nw>0);
@@ -657,6 +698,7 @@ function vStats(){
  const blocks=[[T.sMonth,sum([monKey()])],[T.sPrev,sum([prevKey()])],[T.sAll,sum(Object.keys(st))]];
  $('scr').innerHTML=`<button class="back" id="histBack">← ${T.tabs[0]}</button>`+(S.demo?`<p class="src" style="text-align:left;margin:0 0 8px">${T.sDemo}</p>`:'')+
  `<div class="st"><h3>${T.sChart}</h3><div class="lg"><span><i class="cu"></i>${T.sUsed}</span><span><i class="cw"></i>${T.sWasted}</span></div>${anyN?bars(v=>[v.nu,v.nw],maxN,x=>String(x)):`<p class="src">${T.sNoData}</p>`}</div>`+
+ (months.some(m=>m.v.s>0)?`<div class="st"><h3>${T.sSpend}</h3><p class="src" style="text-align:left;margin:0">${T.sSpendHint}</p><div class="chart">${(()=>{const mx=Math.max(0.01,...months.map(m=>m.v.s));return months.map(m=>`<div class="col"><div class="stack"><i style="height:${Math.round(m.v.s/mx*100)}%;background:#c7832b"></i></div><span class="cl">${esc(m.l)}</span><span class="cv">${m.v.s>0?new Intl.NumberFormat(S.lang,{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(m.v.s):''}</span></div>`).join('')})()}</div></div>`:'')+
  (anyVal?`<div class="st"><h3>${T.sChartE}</h3>${bars(v=>[v.u,v.w],maxE,x=>new Intl.NumberFormat(S.lang,{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(x))}</div>`:'')+
  blocks.map(([t,b])=>{const n=b.nu+b.nw,rate=n?Math.round(b.nw/n*100):0;return `<div class="st"><h3>${t}</h3>
   <div class="sl"><span>${T.sUsed}: <b>${b.nu}</b>${b.u>0?' · '+money(b.u):''}</span><span>${T.sWasted}: <b style="color:var(--tom)">${b.nw}</b>${b.w>0?' · '+money(b.w):''}</span></div>
@@ -667,7 +709,7 @@ function vStats(){
 }
 function vHist(){
  $('scr').innerHTML=`<button class="back" id="histBack">← ${T.tabs[0]}</button>`+
- (S.finished.length?S.finished.map(i=>`<div class="card"><span class="badge" style="background:${LCOL[i.loc]||'#777'}">${esc(locName(i.loc))}</span>${i.thrown?` <span class="badge" style="background:var(--tom)">${T.thrown}</span>`:''}<div class="ch"><div class="it"><b>${esc(nm(i))}</b><small>${esc(i.q)} · ${showD(i.date)}${i.fin?' · '+f(T.finOn,{d:showD(i.fin)}):''}</small></div></div></div>`).join('')+`<button class="btn ghost w" id="clearH" style="margin:16px 0">${T.clear}</button>`
+ (S.finished.length?S.finished.map(i=>`<div class="card"><span class="badge" style="background:${lcol(i.loc)}">${esc(locName(i.loc))}</span>${i.thrown?` <span class="badge" style="background:var(--tom)">${T.thrown}</span>`:''}<div class="ch"><div class="it"><b>${esc(nm(i))}</b><small>${esc(i.q)} · ${showD(i.date)}${i.fin?' · '+f(T.finOn,{d:showD(i.fin)}):''}</small></div></div></div>`).join('')+`<button class="btn ghost w" id="clearH" style="margin:16px 0">${T.clear}</button>`
  :`<p class="empty">${T.histEmpty}</p>`);
 }
 const hasIng=(k)=>S.items.some(i=>i.k===k||(i.n&&STEMS[k].some(s=>i.n.toLowerCase().includes(s))));
@@ -869,6 +911,7 @@ function vPro(){
  <p style="margin:0 0 8px;font-size:14px">${T.reqCode}: <b style="font-family:ui-monospace,monospace;font-size:16px">${devCode()}</b></p>
  <button class="btn ghost w" id="askGift">${T.askGift}</button><p class="src" style="text-align:left;margin:6px 0 10px">${f(T.mailHint,{m:GIFT_MAIL})}</p>
  <div class="sec">${T.redeem}</div><form class="row" id="rdF"><input id="rdC" placeholder="${T.unlockPh}" aria-label="${T.redeem}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn ghost">${T.redeemBtn}</button></form>`}
+ <button class="btn ghost w" id="invite" style="margin-top:14px">${T.invite}</button>
  <div class="sec">${T.dataT}</div>
  <div class="set" style="margin-top:6px"><button class="btn ghost w" id="syncO">${T.syncT}${S.pro?'':' · Pro'}</button><div class="two"><button class="btn ghost" id="bkSave">${T.backup}</button><button class="btn ghost" id="bkLoad">${T.restore}</button></div><button class="btn ghost w" id="reload">${T.reload}</button>${S.owner?'':`<button class="lnk" id="ownerO">${T.owner}</button>`}</div>`;
 }
@@ -937,11 +980,12 @@ function addForm(){
  <div class="bc">${B&&B.scan?`<button type="button" class="btn ghost w" id="scanBtn">${T.scan}${S.pro?'':' · Pro'}</button>`:''}
  <div class="row"><input id="aB" inputmode="numeric" placeholder="${T.code}" aria-label="${T.code}" autocomplete="off"><button type="button" class="btn ghost" id="lookBtn">${T.lookup}</button></div>
  <span class="hint">${T.offSrc}</span></div>
+ ${B&&(B.ocr||B.voice)?`<div class="tools">${B.voice?`<button type="button" class="btn ghost" id="voiceBtn">${T.voiceBtn}</button>`:''}${B.ocr?`<button type="button" class="btn ghost" id="ocrExp">${T.scanExp}${S.pro?'':' · Pro'}</button><button type="button" class="btn ghost" id="ocrRec">${T.scanRec}${S.pro?'':' · Pro'}</button>`:''}</div>`:''}
  <div class="sec" style="margin-top:0">${T.quick}</div>
  <div class="chips">${QUICK.map(k=>`<button type="button" data-quick="${k}">${esc(T.food[k])}</button>`).join('')}</div>
  <label class="fld">${T.fName}<input id="aN" required placeholder="${T.fNamePh}" autocomplete="off"></label>
  <div class="two"><label class="fld">${T.fQty}<input id="aQ" required placeholder="${T.fQtyPh}" autocomplete="off"></label>
- <label class="fld">${T.fWhere}<select id="aP">${LOCS.map(l=>`<option value="${l}" ${l===S.loc?'selected':''}>${locName(l)}</option>`).join('')}</select></label></div>
+ <label class="fld">${T.fWhere}<select id="aP">${allLocs().map(l=>`<option value="${esc(l)}" ${l===S.loc?'selected':''}>${esc(locName(l))}</option>`).join('')}</select></label></div>
  <label class="fld">${T.fDate}<input id="aD" placeholder="15926" inputmode="numeric" autocomplete="off"><span class="hint">${T.dHint}</span></label>
  <label class="fld">${T.fExp}<input id="aE" placeholder="201226" inputmode="numeric" autocomplete="off"><span class="hint" id="sugH">${T.eHint}</span></label>
  <label class="fld">${T.fPrice}<input id="aR" inputmode="decimal" placeholder="${money(2.5)}" autocomplete="off"></label>
@@ -953,10 +997,11 @@ function editForm(id){
  sheet(`<h3>${T.editT}</h3><form id="editF" data-id="${id}">
  <label class="fld">${T.fName}<input id="eN" required value="${esc(nm(it))}" autocomplete="off"></label>
  <div class="two"><label class="fld">${T.fQty}<input id="eQ" required value="${esc(it.q)}" autocomplete="off"></label>
- <label class="fld">${T.fWhere}<select id="eP">${LOCS.map(l=>`<option value="${l}" ${l===it.loc?'selected':''}>${locName(l)}</option>`).join('')}</select></label></div>
+ <label class="fld">${T.fWhere}<select id="eP">${allLocs().map(l=>`<option value="${esc(l)}" ${l===it.loc?'selected':''}>${esc(locName(l))}</option>`).join('')}</select></label></div>
  <div class="two"><label class="fld">${T.fDate}<input id="eD" value="${esc(it.date)}" inputmode="numeric" autocomplete="off"></label>
  <label class="fld">${T.fExp}<input id="eE" value="${esc(it.exp||'')}" inputmode="numeric" autocomplete="off"></label></div>
  <label class="fld">${T.fPrice}<input id="eR" inputmode="decimal" value="${it.pr>0?String(it.pr).replace('.',','):''}" autocomplete="off"></label>
+ ${it.opened?'':`<button type="button" class="btn ghost w" id="openNow" style="margin-bottom:8px">${T.openBtn}</button>`}
  <button class="btn w">${T.save2}</button>
  <div class="two" style="margin-top:8px"><button type="button" class="btn ghost danger" id="delItem">${T.del}</button><button type="button" class="btn ghost" id="closeS">${T.cancel}</button></div></form>`);
 }
@@ -971,7 +1016,7 @@ function saveEdit(id){
 }
 function deleteItem(id){const i=S.items.findIndex(x=>x.id===id);if(i<0)return;const it=S.items.splice(i,1)[0];S.gone=S.gone||{};S.gone[it.uid]=Date.now();close();render();toast(f(T.tDel,{n:nm(it)}))}
 /* --- backup: the whole inventory as one JSON file --- */
-function backupText(){return JSON.stringify({app:'pantrio',v:2,saved:new Date().toISOString(),items:S.items,finished:S.finished,shop:S.shop,st:S.st||{},gone:S.gone||{},myRec:S.myRec||[],hiddenRec:S.hiddenRec||[]},null,1)}
+function backupText(){return JSON.stringify({app:'pantrio',v:2,saved:new Date().toISOString(),items:S.items,finished:S.finished,shop:S.shop,st:S.st||{},gone:S.gone||{},myRec:S.myRec||[],hiddenRec:S.hiddenRec||[],places:S.places||[]},null,1)}
 function backupSave(){
  const B=bridge(),name='pantrio-backup-'+fmtD(new Date())+'.json';
  if(B&&B.saveFile)return B.saveFile(name,'application/json',backupText());
@@ -985,7 +1030,7 @@ function restoreSheet(){
 function restoreText(txt){
  let d;try{d=JSON.parse(txt)}catch(e){return toast(T.impErr)}
  if(d&&d.app==='pantrio'&&Array.isArray(d.items)){
-  S.items=d.items;S.finished=Array.isArray(d.finished)?d.finished:[];S.shop=Array.isArray(d.shop)?d.shop:[];S.st=d.st||{};S.gone=d.gone||{};S.myRec=Array.isArray(d.myRec)?d.myRec:[];S.hiddenRec=Array.isArray(d.hiddenRec)?d.hiddenRec:[];S.demo=false;
+  S.items=d.items;S.finished=Array.isArray(d.finished)?d.finished:[];S.shop=Array.isArray(d.shop)?d.shop:[];S.st=d.st||{};S.gone=d.gone||{};S.myRec=Array.isArray(d.myRec)?d.myRec:[];S.places=Array.isArray(d.places)?d.places:[];S.hiddenRec=Array.isArray(d.hiddenRec)?d.hiddenRec:[];S.demo=false;
   ensureUids();renumber();close();S.tab='inv';S.view='list';render();return toast(f(T.restoreOk,{n:S.items.length}));
  }
  importJson(txt);
@@ -1000,7 +1045,7 @@ function syncSheet(){
  <div class="two"><button class="btn" id="syncRecv">${T.syncRecv}</button><button class="btn" id="syncSend">${T.syncSendB}</button></div>
  <button class="btn ghost w" id="closeS" style="margin-top:8px">${T.stop}</button>`);
 }
-function syncPayload(){return JSON.stringify({app:'pantrio',v:2,items:S.items,finished:S.finished,shop:S.shop,gone:S.gone||{},myRec:S.myRec||[]})}
+function syncPayload(){return JSON.stringify({app:'pantrio',v:2,items:S.items,finished:S.finished,shop:S.shop,gone:S.gone||{},myRec:S.myRec||[],places:S.places||[]})}
 function mergeRemote(R){
  if(!R||R.app!=='pantrio')return;
  ensureUids();
@@ -1022,7 +1067,8 @@ function mergeRemote(R){
  const sh=new Map();for(const x of [...S.shop,...(R.shop||[])]){if(!x)continue;const k=nm(x).toLowerCase();const m=sh.get(k);sh.set(k,m?Object.assign({},m,{done:m.done||x.done}):x)}
  S.shop=[...sh.values()].filter(x=>!(x.uid&&gone[x.uid]));
  const mr=new Map();for(const x of [...(S.myRec||[]),...(R.myRec||[])]){if(!x||!x.uid)continue;const m=mr.get(x.uid);if(!m||(x.t||0)>(m.t||0))mr.set(x.uid,x)}
- S.myRec=[...mr.values()].filter(x=>!gone[x.uid]);S.gone=gone;S.demo=false;renumber();
+ S.myRec=[...mr.values()].filter(x=>!gone[x.uid]);
+ const pm=new Map();for(const x of [...(S.places||[]),...(R.places||[])])if(x&&x.id&&!pm.has(x.id))pm.set(x.id,x);S.places=[...pm.values()].filter(x=>!gone[x.id]);S.gone=gone;S.demo=false;renumber();
 }
 let syncTimer;
 window.pantrioSync=(state,info)=>{
@@ -1075,11 +1121,101 @@ function maybeWinback(){
 }
 /* value still left in an item, from its price and remaining share of the original quantity */
 function leftValue(it){if(!(it.pr>0))return 0;const [nv]=parseQty(it.q),[n0]=parseQty(it.q0||it.q);return nv!==null&&n0>0?it.pr*Math.min(1,nv/n0):it.pr}
-function bump(k,v){S.st=S.st||{};const m=S.st[monKey()]||(S.st[monKey()]={u:0,w:0,nu:0,nw:0});m[k]+=v}
+function bump(k,v){S.st=S.st||{};const m=S.st[monKey()]||(S.st[monKey()]={u:0,w:0,nu:0,nw:0,s:0,ns:0});m[k]=(m[k]||0)+v}
 function sugDays(name,loc){const k=keyOf({n:name});if(loc==='freezer')return k||name?90:null;if(!k||!SHELF[k])return null;return SHELF[k]}
 function updSug(){const n=$('aN'),h=$('sugH');if(!n||!h)return;const d=sugDays(n.value.trim(),$('aP').value);h.textContent=d&&!$('aE').value.trim()?f(T.sug,{d:showD(fmtD(addDays(d)))}):T.eHint}
+function openDays(it){const k=keyOf(it);if(k&&OPENED[k]!==undefined)return OPENED[k]||null;return it.loc==='freezer'?null:it.loc==='dispensa'?30:3}
+function markOpened(id){const it=S.items.find(i=>i.id===id);if(!it)return;it.opened=fmtD(new Date());const d=openDays(it);
+ if(d){const e=fmtD(addDays(d));if(!it.exp||toTime(e)<toTime(it.exp))it.exp=e}it.t=Date.now();close();render();toast(f(T.tOpened,{n:nm(it),d:showD(it.exp||it.opened)}))}
+function placeForm(){
+ if(!S.pro)return paywall(T.placesPro);
+ const pl=S.places||[];
+ sheet(`<h3>${T.placesT}</h3>${pl.map(p=>`<div class="li"><label><span>${esc(p.name)}</span></label><button class="rm" data-delplace="${esc(p.id)}" aria-label="${T.del} ${esc(p.name)}">×</button></div>`).join('')}
+ <form id="plF" style="margin-top:10px"><label class="fld">${T.placeName}<input id="plN" required placeholder="${T.placePh}" autocomplete="off" maxlength="24"></label><button class="btn w">${T.addPlace}</button></form>
+ <button class="btn ghost w" id="closeS" style="margin-top:8px">OK</button>`);
+}
+function addPlace(name){name=String(name||'').trim();if(!name)return;S.places=S.places||[];const id='p_'+newUid();S.places.push({id,name,t:Date.now()});S.loc=id;render();placeForm();toast(f(T.tPlace,{n:name}))}
+function delPlace(id){S.places=(S.places||[]).filter(p=>p.id!==id);for(const it of S.items)if(it.loc===id){it.loc='frigo';it.t=Date.now()}S.gone=S.gone||{};S.gone[id]=Date.now();if(S.loc===id)S.loc='frigo';render();placeForm()}
+function onboarding(){
+ const sl=[[T.onb1t,T.onb1],[T.onb2t,T.onb2],[T.onb3t,T.onb3]];
+ sheet(`<div class="onb" id="onbS">${sl.map(([t,p],i)=>`<section><div class="onbn">${i+1}/3</div><h3>${t}</h3><p>${p}</p></section>`).join('')}</div>
+ <div class="dots">${sl.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+ <button class="btn w" id="onbNext">${T.next}</button>`);
+ const sc=$('onbS');sc.addEventListener('scroll',()=>{const i=Math.round(sc.scrollLeft/sc.clientWidth);document.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',i===j));$('onbNext').textContent=i>=2?T.go:T.next});
+}
+/* ---------- camera text reading (ML Kit on the phone) ---------- */
+const MON={gen:1,jan:1,ene:1,janv:1,'jän':1,feb:2,fev:2,'fév':2,mar:3,'mär':3,apr:4,abr:4,avr:4,mag:5,may:5,mai:5,giu:6,jun:6,juin:6,lug:7,jul:7,juil:7,ago:8,aug:8,'aoû':8,aou:8,set:9,sep:9,sept:9,ott:10,oct:10,okt:10,out:10,nov:11,dic:12,dec:12,'déc':12,dez:12};
+function parseExpiry(text){
+ const t=String(text||'').replace(/(\d)[oO](?=\d)/g,'$10').replace(/[oO](?=\d)/g,'0');const out=[];
+ const add=(d,m,y)=>{if(y<100)y+=2000;if(y<2000||y>2099||m<1||m>12||d<1||d>31)return;const dt=new Date(y,m-1,d);if(dt.getMonth()===m-1)out.push(dt)};
+ for(const x of t.matchAll(/(\d{1,2})[.\/\-\s](\d{1,2})[.\/\-\s](\d{2,4})/g))add(+x[1],+x[2],+x[3]);
+ for(const x of t.matchAll(/(\d{1,2})\s*([A-Za-zÀ-ÿ]{3,5})\.?\s*(\d{2,4})/g)){const m=MON[x[2].toLowerCase()]||MON[x[2].toLowerCase().slice(0,3)];if(m)add(+x[1],m,+x[3])}
+ if(!out.length)for(const x of t.matchAll(/(^|\D)(\d{1,2})[.\/](\d{4})(?!\d)/g)){const m=+x[2],y=+x[3];if(m>=1&&m<=12)add(new Date(y,m,0).getDate(),m,y)}
+ if(!out.length){const now=new Date();for(const x of t.matchAll(/(^|\D)(\d{1,2})[.\/](\d{1,2})(?![.\/\d])/g)){let y=now.getFullYear();const d=new Date(y,+x[3]-1,+x[2]);if(d<addDays(-1))y++;add(+x[2],+x[3],y)}}
+ if(!out.length)return null;
+ const today=addDays(-1).getTime(),fut=out.filter(d=>d.getTime()>=today).sort((a,b)=>a-b);
+ return fmtD(fut[0]||out.sort((a,b)=>b-a)[0]);
+}
+const RSKIP=/(totale|total|subtot|iva|vat|contant|cash|carta|card|resto|change|sconto|discount|bancomat|pagament|payment|scontrino|receipt|articoli|items|saldo|balance|savings|risparm|club|punti|points|grazie|thank|tel\b|cassa|cashier|operat|data|date|ora\b|time|visa|mastercard|contactless|rimborso|refund|iban|www|http|tesco|lidl|aldi|coop|conad|esselunga|carrefour|sainsbury|asda|morrisons|waitrose|eurospin|penny|spar)/i;
+function parseReceipt(text){
+ const lines=String(text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean),priced=[],names=[];
+ const clean=x=>x.replace(/^\d+\s*[x×*]\s*/i,'').replace(/\b\d+([.,]\d+)?\s*(l|lt|kg|g|gr|ml|cl|pz|pcs)\b/gi,' ').replace(/(^|\s)\p{L}(?=\s|$)/gu,' ').replace(/[^\p{L}\s'&-]/gu,' ').replace(/\s+/g,' ').trim();
+ const title=x=>x.toLowerCase().replace(/(^|\s)\p{L}/gu,c=>c.toUpperCase());
+ for(const l of lines){
+  if(RSKIP.test(l))continue;
+  const m=l.match(/(-?\d{1,4}[.,]\d{2})\s*[a-z€£*]{0,2}$/i);
+  if(m){const n=clean(l.slice(0,m.index)),p=parseFloat(m[1].replace(',','.'));if((n.match(/\p{L}/gu)||[]).length>=3&&p>0)priced.push({n:title(n),p})}
+  else{const n=clean(l),letters=(n.match(/\p{L}/gu)||[]).length,digits=(l.match(/\d/g)||[]).length;if(letters>=3&&digits<=letters/3&&n.length<=40)names.push({n:title(n),p:null})}
+ }
+ const list=priced.length>=2?priced:names;const seen=new Set();
+ return list.filter(x=>{const k=x.n.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);
+}
+function receiptSheet(list){
+ if(!list.length)return toast(T.recNone);
+ sheet(`<h3>${T.recT}</h3><p>${T.recP}</p><div id="recL">${list.map((x,i)=>`<div class="rrow"><input type="checkbox" checked aria-label="${esc(x.n)}" data-ri="${i}"><input type="text" value="${esc(x.n)}" data-rn="${i}" aria-label="${T.fName}"><input type="text" inputmode="decimal" value="${x.p?String(x.p).replace('.',','):''}" placeholder="€" data-rp="${i}" aria-label="${T.fPrice}"></div>`).join('')}</div>
+ <button class="btn w" id="recAdd" style="margin-top:12px">${T.recAdd}</button><button class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button>`);
+}
+function receiptAdd(){
+ const rows=[...document.querySelectorAll('#recL .rrow')];let n=0;
+ for(const r of rows){
+  if(!r.querySelector('[data-ri]').checked)continue;
+  if(!S.pro&&S.items.length>=FREE_MAX){paywall(T.limit);break}
+  const name=r.querySelector('[data-rn]').value.trim();if(!name)continue;
+  const pr=parseFloat(String(r.querySelector('[data-rp]').value).replace(',','.'));
+  const k=keyOf({n:name}),loc=['pasta','rice','tom'].includes(k)?'dispensa':(k==='peas'?'freezer':'frigo'),d=sugDays(name,loc);
+  S.items.push({id:S.nextId++,uid:newUid(),t:Date.now(),qb:'1',qbt:0,ops:[],n:name,q:'1',q0:'1',pr:pr>0?pr:undefined,loc,date:fmtD(new Date()),exp:d?fmtD(addDays(d)):''});
+  if(pr>0){bump('s',pr);bump('ns',1)}n++;
+ }
+ if(!$('pwT'))close();render();toast(f(T.tAdded2,{n}));
+}
+window.pantrioOcr=(mode,text)=>{
+ if(mode==='exp'){const d=parseExpiry(text);if(!d)return toast(T.ocrNone);addOpen();if(!$('aE'))return;$('aE').value=d;updSug();toast(f(T.ocrFound,{d:showD(d)}))}
+ else if(mode==='receipt')receiptSheet(parseReceipt(text));
+};
+/* ---------- voice: "add two litres of milk in the fridge" ---------- */
+const VNUM={un:1,uno:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,mezzo:.5,mezza:.5,one:1,a:1,an:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:.5,dos:2,tres:3,cuatro:4,cinco:5,seis:6,medio:.5,deux:2,trois:3,quatre:4,cinq:5,ein:1,eine:1,einen:1,zwei:2,drei:3,vier:4,'fünf':5,halb:.5,dois:2,duas:2,'três':3};
+const VUNIT={g:['g','gr','grammi','grammo','grams','gram','gramos','grammes','gramm','gramas'],kg:['kg','chilo','chili','chilogrammi','kilo','kilos','kilogramm','quilos','chilogrammo'],l:['l','litro','litri','liter','liters','litre','litres','litros'],ml:['ml','millilitri','milliliters','millilitres'],pz:['pezzi','pezzo','pieces','piece','piezas','pièces','stück','peças','confezioni','confezione','packs','pack','bottiglie','bottiglia','bottles','bottle','lattine','lattina','cans','can','vasetti','vasetto','jars','jar','pacchi','pacco','packets','packet']};
+const VPLACE={frigo:['frigo','frigorifero','fridge','refrigerator','nevera','frigorífico','frigorifico','réfrigérateur','frigidaire','kühlschrank','geladeira'],freezer:['freezer','congelatore','congelador','congélateur','gefrierfach','gefrierschrank','tiefkühlfach','tiefkühler'],dispensa:['dispensa','pantry','cupboard','despensa','placard','vorrat','vorratsschrank','armário']};
+const VSTOP=new Set(['aggiungi','aggiungere','metti','mettere','add','put','añade','añadir','agrega','ajoute','ajouter','füge','hinzu','hinzufügen','adiciona','adicionar','di','del','della','dei','delle','dello','d','de','of','the','some','nel','nella','nello','in','im','en','dans','le','la','les','du','des','no','na','ao','al','alla','allo','zum','zur','den','die','das','der','el','los','las','il','lo','gli','into','to','a','an','et','e','and','y','und']);
+function parseVoice(text){
+ const raw=String(text||'').trim();if(!raw)return null;
+ let toks=raw.toLowerCase().replace(/[.,!?]/g,' ').split(/\s+/).filter(Boolean),loc=null,num=null,unit=null;
+ const places=[...Object.entries(VPLACE),...((S.places||[]).map(p=>[p.id,[p.name.toLowerCase()]]))];
+ toks=toks.filter(w=>{for(const [id,ws] of places)if(ws.includes(w)){loc=id;return false}return true});
+ for(let i=0;i<toks.length;i++){const w=toks[i],v=/^\d+([.,]\d+)?$/.test(w)?parseFloat(w.replace(',','.')):VNUM[w];
+  if(v!==undefined&&num===null&&!(w==='a'||w==='an')||(num===null&&(w==='a'||w==='an')&&toks[i+1]&&Object.values(VUNIT).some(u=>u.includes(toks[i+1])))){num=v;toks[i]='';
+   const nx=toks[i+1];for(const [u,ws] of Object.entries(VUNIT))if(nx&&ws.includes(nx)){unit=u;toks[i+1]='';break}break}}
+ const m=raw.match(/(\d+(?:[.,]\d+)?)\s?(g|kg|ml|l)\b/i);if(num===null&&m){num=parseFloat(m[1].replace(',','.'));unit=m[2].toLowerCase()}
+ const name=toks.filter(w=>w&&!VSTOP.has(w)&&!/^\d/.test(w)&&!(m&&w===m[2].toLowerCase())).join(' ');
+ const q=num===null?'':(unit&&unit!=='pz'?fmtNum(num)+' '+unit:fmtNum(num));
+ return {name:name?name[0].toUpperCase()+name.slice(1):raw,q,loc};
+}
+const addOpen=()=>{if(!($('sheet').classList.contains('on')&&$('addF')))addForm()};
+window.pantrioVoice=text=>{const v=parseVoice(text);if(!v)return toast(T.voiceNone);addOpen();if(!$('aN'))return;
+ $('aN').value=v.name;$('aQ').value=v.q||$('aQ').value;if(v.loc&&[...$('aP').options].some(o=>o.value===v.loc))$('aP').value=v.loc;updSug()};
+const VLANG={it:'it-IT',en:'en-GB',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-PT',zh:'zh-CN'};
 function finishItem(id,thrown){
- const idx=S.items.findIndex(i=>i.id===id);if(idx<0)return;
+ const idx=S.items.findIndex(i=>i.id===id);if(idx<0)return;act();
  const it=S.items[idx];const v=leftValue(it);
  S.items.splice(idx,1);it.fin=fmtD(new Date());it.t=Date.now();if(thrown)it.thrown=true;S.finished.unshift(it);
  if(thrown){bump('w',v);bump('nw',1)}else{bump('u',v);bump('nu',1)}
@@ -1092,7 +1228,7 @@ function takeItem(id,raw){
  raw=String(raw||'').trim();if(!raw)return toast(T.badQty);
  const [cv]=parseQty(raw),[nv,unit]=parseQty(it.q);
  if(cv!==null&&nv!==null){const rem=nv-cv;
-  it.t=Date.now();const [n0]=parseQty(it.q0||it.q);if(it.pr>0&&n0>0)bump('u',it.pr*Math.min(cv,nv)/n0);
+  act();it.t=Date.now();const [n0]=parseQty(it.q0||it.q);if(it.pr>0&&n0>0)bump('u',it.pr*Math.min(cv,nv)/n0);
   if(it.qb===undefined){it.qb=it.q;it.qbt=0;it.ops=[]}
   it.ops.push({i:newUid(),d:Math.min(cv,nv),t:Date.now()});it.q=qtyOf(it);
   if(rem<=1e-9){it.q='0'+(unit?' '+unit:'');finishItem(id)}
@@ -1144,6 +1280,7 @@ app.addEventListener('click',e=>{
  else if(d.hide){S.hiddenRec=[...new Set([...(S.hiddenRec||[]),d.hide])];vRec();store();toast(T.tHidden)}
  else if(d.my)openMy(d.my);
  else if(d.plan){S.plan=d.plan;app.querySelectorAll('.plan').forEach(p=>p.setAttribute('aria-pressed',p.dataset.plan===S.plan));store();if($('buyArea'))paywall($('pwT').dataset.r||'')}
+ else if(d.delplace)delPlace(d.delplace);
  else if(d.rm!==undefined){shopRemove([S.shop[+d.rm]]);render()}
  else if(d.sh!==undefined){S.shop[+d.sh].done=b.checked;render()}
  else switch(b.id){
@@ -1167,6 +1304,14 @@ app.addEventListener('click',e=>{
   case 'addRec':myRecForm('');break;
   case 'myEdit':myRecForm(b.dataset.u);break;
   case 'myDel':{const u=b.dataset.u;S.myRec=(S.myRec||[]).filter(x=>x.uid!==u);S.gone=S.gone||{};S.gone[u]=Date.now();close();render();toast(T.tRecDel);break}
+  case 'addPlace':placeForm();break;
+  case 'voiceBtn':bridge().voice(VLANG[S.lang]||'en-GB');break;
+  case 'ocrExp':if(!S.pro){paywall(T.ocrPro);break}bridge().ocr('exp');break;
+  case 'ocrRec':if(!S.pro){paywall(T.ocrPro);break}bridge().ocr('receipt');break;
+  case 'recAdd':receiptAdd();break;
+  case 'invite':{const msg=f(T.inviteMsg,{u:'https://play.google.com/store/apps/details?id=app.pantrio'}),B=bridge();if(B&&B.share)B.share(msg);else{try{navigator.clipboard.writeText(msg).then(()=>toast(T.copied))}catch(e){}}break}
+  case 'openNow':markOpened(+$('editF').dataset.id);break;
+  case 'onbNext':{const sc=$('onbS'),i=Math.round(sc.scrollLeft/sc.clientWidth);if(i>=2){S.onb=true;store();close()}else sc.scrollTo({left:(i+1)*sc.clientWidth,behavior:'smooth'});break}
   case 'toPantry':cartToPantry();break;
   case 'clearCart':{shopRemove(S.shop.filter(x=>x.done));render();toast(T.tCleared);break}
   case 'askGift':askGift();break;
@@ -1203,7 +1348,9 @@ app.addEventListener('submit',e=>{
   if(!exp){const d=sugDays(n,loc);if(d)exp=fmtD(addDays(d))}
   const pr=parseFloat(String($('aR').value).replace(',','.').replace(/[^\d.]/g,''));
   S.items.push({id:S.nextId++,uid:newUid(),t:Date.now(),qb:q,qbt:0,ops:[],n,q,q0:q,pr:pr>0?pr:undefined,loc,date:parseDate($('aD').value,true),exp});
+  if(pr>0){bump('s',pr);bump('ns',1)}act();
   close();S.loc=loc;S.q='';render();toast(f(T.tAdd,{n}))}
+ if(fm.id==='plF')return addPlace($('plN').value);
  if(fm.id==='rqF')return searchRecipes($('rqIn').value);
  if(fm.id==='myF')return saveMyRec(fm.dataset.uid);
  if(fm.id==='editF')return saveEdit(+fm.dataset.id);
@@ -1217,7 +1364,7 @@ $('langApp').addEventListener('change',e=>setLang(e.target.value));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 window.pantrioBack=()=>{if($('sheet').classList.contains('on')){close();return true}if(S.view==='hist'||S.view==='stats'){S.view='list';render();return true}if(S.tab!=='inv'){S.tab='inv';render();return true}return false};
 window.pantrioSaved=ok=>{if(ok){close();toast(T.saved)}};
-const start=d=>{let s=d&&d.v===2?d:null;if(!s){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)s=j}catch(e){}}S=s||fresh();if(S.pro&&S.trialStart&&S.simPro===undefined)S.simPro=true;ensureUids();setLang(L[S.lang]?S.lang:pickLang())};
+const start=d=>{let s=d&&d.v===2?d:null;if(!s){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)s=j}catch(e){}}const isNew=!s;S=s||fresh();if(S.pro&&S.trialStart&&S.simPro===undefined)S.simPro=true;ensureUids();if(!isNew&&S.onb===undefined)S.onb=true;setTimeout(()=>{if(isApp&&!S.onb)onboarding()},300);setLang(L[S.lang]?S.lang:pickLang())};
 window.claude?.hot?.snapshot(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

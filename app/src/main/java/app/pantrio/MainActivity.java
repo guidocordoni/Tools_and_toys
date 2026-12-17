@@ -2,6 +2,17 @@ package app.pantrio;
 
 import android.Manifest;
 import android.app.Activity;
+import android.provider.MediaStore;
+import android.speech.RecognizerIntent;
+import androidx.core.content.FileProvider;
+import com.google.android.gms.tasks.Task;
+import com.google.android.play.core.review.ReviewInfo;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import java.io.File;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.bluetooth.BluetoothAdapter;
@@ -74,6 +85,10 @@ public class MainActivity extends Activity {
     private String pendingCsv;
     private static final int REQ_OPEN_FILE = 43;
     private static final int REQ_NEARBY_PERMS = 9;
+    private static final int REQ_OCR = 44;
+    private static final int REQ_VOICE = 45;
+    private String ocrMode = "";
+    private Uri ocrUri = null;
 
     /* ---------- Google Play Billing ----------
      * Play Console setup: one subscription with product id "pantrio_pro",
@@ -397,6 +412,59 @@ public class MainActivity extends Activity {
                     if (t.resolveActivity(getPackageManager()) != null) { startActivity(t); return; }
                     startActivity(Intent.createChooser(send, null));
                 } catch (Exception ignored) {
+                }
+            });
+        }
+
+        /** Data for the home-screen widget. */
+        @JavascriptInterface
+        public void setWidget(String json) {
+            getSharedPreferences(ReminderReceiver.PREFS, MODE_PRIVATE).edit().putString(PantrioWidget.KEY, json).apply();
+            runOnUiThread(() -> PantrioWidget.refresh(MainActivity.this));
+        }
+
+        /** Google Play in-app review (Google decides whether to show it). */
+        @JavascriptInterface
+        public void askReview() {
+            runOnUiThread(() -> {
+                ReviewManager rm = ReviewManagerFactory.create(MainActivity.this);
+                rm.requestReviewFlow().addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) rm.launchReviewFlow(MainActivity.this, task.getResult());
+                });
+            });
+        }
+
+        /** Takes a photo and reads the text on it (mode "exp" = expiry date, "receipt"). Result: window.pantrioOcr(mode, text). */
+        @JavascriptInterface
+        public void ocr(String mode) {
+            runOnUiThread(() -> {
+                try {
+                    File dir = new File(getCacheDir(), "photos");
+                    dir.mkdirs();
+                    File f = new File(dir, "ocr.jpg");
+                    ocrUri = FileProvider.getUriForFile(MainActivity.this, "app.pantrio.files", f);
+                    ocrMode = mode;
+                    Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                    i.putExtra(MediaStore.EXTRA_OUTPUT, ocrUri);
+                    i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivityForResult(i, REQ_OCR);
+                } catch (Exception e) {
+                    js("window.pantrioOcr && window.pantrioOcr(" + JSONObject.quote(mode) + ",'')");
+                }
+            });
+        }
+
+        /** Speech to text in the app language. Result: window.pantrioVoice(text). */
+        @JavascriptInterface
+        public void voice(String lang) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+                    startActivityForResult(i, REQ_VOICE);
+                } catch (Exception e) {
+                    js("window.pantrioVoice && window.pantrioVoice('')");
                 }
             });
         }
@@ -770,6 +838,28 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_OCR) {
+            String mode = ocrMode;
+            if (resultCode != RESULT_OK || ocrUri == null) return;
+            try {
+                InputImage img = InputImage.fromFilePath(this, ocrUri);
+                TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(img)
+                        .addOnSuccessListener(t -> js("window.pantrioOcr && window.pantrioOcr(" + JSONObject.quote(mode) + "," + JSONObject.quote(t.getText()) + ")"))
+                        .addOnFailureListener(e -> js("window.pantrioOcr && window.pantrioOcr(" + JSONObject.quote(mode) + ",'')"));
+            } catch (Exception e) {
+                js("window.pantrioOcr && window.pantrioOcr(" + JSONObject.quote(mode) + ",'')");
+            }
+            return;
+        }
+        if (requestCode == REQ_VOICE) {
+            String text = "";
+            if (resultCode == RESULT_OK && data != null) {
+                ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (r != null && !r.isEmpty()) text = r.get(0);
+            }
+            js("window.pantrioVoice && window.pantrioVoice(" + JSONObject.quote(text) + ")");
+            return;
+        }
         if (requestCode == REQ_OPEN_FILE) {
             if (resultCode == RESULT_OK && data != null && data.getData() != null) {
                 try (InputStream in = getContentResolver().openInputStream(data.getData())) {
