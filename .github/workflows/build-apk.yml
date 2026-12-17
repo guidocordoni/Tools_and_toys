@@ -21,19 +21,19 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          ./gradlew --no-daemon assembleRelease bundleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: Pantrio-apk
           path: app/build/outputs/apk/release/*.apk
       - name: Save APK to branch pantrio-apk
         run: |
-          mkdir -p /tmp/out && cp app/build/outputs/apk/release/*.apk /tmp/out/Pantrio.apk
+          mkdir -p /tmp/out && cp app/build/outputs/apk/release/*.apk /tmp/out/Pantrio.apk && cp app/build/outputs/bundle/release/*.aab /tmp/out/Pantrio.aab
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git checkout --orphan pantrio-apk
           git rm -rfq .
-          cp /tmp/out/Pantrio.apk .
-          git add Pantrio.apk
+          cp /tmp/out/Pantrio.apk /tmp/out/Pantrio.aab .
+          git add Pantrio.apk Pantrio.aab
           git commit -m "Pantrio APK build ${{ github.run_number }}"
           git push -f origin pantrio-apk

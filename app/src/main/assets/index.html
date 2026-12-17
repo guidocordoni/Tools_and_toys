@@ -146,6 +146,7 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .cmp td,.cmp th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
 .cmp td:first-child,.cmp th:first-child{text-align:left}
 .set{margin-top:20px;display:grid;gap:8px}
+.lnk{background:none;border:0;color:var(--soft);font-size:13px;text-decoration:underline;padding:10px;min-height:44px}
 .mc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-radius:16px;padding:8px;margin-bottom:8px}
 .mc img,.mc .ph{flex:none;width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--line)}
 .mt{display:grid;gap:2px}.mt b{font-size:15px;line-height:1.25}
@@ -340,7 +341,17 @@ feats:["食物数量不限","食谱不限","扫描条形码","CSV 导出"],payP:
 recIntro:"优先用掉快过期食物的食谱。",recLoading:"正在查找食谱...",recOffline:"这里无法访问在线食谱，以下是几个离线示例。",recNone:"没有找到适合你食材的食谱。添加一些常见食物（鸡肉、鸡蛋、米饭……）。",recEn:"英文食谱",recSrc:"食谱和图片：TheMealDB",recIng:"食材",recSteps:"做法",recVideo:"视频",recLink:"来源",oneDay:"免费版：每天 1 份食谱。Pro 不限。",
 scan:"扫描条形码",code:"条形码",lookup:"查找",found:"已找到：{n}",notFound:"Open Food Facts 中没有这个商品",netErr:"无网络连接，请重试。",appOnly:"在 Android 应用中可用",offSrc:"商品数据：Open Food Facts (ODbL)",scanPro:"条形码扫描包含在 Pro 中"}
 };
+const BILLT={
+it:{subscribe:"Abbonati",storeOnly:"Gli abbonamenti sono disponibili quando Pantrio è installata dal Play Store.",playNote:"Pagamento tramite Google Play. Disdici quando vuoi da Play Store > Abbonamenti.",manage:"Gestisci abbonamento",freeDays:"{n} giorni gratis, poi",owner:"Accesso proprietario",ownerOn:"Accesso proprietario attivo",logout:"Esci",user:"Utente",pass:"Password",login:"Accedi",badLogin:"Credenziali non valide",setT:"Imposta la password",setP:"Questa password non è ancora configurata. Scegline una lunga (almeno 12 caratteri): l'app crea un codice cifrato. Manda a Claude il codice, non la password.",setBtn:"Genera codice",code2:"Codice da inviare",short:"Usa almeno 12 caratteri",noCrypto:"Questo dispositivo non supporta la cifratura necessaria"},
+en:{subscribe:"Subscribe",storeOnly:"Subscriptions are available when Pantrio is installed from the Play Store.",playNote:"Billed through Google Play. Cancel any time in Play Store > Subscriptions.",manage:"Manage subscription",freeDays:"{n} days free, then",owner:"Owner access",ownerOn:"Owner access active",logout:"Sign out",user:"Username",pass:"Password",login:"Sign in",badLogin:"Invalid credentials",setT:"Set the password",setP:"This password isn't set up yet. Choose a long one (at least 12 characters): the app creates an encrypted code. Send Claude the code, not the password.",setBtn:"Generate code",code2:"Code to send",short:"Use at least 12 characters",noCrypto:"This device doesn't support the required encryption"},
+es:{subscribe:"Suscribirse",storeOnly:"Las suscripciones están disponibles cuando Pantrio se instala desde Play Store.",playNote:"Pago mediante Google Play. Cancela cuando quieras en Play Store > Suscripciones.",manage:"Gestionar suscripción",freeDays:"{n} días gratis, luego"},
+fr:{subscribe:"S'abonner",storeOnly:"Les abonnements sont disponibles quand Pantrio est installée depuis le Play Store.",playNote:"Paiement via Google Play. Résiliable à tout moment dans Play Store > Abonnements.",manage:"Gérer l'abonnement",freeDays:"{n} jours gratuits, puis"},
+de:{subscribe:"Abonnieren",storeOnly:"Abos sind verfügbar, wenn Pantrio aus dem Play Store installiert ist.",playNote:"Zahlung über Google Play. Jederzeit kündbar unter Play Store > Abos.",manage:"Abo verwalten",freeDays:"{n} Tage gratis, dann"},
+pt:{subscribe:"Assinar",storeOnly:"As assinaturas estão disponíveis quando o Pantrio é instalado pela Play Store.",playNote:"Pagamento pelo Google Play. Cancela quando quiseres em Play Store > Assinaturas.",manage:"Gerir assinatura",freeDays:"{n} dias grátis, depois"},
+zh:{subscribe:"订阅",storeOnly:"从 Play 商店安装 Pantrio 后即可订阅。",playNote:"通过 Google Play 付款。可随时在 Play 商店 > 订阅 中取消。",manage:"管理订阅",freeDays:"免费 {n} 天，之后"}
+};
 for(const k in FIX)Object.assign(L[k],FIX[k]);
+for(const k in L)Object.assign(L[k],BILLT.en,BILLT[k]);
 </script>
 
 <script>
@@ -407,9 +418,12 @@ function setLang(l){S.lang=l;T=L[l];document.documentElement.lang=l;
  $('fab').setAttribute('aria-label',T.addAria);
  render()}
 
+/* Pro comes from: owner access, a real Google Play subscription, or (web demo only) the simulated trial */
+function syncPro(){S.pro=!!(S.owner||S.storePro||(!isApp&&S.simPro))}
 function render(){
- if(S.pro&&S.trialStart){const l=14-Math.round((addDays(0).getTime()-toTime(S.trialStart))/864e5);if(!(l>0)){S.pro=false;S.trialStart=null;S.trialDays=0;setTimeout(()=>toast(T.tEnd),50)}else S.trialDays=l}
- $('plan').textContent=S.pro?(S.trialDays?f(T.trial,{n:S.trialDays}):'Pro'):T.free;
+ if(S.simPro&&S.trialStart){const l=14-Math.round((addDays(0).getTime()-toTime(S.trialStart))/864e5);if(!(l>0)){S.simPro=false;S.trialStart=null;S.trialDays=0;setTimeout(()=>toast(T.tEnd),50)}else S.trialDays=l}
+ syncPro();
+ $('plan').textContent=S.owner?'Pro ★':S.storePro?'Pro':S.pro?f(T.trial,{n:S.trialDays}):T.free;
  $('plan').className='chip'+(S.pro?' pro':'');
  $('demo').style.display=S.demo?'':'none';$('demoTxt').textContent=T.demo;$('startEmpty').textContent=T.startEmpty;
  $('tabs').innerHTML=TABK.map((k,i)=>`<button role="tab" data-t="${k}" aria-selected="${S.tab===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[i]}</svg>${T.tabs[i]}</button>`).join('');
@@ -549,23 +563,65 @@ function vShop(){
  ${done.length?`<div class="sec">${T.inCart}</div>${done.map(li).join('')}`:''}`;
 }
 function vPro(){
+ let st,btn;
+ if(S.owner){st=T.ownerOn;btn=`<button class="btn ghost w" id="ownerOut">${T.logout}</button>`}
+ else if(S.storePro){st=T.thanks;btn=`<button class="btn ghost w" id="manage">${T.manage}</button>`}
+ else if(S.pro){st=f(T.trialLeft,{n:S.trialDays});btn=`<button class="btn ghost w" id="cancel">${T.simEnd}</button>`}
+ else{st=T.pitch;btn=`<button class="btn w" data-pay="1">${T.tryPro}</button>`}
  $('scr').innerHTML=`<h3 style="font-size:22px;line-height:1.15;margin:6px 0 4px">${S.pro?T.proOn:T.proT}</h3>
- <p style="color:var(--soft);margin:0 0 10px;font-size:14px">${S.pro?(S.trialDays?f(T.trialLeft,{n:S.trialDays}):T.thanks):T.pitch}</p>
+ <p style="color:var(--soft);margin:0 0 10px;font-size:14px">${st}</p>
  <table class="cmp"><tr><th></th><th>${T.free}</th><th style="color:var(--tom)">Pro</th></tr>${T.cmp.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
- ${S.pro?`<button class="btn ghost w" id="cancel">${S.trialDays?T.simEnd:T.simCancel}</button>`:`<button class="btn w" data-pay="1">${T.tryPro}</button>`}
- <div class="set"><button class="btn ghost w" id="impO">${T.imp}</button><button class="btn ghost w" id="reload">${T.reload}</button></div>`;
+ ${btn}
+ <div class="set"><button class="btn ghost w" id="impO">${T.imp}</button><button class="btn ghost w" id="reload">${T.reload}</button>${S.owner?'':`<button class="lnk" id="ownerO">${T.owner}</button>`}</div>`;
 }
-
 function sheet(html){$('sh').innerHTML=html;$('sheet').classList.add('on');const x=$('sh').querySelector('input:not([type=hidden]),textarea');x&&x.focus()}
 function close(){$('sheet').classList.remove('on')}
+let BILL={available:false,offers:[]};
+window.pantrioBilling=st=>{BILL=st||{available:false,offers:[]};if(S&&$('sheet').classList.contains('on')&&$('buyArea'))paywall($('pwT').dataset.r||'')};
+window.pantrioEntitlement=active=>{S.storePro=!!active;syncPro();render();if(active){close();toast(T.thanks)}};
+window.pantrioBuyError=()=>toast(T.netErr);
 function paywall(reason){
- const plans=[['month',T.monthly,T.anyTime,money(PRICE.m),T.m],['year',T.yearly,f(T.perMonth,{p:money(PRICE.y/12)}),money(PRICE.y),T.y]];
- sheet(`<h3>${reason||T.payT}</h3><p>${T.payP}</p>
+ const ok=isApp&&BILL.available&&BILL.offers.length>0;
+ const off=p=>BILL.offers.find(o=>o.plan===p);
+ const pm=ok&&off('monthly')?off('monthly').price:money(PRICE.m), py=ok&&off('yearly')?off('yearly').price:money(PRICE.y);
+ const tdays=p=>ok?((off(p)||{}).trialDays||0):14;
+ const sub=p=>tdays(p)>0?f(T.freeDays,{n:tdays(p)}):'';
+ const plans=[['month','monthly',T.monthly,T.anyTime,pm,T.m],['year','yearly',T.yearly,ok?'':f(T.perMonth,{p:money(PRICE.y/12)}),py,T.y]];
+ let action;
+ if(!isApp)action=`<button class="btn w" id="startTrial">${T.start}</button>`;
+ else if(ok)action=`<button class="btn w" id="buyBtn">${tdays(S.plan==='month'?'monthly':'yearly')>0?T.start:T.subscribe}</button>`;
+ else action=`<p class="warnbox">${T.storeOnly}</p>`;
+ sheet(`<h3 id="pwT" data-r="${esc(reason||'')}">${reason||T.payT}</h3><p>${isApp?T.playNote:T.payP}</p>
  <ul class="feat">${T.feats.map(x=>`<li>${x}</li>`).join('')}</ul>
- <div class="plans">${plans.map(p=>`<button class="plan" data-plan="${p[0]}" aria-pressed="${S.plan===p[0]}"><span><b>${p[1]}${p[0]==='year'?'<span class="save">-44%</span>':''}</b><small>${p[2]}</small></span><span class="pr">${p[3]}<br><small>${p[4]}</small></span></button>`).join('')}</div>
- <button class="btn w" id="startTrial">${T.start}</button>
+ <div class="plans">${plans.map(p=>`<button class="plan" data-plan="${p[0]}" aria-pressed="${S.plan===p[0]}"><span><b>${p[2]}${p[0]==='year'?'<span class="save">-44%</span>':''}</b><small>${[sub(p[1]),p[3]].filter(Boolean).join(' · ')}</small></span><span class="pr">${esc(p[4])}<br><small>${p[5]}</small></span></button>`).join('')}</div>
+ <div id="buyArea">${action}</div>
  <button class="btn ghost w" id="closeS" style="margin-top:8px">${T.notNow}</button>
- <p style="font-size:12px;margin:10px 0 0;text-align:center">${T.noPay}</p>`);
+ ${isApp?'':`<p style="font-size:12px;margin:10px 0 0;text-align:center">${T.noPay}</p>`}`);
+}
+/* --- owner access: only a PBKDF2 hash of the password is stored in the code --- */
+const OWNER={user:'dep1699',hash:''};
+async function pwHash(pw){
+ const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('pantrio-owner:'+OWNER.user),iterations:310000,hash:'SHA-256'},k,256);
+ return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function ownerForm(){
+ sheet(`<h3>${T.owner}</h3><form id="ownF">
+ <label class="fld">${T.user}<input id="oU" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+ <label class="fld">${T.pass}<input id="oP" type="password" autocomplete="current-password"></label>
+ <button class="btn w">${T.login}</button><button type="button" class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button></form>`);
+}
+async function ownerLogin(u,pw){
+ if(!(window.crypto&&crypto.subtle))return toast(T.noCrypto);
+ if(u!==OWNER.user||!pw)return toast(T.badLogin);
+ if(!OWNER.hash){
+  if(pw.length<12)return toast(T.short);
+  const h=await pwHash(pw);
+  sheet(`<h3>${T.setT}</h3><p>${T.setP}</p><label class="fld">${T.code2}<textarea id="hashT" readonly style="height:70px">${h}</textarea></label>
+  <div class="two"><button class="btn" id="copyHash">${T.copy}</button><button class="btn ghost" id="closeS">OK</button></div>`);return;
+ }
+ const h=await pwHash(pw);
+ if(h===OWNER.hash){S.owner=true;close();render();toast(T.ownerOn)}else toast(T.badLogin);
 }
 function addForm(){
  if(!S.pro&&S.items.length>=FREE_MAX)return paywall(T.limit);
@@ -637,7 +693,7 @@ app.addEventListener('click',e=>{
  else if(d.fin){finishItem(+d.fin);render()}
  else if(d.pay)paywall();
  else if(d.meal)openMeal(d.meal);
- else if(d.plan){S.plan=d.plan;app.querySelectorAll('.plan').forEach(p=>p.setAttribute('aria-pressed',p.dataset.plan===S.plan));store()}
+ else if(d.plan){S.plan=d.plan;app.querySelectorAll('.plan').forEach(p=>p.setAttribute('aria-pressed',p.dataset.plan===S.plan));store();if($('buyBtn'))paywall($('pwT').dataset.r||'')}
  else if(d.sh!==undefined){S.shop[+d.sh].done=b.checked;render()}
  else switch(b.id){
   case 'fab':addForm();break;
@@ -649,10 +705,15 @@ app.addEventListener('click',e=>{
   case 'saveCsv':window.PantrioAndroid.saveCsv('\uFEFF'+csvText());break;
   case 'clearH':sheet(`<h3>${T.clear}</h3><p>${T.clearAsk}</p><button class="btn w" id="clearYes">${T.clear}</button><button class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button>`);break;
   case 'clearYes':S.finished=[];close();render();break;
-  case 'startTrial':S.pro=true;S.trialDays=14;S.trialStart=fmtD(new Date());close();render();toast(T.tTrial);break;
-  case 'cancel':if(S.trialDays){S.trialDays=0;S.trialStart=null;S.pro=false;toast(T.tEnd)}else{S.pro=false;toast(T.tCancel)}render();break;
+  case 'startTrial':if(isApp)break;S.simPro=true;S.trialDays=14;S.trialStart=fmtD(new Date());close();render();toast(T.tTrial);break;
+  case 'cancel':S.simPro=false;S.trialDays=0;S.trialStart=null;toast(T.tEnd);render();break;
+  case 'buyBtn':bridge()&&bridge().buy&&bridge().buy(S.plan==='month'?'monthly':'yearly');break;
+  case 'manage':bridge()&&bridge().manage&&bridge().manage();break;
+  case 'ownerO':ownerForm();break;
+  case 'ownerOut':S.owner=false;render();break;
+  case 'copyHash':{const ta=$('hashT');let ok=false;try{ta.select();ok=document.execCommand('copy')}catch(e){}if(!ok)navigator.clipboard&&navigator.clipboard.writeText(ta.value).then(()=>toast(T.copied)).catch(()=>{});else toast(T.copied);break}
   case 'startEmpty':S.items=[];S.finished=[];S.shop=[];S.demo=false;S.view='list';S.tab='inv';render();toast(T.tEmpty);break;
-  case 'reload':{const keep={pro:S.pro,trialDays:S.trialDays,lang:S.lang};S=Object.assign(fresh(S.lang),keep);render();toast(T.tReset);break}
+  case 'reload':{const keep={simPro:S.simPro,trialDays:S.trialDays,trialStart:S.trialStart,owner:S.owner,storePro:S.storePro,lang:S.lang};S=Object.assign(fresh(S.lang),keep);render();toast(T.tReset);break}
   case 'impO':sheet(`<h3>${T.imp}</h3><p>${T.impP}</p><textarea id="impT" aria-label="freezer.json" placeholder='{"items": [...], "finished": [...]}'></textarea><div class="two"><button class="btn" id="impGo">${T.impBtn}</button><button class="btn ghost" id="closeS">${T.cancel}</button></div>`);break;
   case 'scanBtn':if(!S.pro){paywall(T.scanPro);break}bridge().scan();break;
   case 'lookBtn':lookup($('aB').value);break;
@@ -669,6 +730,7 @@ app.addEventListener('submit',e=>{
   const loc=$('aP').value;
   S.items.push({id:S.nextId++,n,q,loc,date:parseDate($('aD').value,true),exp:parseDate($('aE').value)});
   close();S.loc=loc;S.q='';render();toast(f(T.tAdd,{n}))}
+ if(fm.id==='ownF')return ownerLogin($('oU').value.trim(),$('oP').value);
  if(fm.id==='shopF'){const v=$('shopIn').value.trim();if(v){S.shop.push({n:v,done:false});render();$('shopIn').focus()}}
 });
 $('langTop').addEventListener('change',e=>setLang(e.target.value));
@@ -676,7 +738,7 @@ $('langApp').addEventListener('change',e=>setLang(e.target.value));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 window.pantrioBack=()=>{if($('sheet').classList.contains('on')){close();return true}if(S.view==='hist'){S.view='list';render();return true}if(S.tab!=='inv'){S.tab='inv';render();return true}return false};
 window.pantrioSaved=ok=>{if(ok){close();toast(T.saved)}};
-const start=d=>{let s=d&&d.v===2?d:null;if(!s){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)s=j}catch(e){}}S=s||fresh();setLang(L[S.lang]?S.lang:pickLang())};
+const start=d=>{let s=d&&d.v===2?d:null;if(!s){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)s=j}catch(e){}}S=s||fresh();if(S.pro&&S.trialStart&&S.simPro===undefined)S.simPro=true;setLang(L[S.lang]?S.lang:pickLang())};
 window.claude?.hot?.snapshot(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

@@ -15,6 +15,18 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 
+import com.android.billingclient.api.AcknowledgePurchaseParams;
+import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.api.BillingClientStateListener;
+import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.BillingResult;
+import com.android.billingclient.api.PendingPurchasesParams;
+import com.android.billingclient.api.ProductDetails;
+import com.android.billingclient.api.Purchase;
+import com.android.billingclient.api.QueryProductDetailsParams;
+import com.android.billingclient.api.QueryPurchasesParams;
+
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -23,6 +35,8 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final int REQ_SAVE_CSV = 42;
@@ -30,6 +44,17 @@ public class MainActivity extends Activity {
     private static final String UA = "Pantrio/" + BuildConfig.VERSION_NAME + " (Android; https://github.com/guidocordoni)";
     private WebView web;
     private String pendingCsv;
+
+    /* ---------- Google Play Billing ----------
+     * Play Console setup: one subscription with product id "pantrio_pro",
+     * base plans "monthly" and "yearly", each with a 14-day free-trial offer.
+     */
+    static final String PRODUCT_ID = "pantrio_pro";
+    private BillingClient billing;
+    private ProductDetails proDetails;
+    private boolean pageReady = false;
+    private String lastBillingJs = null;
+    private Boolean lastEntitlement = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,6 +65,13 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setUserAgentString(s.getUserAgentString() + " PantrioApp");
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pageReady = true;
+                if (lastBillingJs != null) web.evaluateJavascript(lastBillingJs, null);
+                if (lastEntitlement != null) web.evaluateJavascript("window.pantrioEntitlement && window.pantrioEntitlement(" + lastEntitlement + ")", null);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
@@ -56,11 +88,159 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "PantrioAndroid");
         setContentView(web);
+        setupBilling();
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
             web.loadUrl("file:///android_asset/index.html");
         }
+    }
+
+    private void setupBilling() {
+        billing = BillingClient.newBuilder(this)
+                .setListener(this::onPurchasesUpdated)
+                .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                .build();
+        connectBilling();
+    }
+
+    private void connectBilling() {
+        billing.startConnection(new BillingClientStateListener() {
+            @Override
+            public void onBillingSetupFinished(BillingResult r) {
+                if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    queryProduct();
+                    refreshPurchases();
+                } else {
+                    sendBilling(false, new JSONArray());
+                }
+            }
+
+            @Override
+            public void onBillingServiceDisconnected() {
+                // reconnect on next resume
+            }
+        });
+    }
+
+    private void queryProduct() {
+        QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
+                .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(PRODUCT_ID)
+                        .setProductType(BillingClient.ProductType.SUBS)
+                        .build()))
+                .build();
+        billing.queryProductDetailsAsync(params, (r, list) -> {
+            JSONArray offers = new JSONArray();
+            if (r.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null && !list.isEmpty()) {
+                proDetails = list.get(0);
+                List<ProductDetails.SubscriptionOfferDetails> all = proDetails.getSubscriptionOfferDetails();
+                if (all != null) {
+                    for (String plan : new String[]{"monthly", "yearly"}) {
+                        ProductDetails.SubscriptionOfferDetails o = pickOffer(plan);
+                        if (o == null) continue;
+                        try {
+                            List<ProductDetails.PricingPhase> phases = o.getPricingPhases().getPricingPhaseList();
+                            String price = phases.get(phases.size() - 1).getFormattedPrice();
+                            int trialDays = 0;
+                            for (ProductDetails.PricingPhase ph : phases) {
+                                if (ph.getPriceAmountMicros() == 0) trialDays = periodDays(ph.getBillingPeriod());
+                            }
+                            offers.put(new JSONObject().put("plan", plan).put("price", price).put("trialDays", trialDays));
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            }
+            sendBilling(offers.length() > 0, offers);
+        });
+    }
+
+    /** Prefer the offer with a free trial (Play only returns it if the user is eligible), else the base plan. */
+    private ProductDetails.SubscriptionOfferDetails pickOffer(String basePlan) {
+        if (proDetails == null || proDetails.getSubscriptionOfferDetails() == null) return null;
+        ProductDetails.SubscriptionOfferDetails base = null, withOffer = null;
+        for (ProductDetails.SubscriptionOfferDetails o : proDetails.getSubscriptionOfferDetails()) {
+            if (!basePlan.equals(o.getBasePlanId())) continue;
+            if (o.getOfferId() == null) base = o; else if (withOffer == null) withOffer = o;
+        }
+        return withOffer != null ? withOffer : base;
+    }
+
+    private static int periodDays(String iso) {
+        // ISO 8601 like P14D, P1W, P1M
+        try {
+            int n = Integer.parseInt(iso.replaceAll("[^0-9]", ""));
+            if (iso.endsWith("D")) return n;
+            if (iso.endsWith("W")) return n * 7;
+            if (iso.endsWith("M")) return n * 30;
+            if (iso.endsWith("Y")) return n * 365;
+        } catch (Exception ignored) {
+        }
+        return 0;
+    }
+
+    private void sendBilling(boolean available, JSONArray offers) {
+        String state;
+        try {
+            state = new JSONObject().put("available", available).put("offers", offers).toString();
+        } catch (Exception e) {
+            state = "{\"available\":false,\"offers\":[]}";
+        }
+        lastBillingJs = "window.pantrioBilling && window.pantrioBilling(" + state + ")";
+        if (pageReady) js(lastBillingJs);
+    }
+
+    private void refreshPurchases() {
+        if (billing == null || !billing.isReady()) return;
+        billing.queryPurchasesAsync(QueryPurchasesParams.newBuilder()
+                        .setProductType(BillingClient.ProductType.SUBS).build(),
+                (r, purchases) -> {
+                    if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) return;
+                    handlePurchases(purchases);
+                });
+    }
+
+    private void onPurchasesUpdated(BillingResult r, List<Purchase> purchases) {
+        int code = r.getResponseCode();
+        if (code == BillingClient.BillingResponseCode.OK && purchases != null) {
+            handlePurchases(purchases);
+        } else if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            refreshPurchases();
+        } else if (code != BillingClient.BillingResponseCode.USER_CANCELED) {
+            js("window.pantrioBuyError && window.pantrioBuyError()");
+        }
+    }
+
+    private void handlePurchases(List<Purchase> purchases) {
+        boolean active = false;
+        if (purchases != null) {
+            for (Purchase p : purchases) {
+                if (!p.getProducts().contains(PRODUCT_ID)) continue;
+                if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
+                active = true;
+                if (!p.isAcknowledged()) {
+                    billing.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder()
+                            .setPurchaseToken(p.getPurchaseToken()).build(), ar -> { });
+                }
+            }
+        }
+        lastEntitlement = active;
+        if (pageReady) js("window.pantrioEntitlement && window.pantrioEntitlement(" + active + ")");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (billing != null) {
+            if (billing.isReady()) refreshPurchases(); else connectBilling();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (billing != null) billing.endConnection();
+        super.onDestroy();
     }
 
     private void js(String code) {
@@ -116,6 +296,38 @@ public class MainActivity extends Activity {
                 }
                 js("window.pantrioHttp && window.pantrioHttp(" + JSONObject.quote(id) + "," + code + "," + JSONObject.quote(body) + ")");
             }).start();
+        }
+
+        /** Starts the Google Play purchase for base plan "monthly" or "yearly". */
+        @JavascriptInterface
+        public void buy(String plan) {
+            runOnUiThread(() -> {
+                ProductDetails.SubscriptionOfferDetails o = pickOffer(plan);
+                if (proDetails == null || o == null) {
+                    js("window.pantrioBuyError && window.pantrioBuyError()");
+                    return;
+                }
+                BillingFlowParams params = BillingFlowParams.newBuilder()
+                        .setProductDetailsParamsList(Collections.singletonList(
+                                BillingFlowParams.ProductDetailsParams.newBuilder()
+                                        .setProductDetails(proDetails)
+                                        .setOfferToken(o.getOfferToken())
+                                        .build()))
+                        .build();
+                billing.launchBillingFlow(MainActivity.this, params);
+            });
+        }
+
+        /** Opens the Play Store page where the user manages or cancels the subscription. */
+        @JavascriptInterface
+        public void manage() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
+                            "https://play.google.com/store/account/subscriptions?sku=" + PRODUCT_ID + "&package=" + getPackageName())));
+                } catch (Exception ignored) {
+                }
+            });
         }
 
         /** Barcode scanner from Google Play services: no camera permission needed. */
