@@ -66,6 +66,10 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .bar .r{display:flex;gap:6px;align-items:center;flex:none}
 .chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
 .chip.pro{background:var(--tom);color:#fff;border-color:var(--tom)}
+.helpb{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:15px;padding:0}
+.faq details{border-bottom:1px solid var(--line);padding:10px 0}.faq summary{font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::after{content:"+";color:var(--tom);font-size:20px;line-height:1}.faq details[open] summary::after{content:"−"}
+.faq p{margin:8px 0 0!important;color:var(--ink)!important;font-size:15px!important;line-height:1.5}
 .lsel{font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 6px;min-height:32px}
 .demo{margin:0 16px 8px;padding:6px 6px 6px 12px;border-radius:12px;background:light-dark(#fff3d6,#3a2c05);font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .demo button{background:none;border:0;font-weight:800;text-decoration:underline;padding:6px;min-height:32px}
@@ -206,7 +210,7 @@ a.btn{display:grid;place-items:center;text-decoration:none}
 </style>
 <template id="phoneTpl">
 <div class="phone" id="app">
- <div class="bar"><h2 id="title"></h2><div class="r"><select class="lsel" id="langApp" aria-label="Language"></select><span class="chip" id="plan"></span></div></div>
+ <div class="bar"><h2 id="title"></h2><div class="r"><button class="helpb" id="helpB" aria-label="?">?</button><select class="lsel" id="langApp" aria-label="Language"></select><span class="chip" id="plan"></span></div></div>
  <div class="demo" id="demo"><span id="demoTxt"></span><button id="startEmpty"></button></div>
  <div class="scr" id="scr"></div>
  <button class="fab" id="fab">+</button>
@@ -547,6 +551,87 @@ pt:{wTitle:"Pantrio · a expirar",wEmpty:"Nada expira nos próximos 7 dias",scan
 zh:{wTitle:"Pantrio · 快过期",wEmpty:"未来 7 天没有快过期的食物",scanExp:"识别过期日期",scanRec:"识别购物小票",ocrPro:"相机识别包含在 Pro 中",ocrNone:"没有找到日期：请靠近一点并增加光线后重试",ocrFound:"已识别过期日期：{d}",recT:"来自购物小票",recP:"检查名称，取消勾选不想添加的项目。",recAdd:"添加所选",recNone:"没有找到商品：请把小票摊平并在明亮处重试。",voiceBtn:"语音输入",voiceNone:"没听清，请重试",invite:"邀请朋友",inviteMsg:"我用 Pantrio 来避免浪费食物：它管理冰箱、冷冻室和储藏柜，并在过期前提醒。试试看：{u}",tAdded2:"已添加 {n} 种食物",unitPz:"个"}
 };
 for(const k in L)Object.assign(L[k],NEW11.en,NEW11[k]);
+/* Help: short Q&A per language */
+const HELP={
+it:{helpT:"Aiuto",helpContact:"Non trovi la risposta? Scrivi a {m}",helpOnb:"Rivedi le schermate di benvenuto",faq:[
+["Come aggiungo un alimento?","Tocca il + in basso a destra. Puoi scrivere nome e quantità, toccare un alimento in «Aggiunta rapida», premere «Detta» e parlare (es. «due litri di latte in frigo»), oppure, con Pro, scansionare il codice a barre, fotografare la data di scadenza o lo scontrino. Se non metti la scadenza, Pantrio ne suggerisce una."],
+["Come segno che ne ho usato una parte?","Nella scheda dell'alimento scrivi quanto prendi (es. 200 o 0,5) e premi «Prendi»: la quantità scende da sola. Scrivi «tutto» o premi «Finito» quando lo finisci; il cestino lo segna come buttato."],
+["Cosa significano i colori delle scadenze?","Rosso: scade oggi o domani (o è scaduto). Giallo: entro 3 giorni. Grigio: più avanti. Quando apri una confezione, tocca il nome e poi «Aperto oggi»: la scadenza si accorcia (latte 3 giorni, yogurt 5...)."],
+["Come ricevo gli avvisi?","Con Pro, ogni mattina alle 9 arriva una notifica con ciò che scade nei prossimi 2 giorni (si spegne nella scheda Pro). Gratis puoi aggiungere il widget sulla schermata Home: tieni premuto sulla Home > Widget > Pantrio."],
+["Come funziona la lista della spesa?","Quello che finisci o butti viene aggiunto da solo. Spunta ciò che compri; poi «Metti in dispensa» lo aggiunge all'inventario con la scadenza suggerita, oppure «Svuota carrello». La × cancella una voce."],
+["Da dove vengono le ricette?","Da TheMealDB (in inglese), scelte in base a ciò che hai, prima quello in scadenza. Puoi cercarle, nasconderle con la ×, tradurle con «Traduci con Gemini» o aggiungere le tue in «Le mie ricette»."],
+["Come sincronizzo due telefoni?","Serve Pro su entrambi, con Bluetooth, Wi-Fi e posizione accesi e i telefoni vicini. Scheda Pro > «Sincronizza con un telefono vicino»: su uno premi «Ricevi», sull'altro «Invia». I dati si uniscono su entrambi, anche i prelievi fatti sullo stesso alimento."],
+["Come salvo i dati o cambio telefono?","Scheda Pro > «Salva backup» crea un file JSON; sul nuovo telefono usa «Ripristina backup». Accetta anche il vecchio freezer.json di Smart Food Inventory."],
+["Gratis o Pro?","Gratis: fino a 12 alimenti, storico, statistiche e una ricetta al giorno. Pro: alimenti illimitati, avvisi, ricette illimitate, codici a barre, lettura con la fotocamera, posti personalizzati, sincronizzazione ed export CSV. Prova gratuita di 1 mese, poi mensile, annuale o a vita. Si disdice da Play Store > Abbonamenti."],
+["Ho un codice regalo, dove lo metto?","Scheda Pro > «Hai un codice?». Puoi anche chiedere Pro in regalo con «Chiedi Pro in regalo»: se approvato, ricevi un codice valido per il tuo telefono."]]},
+en:{helpT:"Help",helpContact:"Can't find the answer? Write to {m}",helpOnb:"Show the welcome screens again",faq:[
+["How do I add food?","Tap the + at the bottom right. Type name and amount, tap an item under «Quick add», tap «Dictate» and speak (e.g. «two litres of milk in the fridge»), or with Pro scan the barcode, photograph the expiry date or the receipt. If you leave the expiry empty, Pantrio suggests one."],
+["How do I record that I used part of it?","On the item, type how much you take (e.g. 200 or 0.5) and tap «Take»: the amount goes down by itself. Type «all» or tap «Finished» when it's gone; the bin marks it as thrown away."],
+["What do the expiry colours mean?","Red: expires today or tomorrow (or has expired). Yellow: within 3 days. Grey: later. When you open a pack, tap the name and then «Opened today»: the expiry gets shorter (milk 3 days, yoghurt 5...)."],
+["How do I get alerts?","With Pro, every morning at 9 you get a notification with what expires in the next 2 days (turn it off in the Pro tab). For free you can add the home-screen widget: long-press the home screen > Widgets > Pantrio."],
+["How does the shopping list work?","Anything you finish or throw away is added automatically. Tick what you buy; then «Put away» adds it to the inventory with a suggested expiry, or «Clear basket». The × deletes an entry."],
+["Where do the recipes come from?","From TheMealDB (in English), chosen from what you have, expiring items first. You can search, hide them with the ×, translate them with «Ask Gemini» or add your own in «My recipes»."],
+["How do I sync two phones?","Both need Pro, with Bluetooth, Wi-Fi and location on and the phones close together. Pro tab > «Sync with a nearby phone»: tap «Receive» on one and «Send» on the other. Data is merged on both, including takes from the same item."],
+["How do I back up or change phone?","Pro tab > «Save backup» creates a JSON file; on the new phone use «Restore backup». It also accepts the old freezer.json from Smart Food Inventory."],
+["Free or Pro?","Free: up to 12 items, history, stats and one recipe a day. Pro: unlimited items, alerts, unlimited recipes, barcodes, camera reading, custom places, sync and CSV export. 1-month free trial, then monthly, yearly or lifetime. Cancel in Play Store > Subscriptions."],
+["I have a gift code, where does it go?","Pro tab > «Got a code?». You can also ask for Pro as a gift with «Ask for Pro as a gift»: if approved, you get a code that works on your phone."]]},
+es:{helpT:"Ayuda",helpContact:"¿No encuentras la respuesta? Escribe a {m}",helpOnb:"Ver de nuevo la bienvenida",faq:[
+["¿Cómo añado un alimento?","Toca el + abajo a la derecha. Escribe nombre y cantidad, toca uno en «Añadir rápido», pulsa «Dictar» y habla, o con Pro escanea el código de barras, fotografía la fecha de caducidad o el tique. Si no pones caducidad, Pantrio sugiere una."],
+["¿Cómo indico que he usado una parte?","En el alimento escribe cuánto sacas (ej. 200 o 0,5) y pulsa «Sacar»: la cantidad baja sola. Escribe «todo» o pulsa «Terminado»; la papelera lo marca como tirado."],
+["¿Qué significan los colores?","Rojo: caduca hoy o mañana (o ya caducó). Amarillo: en 3 días. Gris: más adelante. Al abrir un envase, toca el nombre y «Abierto hoy»: la caducidad se acorta."],
+["¿Cómo recibo avisos?","Con Pro, cada mañana a las 9 llega una notificación con lo que caduca en 2 días. Gratis puedes añadir el widget en la pantalla de inicio."],
+["¿Cómo funciona la lista de la compra?","Lo que terminas o tiras se añade solo. Marca lo que compras; luego «Guardar en despensa» o «Vaciar carrito». La × borra una entrada."],
+["¿De dónde salen las recetas?","De TheMealDB (en inglés), según lo que tienes. Puedes buscarlas, ocultarlas, traducirlas con Gemini o añadir las tuyas."],
+["¿Cómo sincronizo dos teléfonos?","Ambos con Pro, Bluetooth, Wi-Fi y ubicación activos y cerca. Pestaña Pro > «Sincronizar»: en uno «Recibir», en el otro «Enviar»."],
+["¿Cómo guardo los datos o cambio de teléfono?","Pestaña Pro > «Guardar copia»; en el nuevo teléfono «Restaurar copia»."],
+["¿Gratis o Pro?","Gratis: hasta 12 alimentos, historial, estadísticas y una receta al día. Pro: todo ilimitado, avisos, cámara, sincronización y CSV. Prueba de 1 mes; se cancela en Play Store > Suscripciones."],
+["Tengo un código regalo","Pestaña Pro > «¿Tienes un código?». También puedes pedir Pro de regalo."]]},
+fr:{helpT:"Aide",helpContact:"Pas de réponse ? Écrivez à {m}",helpOnb:"Revoir l'accueil",faq:[
+["Comment ajouter un aliment ?","Touchez le + en bas à droite. Saisissez nom et quantité, touchez un aliment dans « Ajout rapide », touchez « Dicter », ou avec Pro scannez le code-barres, photographiez la date ou le ticket. Sans date, Pantrio en propose une."],
+["Comment indiquer que j'en ai utilisé une partie ?","Sur l'aliment, saisissez la quantité prise et touchez « Prendre ». Saisissez « tout » ou touchez « Fini » ; la poubelle le marque comme jeté."],
+["Que signifient les couleurs ?","Rouge : périme aujourd'hui ou demain. Jaune : sous 3 jours. Gris : plus tard. À l'ouverture d'un emballage, touchez le nom puis « Ouvert aujourd'hui »."],
+["Comment recevoir des alertes ?","Avec Pro, une notification chaque matin à 9 h. Gratuitement, ajoutez le widget sur l'écran d'accueil."],
+["Comment marche la liste de courses ?","Ce que vous finissez ou jetez s'ajoute seul. Cochez ce que vous achetez, puis « Ranger » ou « Vider le panier »."],
+["D'où viennent les recettes ?","De TheMealDB (en anglais), selon ce que vous avez. Cherchez, masquez, traduisez avec Gemini ou ajoutez les vôtres."],
+["Comment synchroniser deux téléphones ?","Pro sur les deux, Bluetooth, Wi-Fi et localisation activés, téléphones proches. Onglet Pro > « Synchroniser » : « Recevoir » sur l'un, « Envoyer » sur l'autre."],
+["Sauvegarde et changement de téléphone ?","Onglet Pro > « Sauvegarder » ; sur le nouveau téléphone, « Restaurer »."],
+["Gratuit ou Pro ?","Gratuit : 12 aliments, historique, statistiques, une recette par jour. Pro : tout illimité, alertes, caméra, synchronisation, CSV. Essai d'1 mois ; résiliation dans Play Store > Abonnements."],
+["J'ai un code cadeau","Onglet Pro > « Vous avez un code ? »."]]},
+de:{helpT:"Hilfe",helpContact:"Keine Antwort gefunden? Schreib an {m}",helpOnb:"Willkommen erneut anzeigen",faq:[
+["Wie füge ich etwas hinzu?","Tippe unten rechts auf +. Gib Name und Menge ein, tippe unter „Schnell hinzufügen“, nutze „Diktieren“, oder scanne mit Pro den Barcode, fotografiere das Datum oder den Kassenbon. Ohne Datum schlägt Pantrio eines vor."],
+["Wie trage ich eine Teilentnahme ein?","Gib beim Lebensmittel die Menge ein und tippe auf „Nehmen“. „Alles“ oder „Leer“, wenn es weg ist; der Mülleimer markiert es als weggeworfen."],
+["Was bedeuten die Farben?","Rot: läuft heute oder morgen ab. Gelb: innerhalb von 3 Tagen. Grau: später. Nach dem Öffnen: Name tippen, dann „Heute geöffnet“."],
+["Wie bekomme ich Erinnerungen?","Mit Pro jeden Morgen um 9 Uhr eine Benachrichtigung. Kostenlos: das Widget auf dem Startbildschirm."],
+["Wie funktioniert die Einkaufsliste?","Aufgebrauchtes kommt automatisch dazu. Abhaken, dann „Einräumen“ oder „Wagen leeren“."],
+["Woher kommen die Rezepte?","Von TheMealDB (Englisch), passend zu deinem Vorrat. Suchen, ausblenden, mit Gemini übersetzen oder eigene anlegen."],
+["Wie synchronisiere ich zwei Handys?","Beide mit Pro, Bluetooth, WLAN und Standort an, nah beieinander. Pro-Tab > „Synchronisieren“: „Empfangen“ auf dem einen, „Senden“ auf dem anderen."],
+["Backup und Handywechsel?","Pro-Tab > „Backup speichern“; auf dem neuen Handy „Wiederherstellen“."],
+["Gratis oder Pro?","Gratis: 12 Lebensmittel, Verlauf, Statistik, ein Rezept pro Tag. Pro: alles unbegrenzt, Erinnerungen, Kamera, Sync, CSV. 1 Monat gratis; kündbar im Play Store > Abos."],
+["Ich habe einen Geschenkcode","Pro-Tab > „Hast du einen Code?“."]]},
+pt:{helpT:"Ajuda",helpContact:"Não encontras a resposta? Escreve para {m}",helpOnb:"Ver de novo as boas-vindas",faq:[
+["Como adiciono um alimento?","Toca no + em baixo à direita. Escreve nome e quantidade, toca num em «Adicionar rápido», usa «Ditar», ou com Pro lê o código de barras, fotografa a validade ou o talão. Sem validade, o Pantrio sugere uma."],
+["Como registo que usei uma parte?","No alimento escreve quanto tiras e toca em «Tirar». Escreve «tudo» ou toca em «Acabou»; o caixote marca como deitado fora."],
+["O que significam as cores?","Vermelho: expira hoje ou amanhã. Amarelo: em 3 dias. Cinzento: mais tarde. Ao abrir uma embalagem, toca no nome e em «Aberto hoje»."],
+["Como recebo alertas?","Com Pro, todas as manhãs às 9. Grátis, adiciona o widget ao ecrã inicial."],
+["Como funciona a lista de compras?","O que acabas ou deitas fora entra sozinho. Marca o que compras, depois «Arrumar na despensa» ou «Esvaziar carrinho»."],
+["De onde vêm as receitas?","Do TheMealDB (em inglês), conforme o que tens. Pesquisa, oculta, traduz com o Gemini ou adiciona as tuas."],
+["Como sincronizo dois telemóveis?","Ambos com Pro, Bluetooth, Wi-Fi e localização ligados, perto. Separador Pro > «Sincronizar»: «Receber» num, «Enviar» no outro."],
+["Cópia de segurança e mudança de telemóvel?","Separador Pro > «Guardar cópia»; no novo, «Restaurar cópia»."],
+["Grátis ou Pro?","Grátis: 12 alimentos, histórico, estatísticas, uma receita por dia. Pro: tudo ilimitado, alertas, câmara, sincronização, CSV. 1 mês grátis; cancela na Play Store > Assinaturas."],
+["Tenho um código de oferta","Separador Pro > «Tens um código?»."]]},
+zh:{helpT:"帮助",helpContact:"没有找到答案？请写信至 {m}",helpOnb:"重新查看欢迎页",faq:[
+["如何添加食物？","点右下角的 +。输入名称和数量，或在“快速添加”中点选，或点“语音输入”说出来；Pro 用户还可以扫描条形码、拍摄过期日期或购物小票。不填过期日期时，Pantrio 会给出建议。"],
+["如何记录用掉了一部分？","在食物卡片上输入取用量，点“取用”，剩余数量会自动减少。用完时输入“全部”或点“用完”；垃圾桶表示丢弃。"],
+["过期颜色是什么意思？","红色：今天或明天过期（或已过期）。黄色：3 天内。灰色：更晚。打开包装后，点名称再点“今天已开封”，过期日期会缩短。"],
+["如何收到提醒？","Pro 用户每天早上 9 点收到通知。免费用户可以在主屏幕添加小组件。"],
+["购物清单怎么用？","用完或丢弃的食物会自动加入。勾选买到的东西，然后“放入库存”或“清空购物车”。"],
+["食谱从哪里来？","来自 TheMealDB（英文），根据你的食物推荐。可以搜索、隐藏、用 Gemini 翻译，或添加自己的食谱。"],
+["如何同步两部手机？","两部手机都需要 Pro，并打开蓝牙、Wi-Fi 和定位，靠近放置。Pro 页面 >“同步”：一部点“接收”，另一部点“发送”。"],
+["如何备份或换手机？","Pro 页面 >“保存备份”；在新手机上“恢复备份”。"],
+["免费版还是 Pro？","免费版：12 种食物、历史、统计、每天一份食谱。Pro：全部不限、提醒、相机识别、同步、CSV。免费试用 1 个月，可在 Play 商店 > 订阅 中取消。"],
+["我有礼品码","Pro 页面 >“有代码吗？”。"]]}
+};
+for(const k in L)Object.assign(L[k],HELP.en,HELP[k]);
 
 
 </script>
@@ -1214,6 +1299,11 @@ const addOpen=()=>{if(!($('sheet').classList.contains('on')&&$('addF')))addForm(
 window.pantrioVoice=text=>{const v=parseVoice(text);if(!v)return toast(T.voiceNone);addOpen();if(!$('aN'))return;
  $('aN').value=v.name;$('aQ').value=v.q||$('aQ').value;if(v.loc&&[...$('aP').options].some(o=>o.value===v.loc))$('aP').value=v.loc;updSug()};
 const VLANG={it:'it-IT',en:'en-GB',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-PT',zh:'zh-CN'};
+function helpSheet(){
+ sheet(`<h3>${T.helpT}</h3><div class="faq">${T.faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+ <p style="margin-top:14px">${f(T.helpContact,{m:'<b>'+GIFT_MAIL+'</b>'})}</p>
+ <button class="btn ghost w" id="onbAgain">${T.helpOnb}</button><button class="btn w" id="closeS" style="margin-top:8px">OK</button>`);
+}
 function finishItem(id,thrown){
  const idx=S.items.findIndex(i=>i.id===id);if(idx<0)return;act();
  const it=S.items[idx];const v=leftValue(it);
@@ -1305,6 +1395,8 @@ app.addEventListener('click',e=>{
   case 'myEdit':myRecForm(b.dataset.u);break;
   case 'myDel':{const u=b.dataset.u;S.myRec=(S.myRec||[]).filter(x=>x.uid!==u);S.gone=S.gone||{};S.gone[u]=Date.now();close();render();toast(T.tRecDel);break}
   case 'addPlace':placeForm();break;
+  case 'helpB':helpSheet();break;
+  case 'onbAgain':onboarding();break;
   case 'voiceBtn':bridge().voice(VLANG[S.lang]||'en-GB');break;
   case 'ocrExp':if(!S.pro){paywall(T.ocrPro);break}bridge().ocr('exp');break;
   case 'ocrRec':if(!S.pro){paywall(T.ocrPro);break}bridge().ocr('receipt');break;
