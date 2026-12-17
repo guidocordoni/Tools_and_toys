@@ -342,8 +342,8 @@ recIntro:"优先用掉快过期食物的食谱。",recLoading:"正在查找食�
 scan:"扫描条形码",code:"条形码",lookup:"查找",found:"已找到：{n}",notFound:"Open Food Facts 中没有这个商品",netErr:"无网络连接，请重试。",appOnly:"在 Android 应用中可用",offSrc:"商品数据：Open Food Facts (ODbL)",scanPro:"条形码扫描包含在 Pro 中"}
 };
 const BILLT={
-it:{subscribe:"Abbonati",storeOnly:"Gli abbonamenti sono disponibili quando Pantrio è installata dal Play Store.",playNote:"Pagamento tramite Google Play. Disdici quando vuoi da Play Store > Abbonamenti.",manage:"Gestisci abbonamento",freeDays:"{n} giorni gratis, poi",owner:"Accesso proprietario",ownerOn:"Accesso proprietario attivo",logout:"Esci",user:"Utente",pass:"Password",login:"Accedi",badLogin:"Credenziali non valide",setT:"Imposta la password",setP:"Questa password non è ancora configurata. Scegline una lunga (almeno 12 caratteri): l'app crea un codice cifrato. Manda a Claude il codice, non la password.",setBtn:"Genera codice",code2:"Codice da inviare",short:"Usa almeno 12 caratteri",noCrypto:"Questo dispositivo non supporta la cifratura necessaria"},
-en:{subscribe:"Subscribe",storeOnly:"Subscriptions are available when Pantrio is installed from the Play Store.",playNote:"Billed through Google Play. Cancel any time in Play Store > Subscriptions.",manage:"Manage subscription",freeDays:"{n} days free, then",owner:"Owner access",ownerOn:"Owner access active",logout:"Sign out",user:"Username",pass:"Password",login:"Sign in",badLogin:"Invalid credentials",setT:"Set the password",setP:"This password isn't set up yet. Choose a long one (at least 12 characters): the app creates an encrypted code. Send Claude the code, not the password.",setBtn:"Generate code",code2:"Code to send",short:"Use at least 12 characters",noCrypto:"This device doesn't support the required encryption"},
+it:{subscribe:"Abbonati",storeOnly:"Gli abbonamenti sono disponibili quando Pantrio è installata dal Play Store.",playNote:"Pagamento tramite Google Play. Disdici quando vuoi da Play Store > Abbonamenti.",manage:"Gestisci abbonamento",freeDays:"{n} giorni gratis, poi",owner:"Accesso proprietario",ownerOn:"Accesso proprietario attivo",logout:"Esci",user:"Utente",pass:"Password",login:"Accedi",badLogin:"Credenziali non valide",locked:"Troppi tentativi: riprova tra {n} min",setT:"Imposta la password",setP:"Questa password non è ancora configurata. Scegline una lunga (almeno 12 caratteri): l'app crea un codice cifrato. Manda a Claude il codice, non la password.",setBtn:"Genera codice",code2:"Codice da inviare",short:"Usa almeno 12 caratteri",noCrypto:"Questo dispositivo non supporta la cifratura necessaria"},
+en:{subscribe:"Subscribe",storeOnly:"Subscriptions are available when Pantrio is installed from the Play Store.",playNote:"Billed through Google Play. Cancel any time in Play Store > Subscriptions.",manage:"Manage subscription",freeDays:"{n} days free, then",owner:"Owner access",ownerOn:"Owner access active",logout:"Sign out",user:"Username",pass:"Password",login:"Sign in",badLogin:"Invalid credentials",locked:"Too many attempts: try again in {n} min",setT:"Set the password",setP:"This password isn't set up yet. Choose a long one (at least 12 characters): the app creates an encrypted code. Send Claude the code, not the password.",setBtn:"Generate code",code2:"Code to send",short:"Use at least 12 characters",noCrypto:"This device doesn't support the required encryption"},
 es:{subscribe:"Suscribirse",storeOnly:"Las suscripciones están disponibles cuando Pantrio se instala desde Play Store.",playNote:"Pago mediante Google Play. Cancela cuando quieras en Play Store > Suscripciones.",manage:"Gestionar suscripción",freeDays:"{n} días gratis, luego"},
 fr:{subscribe:"S'abonner",storeOnly:"Les abonnements sont disponibles quand Pantrio est installée depuis le Play Store.",playNote:"Paiement via Google Play. Résiliable à tout moment dans Play Store > Abonnements.",manage:"Gérer l'abonnement",freeDays:"{n} jours gratuits, puis"},
 de:{subscribe:"Abonnieren",storeOnly:"Abos sind verfügbar, wenn Pantrio aus dem Play Store installiert ist.",playNote:"Zahlung über Google Play. Jederzeit kündbar unter Play Store > Abos.",manage:"Abo verwalten",freeDays:"{n} Tage gratis, dann"},
@@ -613,11 +613,15 @@ function ownerForm(){
 }
 async function ownerLogin(u,pw){
  if(!(window.crypto&&crypto.subtle))return toast(T.noCrypto);
- if(u!==OWNER.user||!pw)return toast(T.badLogin);
- if(!OWNER.hash)return toast(T.badLogin);
- const now=Date.now();if((S.ownLock||0)>now)return toast(T.badLogin);
- const h=await pwHash(pw);
- if(h===OWNER.hash){S.owner=true;S.ownFail=0;close();render();toast(T.ownerOn)}else{S.ownFail=(S.ownFail||0)+1;if(S.ownFail>=5){S.ownFail=0;S.ownLock=Date.now()+5*60000}store();toast(T.badLogin)}
+ const left=Math.ceil(((S.ownLock||0)-Date.now())/60000);
+ if(left>0)return toast(f(T.locked,{n:left}));
+ u=String(u||'').trim().toLowerCase();
+ if(u!==OWNER.user||!pw||!OWNER.hash)return toast(T.badLogin);
+ /* accept the password as typed, or without spaces a phone keyboard may have added */
+ const tries=[...new Set([pw,pw.trim()])];
+ let ok=false;for(const t of tries){if(await pwHash(t)===OWNER.hash){ok=true;break}}
+ if(ok){S.owner=true;S.ownFail=0;S.ownLock=0;close();render();toast(T.ownerOn)}
+ else{S.ownFail=(S.ownFail||0)+1;if(S.ownFail>=5){S.ownFail=0;S.ownLock=Date.now()+5*60000;store();return toast(f(T.locked,{n:5}))}store();toast(T.badLogin+' ('+(5-S.ownFail)+')')}
 }
 function addForm(){
  if(!S.pro&&S.items.length>=FREE_MAX)return paywall(T.limit);
