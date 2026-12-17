@@ -167,6 +167,11 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .set{margin-top:20px;display:grid;gap:8px}
 .lnk{background:none;border:0;color:var(--soft);font-size:13px;text-decoration:underline;padding:10px;min-height:44px}
 .mc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-radius:16px;padding:8px;margin-bottom:8px}
+.mcw{position:relative}.mcw .mc{padding-right:44px}
+.hx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:10px;background:var(--bg);color:var(--soft);font-size:20px;line-height:1}
+.hx:hover{color:var(--tom)}
+.mc.my .ph{background:linear-gradient(135deg,var(--green),#1d8a6a)}
+.mt small{color:var(--soft);font-size:12px}
 .mc img,.mc .ph{flex:none;width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--line)}
 .mt{display:grid;gap:2px}.mt b{font-size:15px;line-height:1.25}
 .src{font-size:12px;color:var(--soft);text-align:center;margin:12px 0}
@@ -461,6 +466,16 @@ pt:{clearCart:"Esvaziar carrinho",toPantry:"Arrumar na despensa",tToPantry:"{n} 
 zh:{clearCart:"清空购物车",toPantry:"放入库存",tToPantry:"已将 {n} 种食物加入库存",tCleared:"购物车已清空",rmAria:"移除",shopNote:"用完的食物会自动加入这里。勾选买到的东西，然后放入库存。"}
 };
 for(const k in L)Object.assign(L[k],NEW5.en,NEW5[k]);
+const NEW6={
+it:{moreRec:"Mostra altre ricette",recSearchPh:"Cerca ricette (in inglese: chicken, pasta...)",search2:"Cerca",allRec:"Tutte",hideAria:"Nascondi ricetta",tHidden:"Ricetta nascosta",showHidden:"Mostra le ricette nascoste ({n})",tShown:"Ricette nascoste ripristinate",myRec:"Le mie ricette",addRec:"Aggiungi una ricetta",recName:"Nome della ricetta",recIngL:"Ingredienti (uno per riga)",recIngPh:"200 g pasta\n2 uova\n50 g pecorino",recStepsL:"Preparazione",saveRec:"Salva ricetta",tRecSaved:"Ricetta salvata",delRec:"Elimina",editRec:"Modifica",tRecDel:"Ricetta eliminata",onlineRec:"Ricette dal web",haveN:"hai {a} ingredienti su {b}"},
+en:{moreRec:"Show more recipes",recSearchPh:"Search recipes (chicken, pasta...)",search2:"Search",allRec:"All",hideAria:"Hide recipe",tHidden:"Recipe hidden",showHidden:"Show hidden recipes ({n})",tShown:"Hidden recipes restored",myRec:"My recipes",addRec:"Add a recipe",recName:"Recipe name",recIngL:"Ingredients (one per line)",recIngPh:"200 g pasta\n2 eggs\n50 g pecorino",recStepsL:"Method",saveRec:"Save recipe",tRecSaved:"Recipe saved",delRec:"Delete",editRec:"Edit",tRecDel:"Recipe deleted",onlineRec:"Recipes from the web",haveN:"you have {a} of {b} ingredients"},
+es:{moreRec:"Mostrar más recetas",recSearchPh:"Buscar recetas (en inglés: chicken, pasta...)",search2:"Buscar",allRec:"Todas",hideAria:"Ocultar receta",tHidden:"Receta ocultada",showHidden:"Mostrar recetas ocultas ({n})",tShown:"Recetas ocultas restauradas",myRec:"Mis recetas",addRec:"Añadir una receta",recName:"Nombre de la receta",recIngL:"Ingredientes (uno por línea)",recIngPh:"200 g pasta\n2 huevos\n50 g queso",recStepsL:"Preparación",saveRec:"Guardar receta",tRecSaved:"Receta guardada",delRec:"Eliminar",editRec:"Editar",tRecDel:"Receta eliminada",onlineRec:"Recetas de la web",haveN:"tienes {a} de {b} ingredientes"},
+fr:{moreRec:"Plus de recettes",recSearchPh:"Chercher des recettes (en anglais : chicken, pasta...)",search2:"Chercher",allRec:"Toutes",hideAria:"Masquer la recette",tHidden:"Recette masquée",showHidden:"Afficher les recettes masquées ({n})",tShown:"Recettes masquées rétablies",myRec:"Mes recettes",addRec:"Ajouter une recette",recName:"Nom de la recette",recIngL:"Ingrédients (un par ligne)",recIngPh:"200 g de pâtes\n2 œufs\n50 g de fromage",recStepsL:"Préparation",saveRec:"Enregistrer",tRecSaved:"Recette enregistrée",delRec:"Supprimer",editRec:"Modifier",tRecDel:"Recette supprimée",onlineRec:"Recettes du web",haveN:"vous avez {a} ingrédients sur {b}"},
+de:{moreRec:"Mehr Rezepte",recSearchPh:"Rezepte suchen (auf Englisch: chicken, pasta...)",search2:"Suchen",allRec:"Alle",hideAria:"Rezept ausblenden",tHidden:"Rezept ausgeblendet",showHidden:"Ausgeblendete Rezepte zeigen ({n})",tShown:"Ausgeblendete Rezepte wiederhergestellt",myRec:"Meine Rezepte",addRec:"Rezept hinzufügen",recName:"Name des Rezepts",recIngL:"Zutaten (eine pro Zeile)",recIngPh:"200 g Nudeln\n2 Eier\n50 g Käse",recStepsL:"Zubereitung",saveRec:"Rezept speichern",tRecSaved:"Rezept gespeichert",delRec:"Löschen",editRec:"Bearbeiten",tRecDel:"Rezept gelöscht",onlineRec:"Rezepte aus dem Web",haveN:"du hast {a} von {b} Zutaten"},
+pt:{moreRec:"Mostrar mais receitas",recSearchPh:"Procurar receitas (em inglês: chicken, pasta...)",search2:"Procurar",allRec:"Todas",hideAria:"Ocultar receita",tHidden:"Receita ocultada",showHidden:"Mostrar receitas ocultas ({n})",tShown:"Receitas ocultas repostas",myRec:"As minhas receitas",addRec:"Adicionar uma receita",recName:"Nome da receita",recIngL:"Ingredientes (um por linha)",recIngPh:"200 g massa\n2 ovos\n50 g queijo",recStepsL:"Preparação",saveRec:"Guardar receita",tRecSaved:"Receita guardada",delRec:"Eliminar",editRec:"Editar",tRecDel:"Receita eliminada",onlineRec:"Receitas da web",haveN:"tens {a} de {b} ingredientes"},
+zh:{moreRec:"显示更多食谱",recSearchPh:"搜索食谱（英文：chicken、pasta……）",search2:"搜索",allRec:"全部",hideAria:"隐藏食谱",tHidden:"食谱已隐藏",showHidden:"显示已隐藏的食谱（{n}）",tShown:"已恢复隐藏的食谱",myRec:"我的食谱",addRec:"添加食谱",recName:"食谱名称",recIngL:"食材（每行一个）",recIngPh:"200 克意面\n2 个鸡蛋\n50 克奶酪",recStepsL:"做法",saveRec:"保存食谱",tRecSaved:"食谱已保存",delRec:"删除",editRec:"编辑",tRecDel:"食谱已删除",onlineRec:"网络食谱",haveN:"你有 {b} 种食材中的 {a} 种"}
+};
+for(const k in L)Object.assign(L[k],NEW6.en,NEW6[k]);
 
 
 </script>
@@ -629,9 +644,10 @@ const RC={};
 let RS={key:null,status:'idle',list:[],lab:{}};
 async function mealsFor(i){if(RC[i])return RC[i];const d=await getJSON(MEALDB+'filter.php?i='+encodeURIComponent(i));return RC[i]=d.meals||[]}
 async function loadRecipes(){
+ if(RQ)return;
  const its=[...S.items].sort((a,b)=>(daysLeft(a)??999)-(daysLeft(b)??999));
  const ings=[],lab={};
- for(const it of its){const e=enIng(it);if(e&&!ings.includes(e)){ings.push(e);lab[e]={name:nm(it),soon:(daysLeft(it)??999)<=3}}if(ings.length>=4)break}
+ for(const it of its){const e=enIng(it);if(e&&!ings.includes(e)){ings.push(e);lab[e]={name:nm(it),soon:(daysLeft(it)??999)<=3}}if(ings.length>=8)break}
  const key=ings.join('|')+'@'+S.lang;
  if(RS.key===key&&RS.status!=='error')return;
  RS={key,status:'loading',list:[],lab};if(S.tab==='rec')vRec();
@@ -642,19 +658,71 @@ async function loadRecipes(){
   const m={};
   res.forEach((arr,j)=>(arr||[]).forEach(x=>{const o=m[x.idMeal]||(m[x.idMeal]={id:x.idMeal,t:x.strMeal,img:x.strMealThumb,uses:[],score:0});o.uses.push(ings[j]);o.score+=(lab[ings[j]].soon?3:2)-j*.1}));
   if(RS.key!==key)return;
-  RS.list=Object.values(m).sort((a,b)=>b.score-a.score).slice(0,15);RS.status='done';
+  RS.list=Object.values(m).sort((a,b)=>b.score-a.score);RS.status='done';
  }catch(e){if(RS.key===key)RS.status='error'}
  if(S.tab==='rec'&&RS.key===key)vRec();
 }
 const httpUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
+let RQ='',recLimit=10;
+async function searchRecipes(q){
+ q=String(q||'').trim();RQ=q;recLimit=10;if(!q){RS.key=null;return render()}
+ const key='s:'+q;RS={key,status:'loading',list:[],lab:{}};vRec();
+ try{
+  const [a,b]=await Promise.all([getJSON(MEALDB+'search.php?s='+encodeURIComponent(q)).catch(()=>null),getJSON(MEALDB+'filter.php?i='+encodeURIComponent(q.toLowerCase().replace(/\s+/g,'_'))).catch(()=>null)]);
+  if(a===null&&b===null)throw new Error('net');
+  const m={};for(const x of [...((a&&a.meals)||[]),...((b&&b.meals)||[])])if(x&&!m[x.idMeal])m[x.idMeal]={id:x.idMeal,t:x.strMeal,img:x.strMealThumb,uses:[],score:0};
+  if(RS.key!==key)return;RS.list=Object.values(m);RS.status='done';
+ }catch(e){if(RS.key===key)RS.status='error'}
+ if(S.tab==='rec'&&RS.key===key)vRec();
+}
+/* user's own recipes: ingredients matched to the inventory by name */
+function myMatch(line){const l=line.toLowerCase(),k=keyOf({n:line});
+ return S.items.find(it=>{const n=nm(it).toLowerCase(),w=n.split(/\s+/)[0];return (k&&keyOf(it)===k)||(w.length>=3&&l.includes(w))||(l.split(/\s+/).some(x=>x.length>=4&&n.includes(x)))})}
+function myCard(r){
+ const hits=r.ing.map(myMatch);const have=hits.filter(Boolean).length;
+ return `<button class="mc my" data-my="${esc(r.uid)}"><span class="ph" aria-hidden="true"></span><span class="mt"><b>${esc(r.title)}</b><small>${f(T.haveN,{a:have,b:r.ing.length})}</small><span class="tags">${r.ing.slice(0,6).map((x,i)=>{const it=hits[i];const d=it?daysLeft(it):null;return `<span class="tag ${it?(d!==null&&d<=3?'hot':''):'no'}">${esc(x)}</span>`}).join('')}</span></span></button>`;
+}
 function vRec(){
- let h=`<p style="margin:4px 0 12px;color:var(--soft);font-size:14px">${T.recIntro}</p>`;
+ const hidden=new Set(S.hiddenRec||[]),mine=S.myRec||[];
+ let h=`<form class="row" id="rqF"><input id="rqIn" type="search" value="${esc(RQ)}" placeholder="${T.recSearchPh}" aria-label="${T.recSearchPh}" autocomplete="off"><button class="btn ghost">${T.search2}</button></form>`;
+ if(RQ)h+=`<button class="back" id="rqClear">× ${T.allRec}</button>`;
+ else{
+  h+=`<div class="sec" style="display:flex;justify-content:space-between;align-items:center">${T.myRec}<button class="lnk" id="addRec" style="padding:4px 0">+ ${T.addRec}</button></div>`;
+  h+=mine.map(myCard).join('');
+  h+=`<div class="sec">${T.onlineRec}</div><p style="margin:0 0 10px;color:var(--soft);font-size:13px">${T.recIntro}</p>`;
+ }
+ const list=RS.list.filter(r=>!hidden.has(r.id));
  if(RS.status==='loading'||RS.status==='idle')h+=`<p class="empty">${T.recLoading}</p>`;
- else if(RS.status==='error')h+=`<p class="warnbox">${T.recOffline}</p>`+localRecipes();
- else if(!RS.list.length)h+=`<p class="empty">${T.recNone}</p>`;
- else h+=RS.list.map(r=>`<button class="mc" data-meal="${esc(r.id)}">${httpUrl(r.img)?`<img src="${esc(r.img)}/small" alt="" loading="lazy">`:'<span class="ph"></span>'}<span class="mt"><b>${esc(r.t)}</b><span class="tags">${r.uses.map(u=>`<span class="tag ${RS.lab[u]&&RS.lab[u].soon?'hot':''}">${esc(RS.lab[u]?RS.lab[u].name:u)}</span>`).join('')}</span></span></button>`).join('');
+ else if(RS.status==='error')h+=`<p class="warnbox">${T.recOffline}</p>`+(RQ?'':localRecipes());
+ else if(!list.length)h+=`<p class="empty">${T.recNone}</p>`;
+ else{
+  h+=list.slice(0,recLimit).map(r=>`<div class="mcw"><button class="mc" data-meal="${esc(r.id)}">${httpUrl(r.img)?`<img src="${esc(r.img)}/small" alt="" loading="lazy">`:'<span class="ph"></span>'}<span class="mt"><b>${esc(r.t)}</b><span class="tags">${r.uses.map(u=>`<span class="tag ${RS.lab[u]&&RS.lab[u].soon?'hot':''}">${esc(RS.lab[u]?RS.lab[u].name:u)}</span>`).join('')}</span></span></button><button class="hx" data-hide="${esc(r.id)}" aria-label="${T.hideAria}: ${esc(r.t)}">×</button></div>`).join('');
+  if(list.length>recLimit)h+=`<button class="btn ghost w" id="moreRec">${T.moreRec}</button>`;
+ }
  if(RS.status!=='error')h+=`<p class="src">${T.recSrc}${S.lang!=='en'?' · '+T.recEn:''}${S.pro?'':'<br>'+T.oneDay}</p>`;
+ if(hidden.size)h+=`<button class="lnk" id="showHidden" style="display:block;margin:0 auto">${f(T.showHidden,{n:hidden.size})}</button>`;
  $('scr').innerHTML=h;
+}
+function myRecForm(uid){
+ const r=(S.myRec||[]).find(x=>x.uid===uid)||{title:'',ing:[],steps:''};
+ sheet(`<h3>${uid?T.editRec:T.addRec}</h3><form id="myF" data-uid="${esc(uid||'')}">
+ <label class="fld">${T.recName}<input id="rN" required value="${esc(r.title)}" autocomplete="off"></label>
+ <label class="fld">${T.recIngL}<textarea id="rI" rows="6" placeholder="${T.recIngPh}" style="font:15px/1.4 inherit;height:auto">${esc(r.ing.join('\n'))}</textarea></label>
+ <label class="fld">${T.recStepsL}<textarea id="rS" rows="6" style="font:15px/1.4 inherit;height:auto">${esc(r.steps)}</textarea></label>
+ <button class="btn w">${T.saveRec}</button><button type="button" class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button></form>`);
+}
+function saveMyRec(uid){
+ const title=$('rN').value.trim();if(!title)return;
+ const ing=$('rI').value.split(/\n+/).map(x=>x.trim()).filter(Boolean),steps=$('rS').value.trim();
+ S.myRec=S.myRec||[];let r=S.myRec.find(x=>x.uid===uid);
+ if(!r){r={uid:newUid()};S.myRec.unshift(r)}
+ Object.assign(r,{title,ing,steps,t:Date.now()});close();render();toast(T.tRecSaved);
+}
+function openMy(uid){
+ const r=(S.myRec||[]).find(x=>x.uid===uid);if(!r)return;
+ sheet(`<h3>${esc(r.title)}</h3><div class="sec">${T.recIng}</div><ul class="ing">${r.ing.map(x=>`<li class="${myMatch(x)?'have':''}">${esc(x)}</li>`).join('')}</ul>
+ ${r.steps?`<div class="sec">${T.recSteps}</div><div class="method">${esc(r.steps).replace(/(\r?\n)+/g,'<br>')}</div>`:''}
+ <div class="two" style="margin-top:14px"><button class="btn ghost" id="myEdit" data-u="${esc(uid)}">${T.editRec}</button><button class="btn ghost danger" id="myDel" data-u="${esc(uid)}">${T.delRec}</button></div><button class="btn w" id="closeS" style="margin-top:8px">OK</button>`);
 }
 async function openMeal(id){
  if(!S.pro){const td=fmtD(new Date());if(S.recDay===td&&S.recId!==id)return paywall(T.oneDay);S.recDay=td;S.recId=id;store()}
@@ -831,7 +899,7 @@ function saveEdit(id){
 }
 function deleteItem(id){const i=S.items.findIndex(x=>x.id===id);if(i<0)return;const it=S.items.splice(i,1)[0];S.gone=S.gone||{};S.gone[it.uid]=Date.now();close();render();toast(f(T.tDel,{n:nm(it)}))}
 /* --- backup: the whole inventory as one JSON file --- */
-function backupText(){return JSON.stringify({app:'pantrio',v:2,saved:new Date().toISOString(),items:S.items,finished:S.finished,shop:S.shop,st:S.st||{},gone:S.gone||{}},null,1)}
+function backupText(){return JSON.stringify({app:'pantrio',v:2,saved:new Date().toISOString(),items:S.items,finished:S.finished,shop:S.shop,st:S.st||{},gone:S.gone||{},myRec:S.myRec||[],hiddenRec:S.hiddenRec||[]},null,1)}
 function backupSave(){
  const B=bridge(),name='pantrio-backup-'+fmtD(new Date())+'.json';
  if(B&&B.saveFile)return B.saveFile(name,'application/json',backupText());
@@ -845,7 +913,7 @@ function restoreSheet(){
 function restoreText(txt){
  let d;try{d=JSON.parse(txt)}catch(e){return toast(T.impErr)}
  if(d&&d.app==='pantrio'&&Array.isArray(d.items)){
-  S.items=d.items;S.finished=Array.isArray(d.finished)?d.finished:[];S.shop=Array.isArray(d.shop)?d.shop:[];S.st=d.st||{};S.gone=d.gone||{};S.demo=false;
+  S.items=d.items;S.finished=Array.isArray(d.finished)?d.finished:[];S.shop=Array.isArray(d.shop)?d.shop:[];S.st=d.st||{};S.gone=d.gone||{};S.myRec=Array.isArray(d.myRec)?d.myRec:[];S.hiddenRec=Array.isArray(d.hiddenRec)?d.hiddenRec:[];S.demo=false;
   ensureUids();renumber();close();S.tab='inv';S.view='list';render();return toast(f(T.restoreOk,{n:S.items.length}));
  }
  importJson(txt);
@@ -859,7 +927,7 @@ function syncSheet(){
  sheet(`<h3>${T.syncT}</h3><p>${T.syncP}</p><p class="status" id="syncSt" role="status"></p>
  <div class="two"><button class="btn" id="syncGo">${T.syncStart}</button><button class="btn ghost" id="closeS">${T.stop}</button></div>`);
 }
-function syncPayload(){return JSON.stringify({app:'pantrio',v:2,items:S.items,finished:S.finished,shop:S.shop,gone:S.gone||{}})}
+function syncPayload(){return JSON.stringify({app:'pantrio',v:2,items:S.items,finished:S.finished,shop:S.shop,gone:S.gone||{},myRec:S.myRec||[]})}
 function mergeRemote(R){
  if(!R||R.app!=='pantrio')return;
  ensureUids();
@@ -870,7 +938,9 @@ function mergeRemote(R){
  S.items=[...map.values()].filter(x=>!fin.has(x.uid)&&!gone[x.uid]);
  S.finished=[...fin.values()].filter(x=>!gone[x.uid]).sort((a,b)=>(toTime(b.fin)||0)-(toTime(a.fin)||0));
  const sh=new Map();for(const x of [...S.shop,...(R.shop||[])]){if(!x)continue;const k=nm(x).toLowerCase();const m=sh.get(k);sh.set(k,m?Object.assign({},m,{done:m.done||x.done}):x)}
- S.shop=[...sh.values()].filter(x=>!(x.uid&&gone[x.uid]));S.gone=gone;S.demo=false;renumber();
+ S.shop=[...sh.values()].filter(x=>!(x.uid&&gone[x.uid]));
+ const mr=new Map();for(const x of [...(S.myRec||[]),...(R.myRec||[])]){if(!x||!x.uid)continue;const m=mr.get(x.uid);if(!m||(x.t||0)>(m.t||0))mr.set(x.uid,x)}
+ S.myRec=[...mr.values()].filter(x=>!gone[x.uid]);S.gone=gone;S.demo=false;renumber();
 }
 let syncTimer;
 window.pantrioSync=(state,info)=>{
@@ -986,6 +1056,8 @@ app.addEventListener('click',e=>{
  else if(d.quick){const k=d.quick;$('aN').value=T.food[k];if(!$('aQ').value)$('aQ').value=k==='eggs'?'6':'1';$('aP').value=['pasta','rice'].includes(k)?'dispensa':'frigo';updSug()}
  else if(d.pay)paywall();
  else if(d.meal)openMeal(d.meal);
+ else if(d.hide){S.hiddenRec=[...new Set([...(S.hiddenRec||[]),d.hide])];vRec();store();toast(T.tHidden)}
+ else if(d.my)openMy(d.my);
  else if(d.plan){S.plan=d.plan;app.querySelectorAll('.plan').forEach(p=>p.setAttribute('aria-pressed',p.dataset.plan===S.plan));store();if($('buyArea'))paywall($('pwT').dataset.r||'')}
  else if(d.rm!==undefined){shopRemove([S.shop[+d.rm]]);render()}
  else if(d.sh!==undefined){S.shop[+d.sh].done=b.checked;render()}
@@ -1002,6 +1074,12 @@ app.addEventListener('click',e=>{
   case 'restGo':restoreText($('impT').value);break;
   case 'syncO':syncSheet();break;
   case 'syncGo':syncing=true;$('syncSt').textContent=T.syncing;bridge().syncStart(syncPayload());break;
+  case 'moreRec':recLimit+=10;vRec();break;
+  case 'rqClear':searchRecipes('');break;
+  case 'showHidden':S.hiddenRec=[];vRec();store();toast(T.tShown);break;
+  case 'addRec':myRecForm('');break;
+  case 'myEdit':myRecForm(b.dataset.u);break;
+  case 'myDel':{const u=b.dataset.u;S.myRec=(S.myRec||[]).filter(x=>x.uid!==u);S.gone=S.gone||{};S.gone[u]=Date.now();close();render();toast(T.tRecDel);break}
   case 'toPantry':cartToPantry();break;
   case 'clearCart':{shopRemove(S.shop.filter(x=>x.done));render();toast(T.tCleared);break}
   case 'askGift':askGift();break;
@@ -1038,6 +1116,8 @@ app.addEventListener('submit',e=>{
   const pr=parseFloat(String($('aR').value).replace(',','.').replace(/[^\d.]/g,''));
   S.items.push({id:S.nextId++,uid:newUid(),t:Date.now(),n,q,q0:q,pr:pr>0?pr:undefined,loc,date:parseDate($('aD').value,true),exp});
   close();S.loc=loc;S.q='';render();toast(f(T.tAdd,{n}))}
+ if(fm.id==='rqF')return searchRecipes($('rqIn').value);
+ if(fm.id==='myF')return saveMyRec(fm.dataset.uid);
  if(fm.id==='editF')return saveEdit(+fm.dataset.id);
  if(fm.id==='rdF')return redeemCode();
  if(fm.id==='gfF')return shareGift();
