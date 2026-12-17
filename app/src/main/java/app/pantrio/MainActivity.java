@@ -1,6 +1,10 @@
 package app.pantrio;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -50,11 +54,18 @@ public class MainActivity extends Activity {
      * base plans "monthly" and "yearly", each with a 14-day free-trial offer.
      */
     static final String PRODUCT_ID = "pantrio_pro";
+    /** One-time in-app product for lifetime Pro. */
+    static final String PRODUCT_LIFE = "pantrio_lifetime";
     private BillingClient billing;
     private ProductDetails proDetails;
+    private ProductDetails lifeDetails;
+    private JSONArray subOffers = new JSONArray();
+    private JSONObject lifeOffer = null;
+    private int pendingQueries = 0;
+    private boolean subActive = false, lifeActive = false;
     private boolean pageReady = false;
     private String lastBillingJs = null;
-    private Boolean lastEntitlement = null;
+    private String lastEntitlementJs = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,7 +80,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 pageReady = true;
                 if (lastBillingJs != null) web.evaluateJavascript(lastBillingJs, null);
-                if (lastEntitlement != null) web.evaluateJavascript("window.pantrioEntitlement && window.pantrioEntitlement(" + lastEntitlement + ")", null);
+                if (lastEntitlementJs != null) web.evaluateJavascript(lastEntitlementJs, null);
             }
 
             @Override
@@ -124,38 +135,58 @@ public class MainActivity extends Activity {
     }
 
     private void queryProduct() {
-        QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
+        pendingQueries = 2;
+        subOffers = new JSONArray();
+        lifeOffer = null;
+        billing.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder()
                 .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
-                        .setProductId(PRODUCT_ID)
-                        .setProductType(BillingClient.ProductType.SUBS)
-                        .build()))
-                .build();
-        billing.queryProductDetailsAsync(params, (r, list) -> {
-            JSONArray offers = new JSONArray();
+                        .setProductId(PRODUCT_ID).setProductType(BillingClient.ProductType.SUBS).build()))
+                .build(), (r, list) -> {
             if (r.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null && !list.isEmpty()) {
                 proDetails = list.get(0);
-                List<ProductDetails.SubscriptionOfferDetails> all = proDetails.getSubscriptionOfferDetails();
-                if (all != null) {
-                    for (String plan : new String[]{"monthly", "yearly"}) {
-                        ProductDetails.SubscriptionOfferDetails o = pickOffer(plan);
-                        if (o == null) continue;
-                        try {
-                            List<ProductDetails.PricingPhase> phases = o.getPricingPhases().getPricingPhaseList();
-                            ProductDetails.PricingPhase last = phases.get(phases.size() - 1);
-                            String price = last.getFormattedPrice();
-                            long micros = last.getPriceAmountMicros();
-                            int trialDays = 0;
-                            for (ProductDetails.PricingPhase ph : phases) {
-                                if (ph.getPriceAmountMicros() == 0) trialDays = periodDays(ph.getBillingPeriod());
-                            }
-                            offers.put(new JSONObject().put("plan", plan).put("price", price).put("micros", micros).put("trialDays", trialDays));
-                        } catch (Exception ignored) {
+                for (String plan : new String[]{"monthly", "yearly"}) {
+                    ProductDetails.SubscriptionOfferDetails o = pickOffer(plan);
+                    if (o == null) continue;
+                    try {
+                        List<ProductDetails.PricingPhase> phases = o.getPricingPhases().getPricingPhaseList();
+                        ProductDetails.PricingPhase last = phases.get(phases.size() - 1);
+                        int trialDays = 0;
+                        for (ProductDetails.PricingPhase ph : phases) {
+                            if (ph.getPriceAmountMicros() == 0) trialDays = periodDays(ph.getBillingPeriod());
                         }
+                        subOffers.put(new JSONObject().put("plan", plan).put("price", last.getFormattedPrice())
+                                .put("micros", last.getPriceAmountMicros()).put("trialDays", trialDays));
+                    } catch (Exception ignored) {
                     }
                 }
             }
-            sendBilling(offers.length() > 0, offers);
+            productQueryDone();
         });
+        billing.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder()
+                .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(PRODUCT_LIFE).setProductType(BillingClient.ProductType.INAPP).build()))
+                .build(), (r, list) -> {
+            if (r.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null && !list.isEmpty()) {
+                lifeDetails = list.get(0);
+                ProductDetails.OneTimePurchaseOfferDetails od = lifeDetails.getOneTimePurchaseOfferDetails();
+                if (od != null) {
+                    try {
+                        lifeOffer = new JSONObject().put("plan", "lifetime").put("price", od.getFormattedPrice())
+                                .put("micros", od.getPriceAmountMicros()).put("trialDays", 0);
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+            productQueryDone();
+        });
+    }
+
+    private synchronized void productQueryDone() {
+        if (--pendingQueries > 0) return;
+        JSONArray all = new JSONArray();
+        for (int i = 0; i < subOffers.length(); i++) all.put(subOffers.opt(i));
+        if (lifeOffer != null) all.put(lifeOffer);
+        sendBilling(all.length() > 0, all);
     }
 
     /** Prefer the offer with a free trial (Play only returns it if the user is eligible), else the base plan. */
@@ -196,29 +227,23 @@ public class MainActivity extends Activity {
     private void refreshPurchases() {
         if (billing == null || !billing.isReady()) return;
         billing.queryPurchasesAsync(QueryPurchasesParams.newBuilder()
-                        .setProductType(BillingClient.ProductType.SUBS).build(),
-                (r, purchases) -> {
-                    if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) return;
-                    handlePurchases(purchases);
-                });
+                .setProductType(BillingClient.ProductType.SUBS).build(), (r, list) -> {
+            if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) subActive = scan(list, PRODUCT_ID);
+            sendEntitlement();
+        });
+        billing.queryPurchasesAsync(QueryPurchasesParams.newBuilder()
+                .setProductType(BillingClient.ProductType.INAPP).build(), (r, list) -> {
+            if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) lifeActive = scan(list, PRODUCT_LIFE);
+            sendEntitlement();
+        });
     }
 
-    private void onPurchasesUpdated(BillingResult r, List<Purchase> purchases) {
-        int code = r.getResponseCode();
-        if (code == BillingClient.BillingResponseCode.OK && purchases != null) {
-            handlePurchases(purchases);
-        } else if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
-            refreshPurchases();
-        } else if (code != BillingClient.BillingResponseCode.USER_CANCELED) {
-            js("window.pantrioBuyError && window.pantrioBuyError()");
-        }
-    }
-
-    private void handlePurchases(List<Purchase> purchases) {
+    /** True if the product is purchased; acknowledges it if needed (unacknowledged purchases are refunded by Google). */
+    private boolean scan(List<Purchase> purchases, String productId) {
         boolean active = false;
         if (purchases != null) {
             for (Purchase p : purchases) {
-                if (!p.getProducts().contains(PRODUCT_ID)) continue;
+                if (!p.getProducts().contains(productId)) continue;
                 if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
                 active = true;
                 if (!p.isAcknowledged()) {
@@ -227,8 +252,26 @@ public class MainActivity extends Activity {
                 }
             }
         }
-        lastEntitlement = active;
-        if (pageReady) js("window.pantrioEntitlement && window.pantrioEntitlement(" + active + ")");
+        return active;
+    }
+
+    private synchronized void sendEntitlement() {
+        boolean active = subActive || lifeActive;
+        lastEntitlementJs = "window.pantrioEntitlement && window.pantrioEntitlement(" + active + ",'" + (lifeActive ? "life" : "sub") + "')";
+        if (pageReady) js(lastEntitlementJs);
+    }
+
+    private void onPurchasesUpdated(BillingResult r, List<Purchase> purchases) {
+        int code = r.getResponseCode();
+        if (code == BillingClient.BillingResponseCode.OK && purchases != null) {
+            if (scan(purchases, PRODUCT_ID)) subActive = true;
+            if (scan(purchases, PRODUCT_LIFE)) lifeActive = true;
+            sendEntitlement();
+        } else if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            refreshPurchases();
+        } else if (code != BillingClient.BillingResponseCode.USER_CANCELED) {
+            js("window.pantrioBuyError && window.pantrioBuyError()");
+        }
     }
 
     @Override
@@ -304,6 +347,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void buy(String plan) {
             runOnUiThread(() -> {
+                if ("lifetime".equals(plan)) {
+                    if (lifeDetails == null) {
+                        js("window.pantrioBuyError && window.pantrioBuyError()");
+                        return;
+                    }
+                    billing.launchBillingFlow(MainActivity.this, BillingFlowParams.newBuilder()
+                            .setProductDetailsParamsList(Collections.singletonList(
+                                    BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(lifeDetails).build()))
+                            .build());
+                    return;
+                }
                 ProductDetails.SubscriptionOfferDetails o = pickOffer(plan);
                 if (proDetails == null || o == null) {
                     js("window.pantrioBuyError && window.pantrioBuyError()");
@@ -328,6 +382,37 @@ public class MainActivity extends Activity {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
                             "https://play.google.com/store/account/subscriptions?sku=" + PRODUCT_ID + "&package=" + getPackageName())));
                 } catch (Exception ignored) {
+                }
+            });
+        }
+
+        /** Daily alerts: expiring food (Pro, if turned on) and free-trial end. */
+        @JavascriptInterface
+        public void setReminders(String json) {
+            try {
+                JSONObject o = new JSONObject(json);
+                getSharedPreferences(ReminderReceiver.PREFS, MODE_PRIVATE).edit().putString(ReminderReceiver.KEY, json).apply();
+                if (ReminderReceiver.hasWork(o)) {
+                    ReminderReceiver.schedule(MainActivity.this);
+                    SharedPreferences sp = getSharedPreferences(ReminderReceiver.PREFS, MODE_PRIVATE);
+                    if (!sp.getBoolean("askedNotif", false)) {
+                        sp.edit().putBoolean("askedNotif", true).apply();
+                        askNotif();
+                    }
+                } else {
+                    ReminderReceiver.cancel(MainActivity.this);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        /** Android 13+ needs the user's permission to show notifications. */
+        @JavascriptInterface
+        public void askNotif() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
                 }
             });
         }

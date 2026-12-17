@@ -99,7 +99,17 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:22px 0 14px;font-weigh
 .take button{flex:none;border-radius:10px;border:0;padding:8px 12px;font-weight:800;min-height:44px}
 .bt{background:var(--green);color:#fff}
 .bf{background:none;border:1px solid var(--line)!important;color:var(--ink)}
-.links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 76px}
+.bx{padding:8px 10px!important;color:var(--tom)!important}
+.st{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
+.st h3{margin:0 0 8px;font-size:16px}
+.sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:8px 0}
+.sbar i{display:block;height:100%}
+.sl{display:flex;justify-content:space-between;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700;min-height:36px}
+.tog{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.tog input{width:24px;height:24px;accent-color:var(--tom);flex:none}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 76px}.links .btn{padding:10px 6px;font-size:14px}
 .fab{position:absolute;right:18px;bottom:76px;width:58px;height:58px;border-radius:18px;background:var(--tom);color:#fff;border:0;font-size:30px;line-height:1;box-shadow:0 8px 20px rgba(255,90,54,.4)}
 .empty{color:var(--soft);text-align:center;padding:26px 0}
 .back{background:none;border:0;font-weight:800;color:var(--tom);padding:6px 0;min-height:40px}
@@ -196,8 +206,9 @@ a.btn{display:grid;place-items:center;text-decoration:none}
   </div>
   <div class="price">
    <div class="pc"><div class="big" id="pFree">0 €</div><p data-i="pcFree"></p></div>
-   <div class="pc"><div class="big"><span id="pMonth">2,99 €</span><small style="font-size:16px" data-i="perM"> /mese</small></div><p data-i="pcMonth"></p></div>
-   <div class="pc best"><div class="big"><span id="pYear">19,99 €</span><small style="font-size:16px" data-i="perY"> /anno</small></div><p data-i="pcYear"></p></div>
+   <div class="pc"><div class="big"><span id="pMonth">1,49 €</span><small style="font-size:16px" data-i="perM"> /mese</small></div><p data-i="pcMonth"></p></div>
+   <div class="pc best"><div class="big"><span id="pYear">7,99 €</span><small style="font-size:16px" data-i="perY"> /anno</small></div><p data-i="pcYear"></p></div>
+   <div class="pc"><div class="big" id="pLife">24,99 €</div><p data-i="pcLife"></p></div>
   </div>
  </div>
 </section>
@@ -352,6 +363,53 @@ zh:{subscribe:"订阅",storeOnly:"从 Play 商店安装 Pantrio 后即可订阅�
 };
 for(const k in FIX)Object.assign(L[k],FIX[k]);
 for(const k in L)Object.assign(L[k],BILLT.en,BILLT[k]);
+/* v0.5: lifetime, stats, notifications (Pro), suggested expiry, 1-month trial */
+const NEW={
+it:{p1:"Gratis fino a 12 alimenti: frigo, freezer e dispensa, prelievo parziale, storico e statistiche sullo spreco.",p2:"Pro, 1 mese gratis: alimenti illimitati, avvisi di scadenza ogni mattina, ricette illimitate, codici a barre ed export CSV.",p3:"{m} al mese, {y} all'anno (risparmi il {d}%) oppure {l} una volta sola, per sempre.",s2:"Fino a 12 alimenti attivi, prelievo parziale, storico, statistiche sullo spreco e una ricetta al giorno.",s3t:"3. Prova Pro per 1 mese",s3:"Tutto sbloccato per 30 giorni. 3 giorni prima della fine ricevi un avviso, così puoi disdire in tempo.",pcFree:"Gratis · 12 alimenti, storico, statistiche, 1 ricetta al giorno",pcYear:"Pro annuale · {pm} al mese, il piano consigliato",pcLife:"Pro a vita · un solo pagamento, conviene se la usi più di 3 anni",
+cmp:[["Alimenti attivi","12","Illimitati"],["Prelievo parziale e storico","✓","✓"],["Statistiche sullo spreco","✓","✓"],["Avvisi di scadenza ogni mattina","—","✓"],["Ricette da TheMealDB","1 al giorno","Illimitate"],["Scansione codici a barre","—","✓"],["Esporta CSV","—","✓"]],
+feats:["Alimenti illimitati","Avvisi di scadenza ogni mattina","Ricette illimitate","Codici a barre ed export CSV"],payP:"1 mese gratis, poi si rinnova finché non disdici. Oppure Pro a vita con un solo pagamento.",tryPro:"Prova Pro gratis per 1 mese",tTrial:"Prova Pro attiva per 1 mese",trialLeft:"Prova gratuita: mancano {n} giorni. Ti avviseremo 3 giorni prima della fine.",
+thrown:"Buttato",tThrown:"{n} buttato · aggiunto alla spesa",stats:"Statistiche",sMonth:"Questo mese",sPrev:"Mese scorso",sAll:"Da sempre",sUsed:"Usati",sWasted:"Buttati",sRate:"Spreco",sNoPrice:"Aggiungi il prezzo agli alimenti per vedere quanti euro risparmi.",sDemo:"Dati di esempio",fPrice:"Prezzo (facoltativo)",sug:"Scadenza suggerita: {d}",quick:"Aggiunta rapida",lifetime:"A vita",oneOff:"Pagamento unico",buy:"Acquista",lifeOn:"Pro a vita attivo. Grazie!",best:"Consigliato",notif:"Avvisi di scadenza ogni mattina alle 9",notifApp:"Nell'app Android",notifPro:"Gli avvisi di scadenza sono inclusi in Pro",settings:"Impostazioni",
+nTitle:"Pantrio: {n} in scadenza",nToday:"oggi",nTomorrow:"domani",nIn:"tra {n} giorni",nExpired:"scaduto",trTitle:"La prova di Pantrio Pro finisce tra {n} giorni",trBody:"Se non vuoi continuare, disdici da Play Store > Abbonamenti.",
+food2:{rice:"Riso",ham:"Prosciutto cotto",fish:"Pesce",butter:"Burro",cream:"Panna",salad:"Insalata",cheese:"Formaggio"}},
+en:{p1:"Free for up to 12 items: fridge, freezer and cupboard, partial use, history and waste stats.",p2:"Pro, 1 month free: unlimited items, expiry alerts every morning, unlimited recipes, barcodes and CSV export.",p3:"{m} a month, {y} a year (save {d}%) or {l} once, for life.",s2:"Up to 12 active items, partial use, history, waste stats and one recipe a day.",s3t:"3. Try Pro for 1 month",s3:"Everything unlocked for 30 days. You get an alert 3 days before it ends, so you can cancel in time.",pcFree:"Free · 12 items, history, stats, 1 recipe a day",pcYear:"Pro yearly · {pm} a month, best value",pcLife:"Pro for life · one payment, worth it if you use it for 3+ years",
+cmp:[["Active items","12","Unlimited"],["Partial use and history","✓","✓"],["Waste stats","✓","✓"],["Expiry alerts every morning","—","✓"],["Recipes from TheMealDB","1 a day","Unlimited"],["Barcode scanning","—","✓"],["CSV export","—","✓"]],
+feats:["Unlimited items","Expiry alerts every morning","Unlimited recipes","Barcodes and CSV export"],payP:"1 month free, then it renews until you cancel. Or Pro for life with a single payment.",tryPro:"Try Pro free for 1 month",tTrial:"Pro trial active for 1 month",trialLeft:"Free trial: {n} days left. We'll alert you 3 days before it ends.",
+thrown:"Thrown away",tThrown:"{n} thrown away · added to shopping",stats:"Stats",sMonth:"This month",sPrev:"Last month",sAll:"All time",sUsed:"Used",sWasted:"Thrown away",sRate:"Waste",sNoPrice:"Add prices to your food to see how much money you save.",sDemo:"Sample data",fPrice:"Price (optional)",sug:"Suggested expiry: {d}",quick:"Quick add",lifetime:"Lifetime",oneOff:"One-off payment",buy:"Buy",lifeOn:"Lifetime Pro active. Thank you!",best:"Best value",notif:"Expiry alerts every morning at 9",notifApp:"In the Android app",notifPro:"Expiry alerts are included in Pro",settings:"Settings",
+nTitle:"Pantrio: {n} expiring",nToday:"today",nTomorrow:"tomorrow",nIn:"in {n} days",nExpired:"expired",trTitle:"Your Pantrio Pro trial ends in {n} days",trBody:"If you don't want to continue, cancel in Play Store > Subscriptions.",
+food2:{rice:"Rice",ham:"Ham",fish:"Fish",butter:"Butter",cream:"Cream",salad:"Lettuce",cheese:"Cheese"}},
+es:{p1:"Gratis hasta 12 alimentos: nevera, congelador y despensa, consumo parcial, historial y estadísticas de desperdicio.",p2:"Pro, 1 mes gratis: alimentos ilimitados, avisos de caducidad cada mañana, recetas ilimitadas, códigos de barras y exportación CSV.",p3:"{m} al mes, {y} al año (ahorras un {d}%) o {l} una sola vez, para siempre.",s2:"Hasta 12 alimentos activos, consumo parcial, historial, estadísticas y una receta al día.",s3t:"3. Prueba Pro 1 mes",s3:"Todo desbloqueado durante 30 días. 3 días antes del final recibes un aviso para cancelar a tiempo.",pcFree:"Gratis · 12 alimentos, historial, estadísticas, 1 receta al día",pcYear:"Pro anual · {pm} al mes, el plan recomendado",pcLife:"Pro de por vida · un solo pago, compensa si la usas más de 3 años",
+cmp:[["Alimentos activos","12","Ilimitados"],["Consumo parcial e historial","✓","✓"],["Estadísticas de desperdicio","✓","✓"],["Avisos de caducidad cada mañana","—","✓"],["Recetas de TheMealDB","1 al día","Ilimitadas"],["Escaneo de códigos","—","✓"],["Exportar CSV","—","✓"]],
+feats:["Alimentos ilimitados","Avisos de caducidad cada mañana","Recetas ilimitadas","Códigos de barras y CSV"],payP:"1 mes gratis, luego se renueva hasta que canceles. O Pro de por vida con un solo pago.",tryPro:"Prueba Pro gratis 1 mes",tTrial:"Prueba Pro activa durante 1 mes",trialLeft:"Prueba gratuita: quedan {n} días. Te avisaremos 3 días antes del final.",
+thrown:"Tirado",tThrown:"{n} tirado · añadido a la compra",stats:"Estadísticas",sMonth:"Este mes",sPrev:"Mes pasado",sAll:"Siempre",sUsed:"Usados",sWasted:"Tirados",sRate:"Desperdicio",sNoPrice:"Añade el precio a los alimentos para ver cuánto ahorras.",sDemo:"Datos de ejemplo",fPrice:"Precio (opcional)",sug:"Caducidad sugerida: {d}",quick:"Añadir rápido",lifetime:"De por vida",oneOff:"Pago único",buy:"Comprar",lifeOn:"Pro de por vida activo. ¡Gracias!",best:"Recomendado",notif:"Avisos de caducidad cada mañana a las 9",notifApp:"En la app Android",notifPro:"Los avisos de caducidad están incluidos en Pro",settings:"Ajustes",
+nTitle:"Pantrio: {n} caducan pronto",nToday:"hoy",nTomorrow:"mañana",nIn:"en {n} días",nExpired:"caducado",trTitle:"Tu prueba de Pantrio Pro termina en {n} días",trBody:"Si no quieres continuar, cancela en Play Store > Suscripciones.",
+food2:{rice:"Arroz",ham:"Jamón cocido",fish:"Pescado",butter:"Mantequilla",cream:"Nata",salad:"Lechuga",cheese:"Queso"}},
+fr:{p1:"Gratuit jusqu'à 12 aliments : frigo, congélateur et placard, prélèvement partiel, historique et statistiques de gaspillage.",p2:"Pro, 1 mois gratuit : aliments illimités, alertes de péremption chaque matin, recettes illimitées, codes-barres et export CSV.",p3:"{m} par mois, {y} par an ({d} % d'économie) ou {l} une seule fois, à vie.",s2:"Jusqu'à 12 aliments actifs, prélèvement partiel, historique, statistiques et une recette par jour.",s3t:"3. Essayez Pro 1 mois",s3:"Tout est débloqué pendant 30 jours. Une alerte arrive 3 jours avant la fin pour résilier à temps.",pcFree:"Gratuit · 12 aliments, historique, statistiques, 1 recette par jour",pcYear:"Pro annuel · {pm} par mois, l'offre conseillée",pcLife:"Pro à vie · un seul paiement, rentable au-delà de 3 ans",
+cmp:[["Aliments actifs","12","Illimités"],["Prélèvement partiel et historique","✓","✓"],["Statistiques de gaspillage","✓","✓"],["Alertes de péremption chaque matin","—","✓"],["Recettes TheMealDB","1 par jour","Illimitées"],["Scan des codes-barres","—","✓"],["Export CSV","—","✓"]],
+feats:["Aliments illimités","Alertes de péremption chaque matin","Recettes illimitées","Codes-barres et export CSV"],payP:"1 mois gratuit, puis renouvellement jusqu'à résiliation. Ou Pro à vie en un seul paiement.",tryPro:"Essayer Pro gratuitement 1 mois",tTrial:"Essai Pro actif pendant 1 mois",trialLeft:"Essai gratuit : encore {n} jours. Une alerte arrive 3 jours avant la fin.",
+thrown:"Jeté",tThrown:"{n} jeté · ajouté aux courses",stats:"Statistiques",sMonth:"Ce mois-ci",sPrev:"Mois dernier",sAll:"Depuis le début",sUsed:"Utilisés",sWasted:"Jetés",sRate:"Gaspillage",sNoPrice:"Ajoutez le prix des aliments pour voir combien vous économisez.",sDemo:"Données d'exemple",fPrice:"Prix (facultatif)",sug:"Péremption suggérée : {d}",quick:"Ajout rapide",lifetime:"À vie",oneOff:"Paiement unique",buy:"Acheter",lifeOn:"Pro à vie actif. Merci !",best:"Conseillé",notif:"Alertes de péremption chaque matin à 9 h",notifApp:"Dans l'app Android",notifPro:"Les alertes de péremption sont incluses dans Pro",settings:"Réglages",
+nTitle:"Pantrio : {n} bientôt périmés",nToday:"aujourd'hui",nTomorrow:"demain",nIn:"dans {n} jours",nExpired:"périmé",trTitle:"Votre essai Pantrio Pro se termine dans {n} jours",trBody:"Si vous ne voulez pas continuer, résiliez dans Play Store > Abonnements.",
+food2:{rice:"Riz",ham:"Jambon",fish:"Poisson",butter:"Beurre",cream:"Crème",salad:"Salade",cheese:"Fromage"}},
+de:{p1:"Gratis bis 12 Lebensmittel: Kühlschrank, Gefrierfach und Vorrat, Teilentnahme, Verlauf und Statistiken zur Verschwendung.",p2:"Pro, 1 Monat gratis: unbegrenzte Lebensmittel, Ablauf-Erinnerungen jeden Morgen, unbegrenzte Rezepte, Barcodes und CSV-Export.",p3:"{m} im Monat, {y} im Jahr ({d} % sparen) oder einmalig {l} für immer.",s2:"Bis zu 12 aktive Lebensmittel, Teilentnahme, Verlauf, Statistiken und ein Rezept pro Tag.",s3t:"3. Pro 1 Monat testen",s3:"30 Tage alles freigeschaltet. 3 Tage vor Ende kommt eine Erinnerung, damit du rechtzeitig kündigen kannst.",pcFree:"Gratis · 12 Lebensmittel, Verlauf, Statistiken, 1 Rezept pro Tag",pcYear:"Pro jährlich · {pm} im Monat, empfohlen",pcLife:"Pro für immer · eine Zahlung, lohnt sich ab 3 Jahren",
+cmp:[["Aktive Lebensmittel","12","Unbegrenzt"],["Teilentnahme und Verlauf","✓","✓"],["Verschwendungs-Statistik","✓","✓"],["Ablauf-Erinnerungen jeden Morgen","—","✓"],["Rezepte von TheMealDB","1 pro Tag","Unbegrenzt"],["Barcode-Scan","—","✓"],["CSV-Export","—","✓"]],
+feats:["Unbegrenzte Lebensmittel","Ablauf-Erinnerungen jeden Morgen","Unbegrenzte Rezepte","Barcodes und CSV-Export"],payP:"1 Monat gratis, danach Verlängerung bis zur Kündigung. Oder Pro für immer mit einer einzigen Zahlung.",tryPro:"Pro 1 Monat gratis testen",tTrial:"Pro-Test 1 Monat aktiv",trialLeft:"Gratis-Test: noch {n} Tage. 3 Tage vor Ende erinnern wir dich.",
+thrown:"Weggeworfen",tThrown:"{n} weggeworfen · zur Einkaufsliste",stats:"Statistik",sMonth:"Dieser Monat",sPrev:"Letzter Monat",sAll:"Gesamt",sUsed:"Verbraucht",sWasted:"Weggeworfen",sRate:"Verschwendung",sNoPrice:"Gib Preise ein, um zu sehen, wie viel du sparst.",sDemo:"Beispieldaten",fPrice:"Preis (optional)",sug:"Vorgeschlagenes Ablaufdatum: {d}",quick:"Schnell hinzufügen",lifetime:"Für immer",oneOff:"Einmalzahlung",buy:"Kaufen",lifeOn:"Pro für immer aktiv. Danke!",best:"Empfohlen",notif:"Ablauf-Erinnerungen jeden Morgen um 9 Uhr",notifApp:"In der Android-App",notifPro:"Ablauf-Erinnerungen sind in Pro enthalten",settings:"Einstellungen",
+nTitle:"Pantrio: {n} laufen bald ab",nToday:"heute",nTomorrow:"morgen",nIn:"in {n} Tagen",nExpired:"abgelaufen",trTitle:"Dein Pantrio-Pro-Test endet in {n} Tagen",trBody:"Wenn du nicht weitermachen willst, kündige im Play Store > Abos.",
+food2:{rice:"Reis",ham:"Kochschinken",fish:"Fisch",butter:"Butter",cream:"Sahne",salad:"Salat",cheese:"Käse"}},
+pt:{p1:"Grátis até 12 alimentos: frigorífico, congelador e despensa, consumo parcial, histórico e estatísticas de desperdício.",p2:"Pro, 1 mês grátis: alimentos ilimitados, alertas de validade todas as manhãs, receitas ilimitadas, códigos de barras e exportação CSV.",p3:"{m} por mês, {y} por ano (poupas {d}%) ou {l} uma só vez, para sempre.",s2:"Até 12 alimentos ativos, consumo parcial, histórico, estatísticas e uma receita por dia.",s3t:"3. Experimenta o Pro 1 mês",s3:"Tudo desbloqueado durante 30 dias. 3 dias antes do fim recebes um alerta para cancelares a tempo.",pcFree:"Grátis · 12 alimentos, histórico, estatísticas, 1 receita por dia",pcYear:"Pro anual · {pm} por mês, o plano recomendado",pcLife:"Pro vitalício · um só pagamento, compensa se usares mais de 3 anos",
+cmp:[["Alimentos ativos","12","Ilimitados"],["Consumo parcial e histórico","✓","✓"],["Estatísticas de desperdício","✓","✓"],["Alertas de validade todas as manhãs","—","✓"],["Receitas do TheMealDB","1 por dia","Ilimitadas"],["Leitura de códigos","—","✓"],["Exportar CSV","—","✓"]],
+feats:["Alimentos ilimitados","Alertas de validade todas as manhãs","Receitas ilimitadas","Códigos de barras e CSV"],payP:"1 mês grátis, depois renova até cancelares. Ou Pro vitalício com um só pagamento.",tryPro:"Experimenta o Pro grátis 1 mês",tTrial:"Teste Pro ativo durante 1 mês",trialLeft:"Teste grátis: faltam {n} dias. Avisamos 3 dias antes do fim.",
+thrown:"Deitado fora",tThrown:"{n} deitado fora · adicionado às compras",stats:"Estatísticas",sMonth:"Este mês",sPrev:"Mês passado",sAll:"Desde sempre",sUsed:"Usados",sWasted:"Deitados fora",sRate:"Desperdício",sNoPrice:"Adiciona o preço aos alimentos para ver quanto poupas.",sDemo:"Dados de exemplo",fPrice:"Preço (opcional)",sug:"Validade sugerida: {d}",quick:"Adicionar rápido",lifetime:"Vitalício",oneOff:"Pagamento único",buy:"Comprar",lifeOn:"Pro vitalício ativo. Obrigado!",best:"Recomendado",notif:"Alertas de validade todas as manhãs às 9",notifApp:"Na app Android",notifPro:"Os alertas de validade estão incluídos no Pro",settings:"Definições",
+nTitle:"Pantrio: {n} a expirar",nToday:"hoje",nTomorrow:"amanhã",nIn:"daqui a {n} dias",nExpired:"expirado",trTitle:"O teu teste do Pantrio Pro termina daqui a {n} dias",trBody:"Se não quiseres continuar, cancela em Play Store > Assinaturas.",
+food2:{rice:"Arroz",ham:"Fiambre",fish:"Peixe",butter:"Manteiga",cream:"Natas",salad:"Alface",cheese:"Queijo"}},
+zh:{p1:"免费版最多 12 种食物：冰箱、冷冻室和储藏柜，部分取用、历史记录和浪费统计。",p2:"Pro 版 1 个月免费：食物数量不限、每天早上过期提醒、食谱不限、条形码和 CSV 导出。",p3:"每月 {m}、每年 {y}（省 {d}%），或一次性 {l} 永久使用。",s2:"最多 12 种在库食物，支持部分取用、历史记录、统计，每天一份食谱。",s3t:"3. 免费试用 Pro 1 个月",s3:"30 天内所有功能解锁。结束前 3 天会提醒你，方便及时取消。",pcFree:"免费 · 12 种食物、历史、统计、每天 1 份食谱",pcYear:"Pro 年付 · 每月 {pm}，推荐方案",pcLife:"Pro 永久版 · 一次付款，用 3 年以上更划算",
+cmp:[["在库食物","12","不限"],["部分取用与历史","✓","✓"],["浪费统计","✓","✓"],["每天早上过期提醒","—","✓"],["TheMealDB 食谱","每天 1 份","不限"],["扫描条形码","—","✓"],["导出 CSV","—","✓"]],
+feats:["食物数量不限","每天早上过期提醒","食谱不限","条形码和 CSV 导出"],payP:"1 个月免费，之后自动续订，直到你取消。也可一次付款永久使用 Pro。",tryPro:"免费试用 Pro 1 个月",tTrial:"Pro 试用已开启 1 个月",trialLeft:"免费试用：还剩 {n} 天。结束前 3 天会提醒你。",
+thrown:"已丢弃",tThrown:"{n} 已丢弃 · 已加入购物清单",stats:"统计",sMonth:"本月",sPrev:"上月",sAll:"全部",sUsed:"已用完",sWasted:"已丢弃",sRate:"浪费率",sNoPrice:"为食物添加价格，即可看到省了多少钱。",sDemo:"示例数据",fPrice:"价格（可选）",sug:"建议过期日期：{d}",quick:"快速添加",lifetime:"永久",oneOff:"一次性付款",buy:"购买",lifeOn:"Pro 永久版已开启。谢谢！",best:"推荐",notif:"每天早上 9 点过期提醒",notifApp:"在 Android 应用中",notifPro:"过期提醒包含在 Pro 中",settings:"设置",
+nTitle:"Pantrio：{n} 种快过期",nToday:"今天",nTomorrow:"明天",nIn:"{n} 天后",nExpired:"已过期",trTitle:"你的 Pantrio Pro 试用还有 {n} 天结束",trBody:"如果不想继续，请在 Play 商店 > 订阅 中取消。",
+food2:{rice:"米",ham:"火腿",fish:"鱼",butter:"黄油",cream:"奶油",salad:"生菜",cheese:"奶酪"}}
+};
+for(const k in NEW){const n=NEW[k];Object.assign(L[k].food,n.food2);delete n.food2;Object.assign(L[k],n)}
+
 </script>
 
 <script>
@@ -359,9 +417,13 @@ for(const k in L)Object.assign(L[k],BILLT.en,BILLT[k]);
 const LANGS=Object.keys(L);
 const LOCS=['frigo','freezer','dispensa'];
 const LCOL={frigo:'#1d8a6a',freezer:'#3a6fd8',dispensa:'#c7832b'};
-const FREE_MAX=12,PRICE={m:2.99,y:19.99},KEY='pantrio-v2';
+const FREE_MAX=12,PRICE={m:1.49,y:7.99,l:24.99},TRIAL=30,KEY='pantrio-v2';
 const ALL_WORDS=['tutto','all','finito','todo','tout','alles','tudo','全部'];
 const STEMS={milk:['latte','milk','leche','lait','milch','leite','牛奶'],spin:['spinac','spinach','espinac','épinard','epinard','spinat','espinafre','菠菜'],yog:['yogurt','yoghurt','yogur','yaourt','joghurt','iogurte','酸奶'],chick:['pollo','chicken','poulet','hähnchen','huhn','frango','鸡胸','鸡肉'],mozz:['mozzarell','马苏里拉'],eggs:['uov','egg','huevo','œuf','oeuf','eier','ovo','鸡蛋'],peas:['pisell','peas','guisante','petits pois','erbse','ervilha','豌豆'],saus:['salsicc','sausage','salchich','saucisse','würst','wurst','salsicha','linguiça','香肠'],bread:['pane','bread','pan de','pain','brot','pão','面包','toast'],pasta:['pasta','penne','macarr','nudel','massa','意面','面条'],tom:['pomodor','tomat','番茄','西红柿']};
+Object.assign(STEMS,{rice:['riso','rice','arroz','riz','reis','米饭','大米'],ham:['prosciutto','ham','jamón','jamon','jambon','schinken','fiambre','presunto','火腿'],fish:['pesce','fish','pescado','poisson','fisch','peixe','鱼','salmon','salmone','merluzzo','tonno','tuna'],butter:['burro','butter','mantequilla','beurre','manteiga','黄油'],cream:['panna','cream','nata','crème','creme','sahne','natas','奶油'],salad:['insalat','lettuce','salad','lechuga','salade','salat','alface','生菜'],cheese:['formagg','cheese','queso','fromage','käse','kase','queijo','奶酪','parmigian','grana','pecorino']});
+/* typical shelf life in days, by place */
+const SHELF={milk:7,spin:4,yog:14,chick:2,mozz:5,eggs:21,peas:90,saus:3,bread:5,pasta:365,tom:365,rice:365,ham:5,fish:2,butter:30,cream:7,salad:5,cheese:14};
+const QUICK=['milk','eggs','bread','chick','yog','cheese','ham','salad','fish','butter','rice','pasta'];
 const RECIPES=[[20,['spin','eggs','mozz']],[30,['chick','yog']],[25,['pasta','peas','saus']],[15,['bread','tom']],[10,['bread','milk','eggs']]];
 const ICONS=['<path d="M4 7h16v13H4zM4 7l2-4h12l2 4M10 11h4"/>','<path d="M5 3v8a3 3 0 0 0 6 0V3M8 3v18M16 3c-2 2-2 7 0 9v9"/>','<path d="M3 4h2l2 11h11l2-8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'];
 const TABK=['inv','rec','shop','pro'];
@@ -400,20 +462,27 @@ function fmtNum(v){if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v)
 const money=v=>new Intl.NumberFormat(S.lang,{style:'currency',currency:'EUR'}).format(v);
 const nm=x=>x.n||T.food[x.k]||'';
 const locName=l=>T.locs[LOCS.indexOf(l)]||l;
-const sample=()=>{const it=[['milk','frigo','1 L',-2,1],['spin','frigo','250 g',-3,0],['yog','frigo','500 g',-4,3],['chick','frigo','400 g',-1,2],['mozz','frigo','2',-2,4],['eggs','frigo','6',-5,9],['peas','freezer','450 g',-30,120],['saus','freezer','6',-12,60],['bread','dispensa','400 g',-1,5],['pasta','dispensa','1000 g',-20,240],['tom','dispensa','800 g',-20,400]];
- return it.map(([k,loc,q,a,e],i)=>({id:i+1,k,q,loc,date:fmtD(addDays(a)),exp:fmtD(addDays(e))}))};
+const sample=()=>{const it=[['milk','frigo','1 L',-2,1,1.3],['spin','frigo','250 g',-3,0,1.9],['yog','frigo','500 g',-4,3,2.2],['chick','frigo','400 g',-1,2,4.5],['mozz','frigo','2',-2,4,1.8],['eggs','frigo','6',-5,9,2.1],['peas','freezer','450 g',-30,120,1.5],['saus','freezer','6',-12,60,3.9],['bread','dispensa','400 g',-1,5,1.4],['pasta','dispensa','1000 g',-20,240,1.6],['tom','dispensa','800 g',-20,400,1.8]];
+ return it.map(([k,loc,q,a,e,pr],i)=>({id:i+1,k,q,q0:q,pr,loc,date:fmtD(addDays(a)),exp:fmtD(addDays(e))}))};
+const monKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const prevKey=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return monKey(d)};
 const pickLang=()=>{const l=(navigator.language||'it').slice(0,2).toLowerCase();return LANGS.includes(l)?l:'en'};
-const fresh=lang=>({v:2,demo:true,items:sample(),finished:[{id:20,k:'cof',q:'0 g',loc:'dispensa',date:fmtD(addDays(-25)),exp:'',fin:fmtD(addDays(-1))}],nextId:21,tab:'inv',view:'list',loc:'frigo',sort:'exp',q:'',pro:false,trialDays:0,shop:[{k:'ban',done:false},{k:'cof',done:false}],plan:'year',lang:lang||pickLang()});
-function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const fresh=lang=>({v:2,demo:true,items:sample(),finished:[{id:20,k:'cof',q:'0 g',loc:'dispensa',date:fmtD(addDays(-25)),exp:'',fin:fmtD(addDays(-1))}],nextId:21,st:{[monKey()]:{u:9.8,w:1.3,nu:6,nw:1},[prevKey()]:{u:38.5,w:6.2,nu:24,nw:3}},notif:true,tab:'inv',view:'list',loc:'frigo',sort:'exp',q:'',pro:false,trialDays:0,shop:[{k:'ban',done:false},{k:'cof',done:false}],plan:'year',lang:lang||pickLang()});
+let lastRem='';
+function pushReminders(){const B=window.PantrioAndroid;if(!B||!B.setReminders||!T)return;
+ const on=!!(S.pro&&S.notif!==false);
+ const p=JSON.stringify({on,title:T.nTitle,today:T.nToday,tomorrow:T.nTomorrow,inD:T.nIn,expired:T.nExpired,items:on?S.items.filter(i=>i.exp).map(i=>({n:nm(i),e:i.exp})):[],trialEnd:S.storeTrialEnd||'',trTitle:T.trTitle,trBody:T.trBody});
+ if(p!==lastRem){lastRem=p;try{B.setReminders(p)}catch(e){}}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushReminders()}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 
 $('phoneSlot').appendChild($('phoneTpl').content.cloneNode(true));
 
 const yearSave=(m,y)=>m>0&&y>0?Math.max(0,Math.round((1-y/(m*12))*100)):0;
 function setLang(l){S.lang=l;T=L[l];document.documentElement.lang=l;
- const o={m:money(PRICE.m),y:money(PRICE.y),pm:money(PRICE.y/12),d:yearSave(PRICE.m,PRICE.y)};
+ const o={m:money(PRICE.m),y:money(PRICE.y),l:money(PRICE.l),pm:money(PRICE.y/12),d:yearSave(PRICE.m,PRICE.y)};
  document.querySelectorAll('[data-i]').forEach(e=>{const v=T[e.dataset.i];if(v!=null)e.textContent=f(v,o)});
- $('pFree').textContent=money(0);$('pMonth').textContent=money(PRICE.m);$('pYear').textContent=money(PRICE.y);
+ $('pFree').textContent=money(0);$('pMonth').textContent=money(PRICE.m);$('pYear').textContent=money(PRICE.y);$('pLife').textContent=money(PRICE.l);
  $('langTop').innerHTML=LANGS.map(k=>`<option value="${k}" ${k===l?'selected':''}>${L[k].name}</option>`).join('');
  $('langApp').innerHTML=LANGS.map(k=>`<option value="${k}" ${k===l?'selected':''}>${k.toUpperCase()}</option>`).join('');
  $('fab').setAttribute('aria-label',T.addAria);
@@ -422,15 +491,15 @@ function setLang(l){S.lang=l;T=L[l];document.documentElement.lang=l;
 /* Pro comes from: owner access, a real Google Play subscription, or (web demo only) the simulated trial */
 function syncPro(){S.pro=!!(S.owner||S.storePro||(!isApp&&S.simPro))}
 function render(){
- if(S.simPro&&S.trialStart){const l=14-Math.round((addDays(0).getTime()-toTime(S.trialStart))/864e5);if(!(l>0)){S.simPro=false;S.trialStart=null;S.trialDays=0;setTimeout(()=>toast(T.tEnd),50)}else S.trialDays=l}
+ if(S.simPro&&S.trialStart){const l=TRIAL-Math.round((addDays(0).getTime()-toTime(S.trialStart))/864e5);if(!(l>0)){S.simPro=false;S.trialStart=null;S.trialDays=0;setTimeout(()=>toast(T.tEnd),50)}else S.trialDays=l}
  syncPro();
- $('plan').textContent=S.owner?'Pro ★':S.storePro?'Pro':S.pro?f(T.trial,{n:S.trialDays}):T.free;
+ $('plan').textContent=S.owner?'Pro ★':S.storePro||(S.pro&&!S.trialStart)?'Pro':S.pro?f(T.trial,{n:S.trialDays}):T.free;
  $('plan').className='chip'+(S.pro?' pro':'');
  $('demo').style.display=S.demo?'':'none';$('demoTxt').textContent=T.demo;$('startEmpty').textContent=T.startEmpty;
  $('tabs').innerHTML=TABK.map((k,i)=>`<button role="tab" data-t="${k}" aria-selected="${S.tab===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[i]}</svg>${T.tabs[i]}</button>`).join('');
- $('title').textContent=S.tab==='inv'&&S.view==='hist'?T.hist:S.tab==='inv'?'Pantrio':T.tabs[TABK.indexOf(S.tab)];
+ $('title').textContent=S.tab==='inv'&&S.view==='stats'?T.stats:S.tab==='inv'&&S.view==='hist'?T.hist:S.tab==='inv'?'Pantrio':T.tabs[TABK.indexOf(S.tab)];
  $('fab').style.display=S.tab==='inv'&&S.view==='list'?'':'none';
- if(S.tab==='inv')S.view==='hist'?vHist():vInv();else({rec:vRec,shop:vShop,pro:vPro})[S.tab]();
+ if(S.tab==='inv')S.view==='hist'?vHist():S.view==='stats'?vStats():vInv();else({rec:vRec,shop:vShop,pro:vPro})[S.tab]();
  if(S.tab==='rec')loadRecipes();
  store();
 }
@@ -446,7 +515,7 @@ function vInv(){
  <div class="locs">${LOCS.map(l=>`<button data-loc="${l}" aria-pressed="${S.loc===l}">${locName(l)} <small>${S.items.filter(i=>i.loc===l).length}</small></button>`).join('')}</div>
  <div class="ctl"><input id="q" type="search" placeholder="${T.search}" aria-label="${T.search}" value="${esc(S.q)}" autocomplete="off"><select id="sort" aria-label="${T.sortExp}"><option value="exp" ${S.sort==='exp'?'selected':''}>${T.sortExp}</option><option value="new" ${S.sort==='new'?'selected':''}>${T.sortNew}</option></select></div>
  <div id="list"></div>
- <div class="links"><button class="btn ghost" id="toHist">${T.hist}</button><button class="btn ghost" id="toCsv">${T.csv}</button></div>`;
+ <div class="links"><button class="btn ghost" id="toHist">${T.hist}</button><button class="btn ghost" id="toStats">${T.stats}</button><button class="btn ghost" id="toCsv">${T.csv}</button></div>`;
  vList();
 }
 function vList(){
@@ -457,12 +526,23 @@ function vList(){
  const none=!S.items.some(i=>i.loc===S.loc);
  $('list').innerHTML=list.length?list.map(i=>{const d=daysLeft(i);const badge=d===null?'':`<span class="due ${d<=1?'d0':d<=3?'d1':'d2'}">${d<0?T.expired:d===0?T.today:d===1?T.tomorrow:d<=7?f(T.days,{n:d}):showD(i.exp)}</span>`;
  return `<div class="card"><div class="ch"><div class="it"><b>${esc(nm(i))}</b><small><span class="q">${esc(i.q)}</span> · ${f(T.added,{d:showD(i.date)})}</small></div>${badge}</div>
- <form class="take" data-take="${i.id}"><input name="t" placeholder="${T.takePh}" aria-label="${T.takePh} · ${esc(nm(i))}" autocomplete="off" inputmode="decimal"><button class="bt">${T.take}</button><button type="button" class="bf" data-fin="${i.id}">${T.finish}</button></form></div>`}).join('')
+ <form class="take" data-take="${i.id}"><input name="t" placeholder="${T.takePh}" aria-label="${T.takePh} · ${esc(nm(i))}" autocomplete="off" inputmode="decimal"><button class="bt">${T.take}</button><button type="button" class="bf" data-fin="${i.id}">${T.finish}</button><button type="button" class="bf bx" data-bin="${i.id}" aria-label="${T.thrown} · ${esc(nm(i))}" title="${T.thrown}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></form></div>`}).join('')
  :`<p class="empty">${none?T.empty:T.noMatch}</p>`;
+}
+function vStats(){
+ const st=S.st||{},sum=keys=>keys.reduce((a,k)=>{const m=st[k];if(m)for(const x in a)a[x]+=m[x]||0;return a},{u:0,w:0,nu:0,nw:0});
+ const blocks=[[T.sMonth,sum([monKey()])],[T.sPrev,sum([prevKey()])],[T.sAll,sum(Object.keys(st))]];
+ const anyVal=blocks.some(([,b])=>b.u+b.w>0);
+ $('scr').innerHTML=`<button class="back" id="histBack">← ${T.tabs[0]}</button>`+(S.demo?`<p class="src" style="text-align:left;margin:0 0 8px">${T.sDemo}</p>`:'')+
+ blocks.map(([t,b])=>{const n=b.nu+b.nw,rate=n?Math.round(b.nw/n*100):0;return `<div class="st"><h3>${t}</h3>
+  <div class="sl"><span>${T.sUsed}: <b>${b.nu}</b>${b.u>0?' · '+money(b.u):''}</span><span>${T.sWasted}: <b style="color:var(--tom)">${b.nw}</b>${b.w>0?' · '+money(b.w):''}</span></div>
+  <div class="sbar" role="img" aria-label="${T.sRate} ${rate}%"><i style="width:${n?100-rate:0}%;background:var(--green)"></i><i style="width:${n?rate:0}%;background:var(--tom)"></i></div>
+  <div class="sl"><span>${T.sRate}</span><b>${n?rate+'%':'—'}</b></div></div>`}).join('')+
+ (anyVal?'':`<p class="src">${T.sNoPrice}</p>`);
 }
 function vHist(){
  $('scr').innerHTML=`<button class="back" id="histBack">← ${T.tabs[0]}</button>`+
- (S.finished.length?S.finished.map(i=>`<div class="card"><span class="badge" style="background:${LCOL[i.loc]||'#777'}">${esc(locName(i.loc))}</span><div class="ch"><div class="it"><b>${esc(nm(i))}</b><small>${esc(i.q)} · ${showD(i.date)}${i.fin?' · '+f(T.finOn,{d:showD(i.fin)}):''}</small></div></div></div>`).join('')+`<button class="btn ghost w" id="clearH" style="margin:16px 0">${T.clear}</button>`
+ (S.finished.length?S.finished.map(i=>`<div class="card"><span class="badge" style="background:${LCOL[i.loc]||'#777'}">${esc(locName(i.loc))}</span>${i.thrown?` <span class="badge" style="background:var(--tom)">${T.thrown}</span>`:''}<div class="ch"><div class="it"><b>${esc(nm(i))}</b><small>${esc(i.q)} · ${showD(i.date)}${i.fin?' · '+f(T.finOn,{d:showD(i.fin)}):''}</small></div></div></div>`).join('')+`<button class="btn ghost w" id="clearH" style="margin:16px 0">${T.clear}</button>`
  :`<p class="empty">${T.histEmpty}</p>`);
 }
 const hasIng=(k)=>S.items.some(i=>i.k===k||(i.n&&STEMS[k].some(s=>i.n.toLowerCase().includes(s))));
@@ -486,7 +566,7 @@ function net(url){
 const getJSON=u=>net(u).then(t=>JSON.parse(t));
 /* --- recipes: TheMealDB --- */
 const MEALDB='https://www.themealdb.com/api/json/v1/1/';
-const EN={milk:'milk',spin:'spinach',yog:'greek_yogurt',chick:'chicken_breast',mozz:'mozzarella',eggs:'eggs',peas:'peas',saus:'sausages',bread:'bread',pasta:'penne_rigate',tom:'chopped_tomatoes'};
+const EN={rice:'rice',ham:'ham',butter:'butter',cream:'double_cream',salad:'lettuce',cheese:'cheddar_cheese',milk:'milk',spin:'spinach',yog:'greek_yogurt',chick:'chicken_breast',mozz:'mozzarella',eggs:'eggs',peas:'peas',saus:'sausages',bread:'bread',pasta:'penne_rigate',tom:'chopped_tomatoes'};
 const keyOf=it=>{if(it.k)return it.k;const n=(it.n||'').toLowerCase();for(const k in STEMS)if(STEMS[k].some(s=>n.includes(s)))return k;return null};
 const enIng=it=>{const k=keyOf(it);if(k&&EN[k])return EN[k];if(S.lang==='en'&&it.n)return it.n.trim().toLowerCase().replace(/\s+/g,'_');return null};
 const RC={};
@@ -566,6 +646,7 @@ function vShop(){
 function vPro(){
  let st,btn;
  if(S.owner){st=T.ownerOn;btn=`<button class="btn ghost w" id="ownerOut">${T.logout}</button>`}
+ else if(S.storePro&&S.storeKind==='life'){st=T.lifeOn;btn=''}
  else if(S.storePro){st=T.thanks;btn=`<button class="btn ghost w" id="manage">${T.manage}</button>`}
  else if(S.pro){st=f(T.trialLeft,{n:S.trialDays});btn=`<button class="btn ghost w" id="cancel">${T.simEnd}</button>`}
  else{st=T.pitch;btn=`<button class="btn w" data-pay="1">${T.tryPro}</button>`}
@@ -573,29 +654,38 @@ function vPro(){
  <p style="color:var(--soft);margin:0 0 10px;font-size:14px">${st}</p>
  <table class="cmp"><tr><th></th><th>${T.free}</th><th style="color:var(--tom)">Pro</th></tr>${T.cmp.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
  ${btn}
+ <div class="sec">${T.settings}</div>
+ <label class="tog"><input type="checkbox" id="notifT" ${S.pro&&S.notif!==false?'checked':''}><span>${T.notif}${S.pro?'':' · Pro'}${isApp?'':' · '+T.notifApp}</span></label>
  <div class="set"><button class="btn ghost w" id="impO">${T.imp}</button><button class="btn ghost w" id="reload">${T.reload}</button>${S.owner?'':`<button class="lnk" id="ownerO">${T.owner}</button>`}</div>`;
 }
 function sheet(html){$('sh').innerHTML=html;$('sheet').classList.add('on');const x=$('sh').querySelector('input:not([type=hidden]),textarea');x&&x.focus()}
 function close(){$('sheet').classList.remove('on')}
 let BILL={available:false,offers:[]};
 window.pantrioBilling=st=>{BILL=st||{available:false,offers:[]};if(S&&$('sheet').classList.contains('on')&&$('buyArea'))paywall($('pwT').dataset.r||'')};
-window.pantrioEntitlement=active=>{S.storePro=!!active;syncPro();render();if(active){close();toast(T.thanks)}};
+window.pantrioEntitlement=(active,kind)=>{const was=S.storePro;S.storePro=!!active;S.storeKind=active?(kind||'sub'):'';
+ if(active&&!was&&S.pendingTrial>0&&S.storeKind==='sub')S.storeTrialEnd=fmtD(addDays(S.pendingTrial));
+ if(!active||S.storeKind==='life')S.storeTrialEnd='';S.pendingTrial=0;
+ syncPro();render();if(active&&!was){close();toast(S.storeKind==='life'?T.lifeOn:T.thanks)}};
 window.pantrioBuyError=()=>toast(T.netErr);
 function paywall(reason){
  const ok=isApp&&BILL.available&&BILL.offers.length>0;
  const off=p=>BILL.offers.find(o=>o.plan===p);
- const pm=ok&&off('monthly')?off('monthly').price:money(PRICE.m), py=ok&&off('yearly')?off('yearly').price:money(PRICE.y);
- const tdays=p=>ok?((off(p)||{}).trialDays||0):14;
- const save=ok&&off('monthly')&&off('yearly')&&off('monthly').micros&&off('yearly').micros?yearSave(off('monthly').micros,off('yearly').micros):(ok?0:yearSave(PRICE.m,PRICE.y));
+ const pr=(p,fb)=>ok&&off(p)?off(p).price:money(fb);
+ const tdays=p=>p==='lifetime'?0:ok?((off(p)||{}).trialDays||0):TRIAL;
  const sub=p=>tdays(p)>0?f(T.freeDays,{n:tdays(p)}):'';
- const plans=[['month','monthly',T.monthly,T.anyTime,pm,T.m],['year','yearly',T.yearly,ok?'':f(T.perMonth,{p:money(PRICE.y/12)}),py,T.y]];
+ const save=ok&&off('monthly')&&off('yearly')&&off('monthly').micros&&off('yearly').micros?yearSave(off('monthly').micros,off('yearly').micros):(ok?0:yearSave(PRICE.m,PRICE.y));
+ const plans=[['month','monthly',T.monthly,T.anyTime,pr('monthly',PRICE.m),T.m],['year','yearly',T.yearly,ok?T.best:f(T.perMonth,{p:money(PRICE.y/12)})+' · '+T.best,pr('yearly',PRICE.y),T.y]];
+ if(!ok||off('lifetime'))plans.push(['life','lifetime',T.lifetime,T.oneOff,pr('lifetime',PRICE.l),'']);
+ if(!plans.some(p=>p[0]===S.plan))S.plan='year';
+ const selKey={month:'monthly',year:'yearly',life:'lifetime'}[S.plan];
+ const label=S.plan==='life'?T.buy:tdays(selKey)>0?T.start:T.subscribe;
  let action;
- if(!isApp)action=`<button class="btn w" id="startTrial">${T.start}</button>`;
- else if(ok)action=`<button class="btn w" id="buyBtn">${tdays(S.plan==='month'?'monthly':'yearly')>0?T.start:T.subscribe}</button>`;
+ if(!isApp)action=`<button class="btn w" id="startTrial">${label}</button>`;
+ else if(ok)action=`<button class="btn w" id="buyBtn">${label}</button>`;
  else action=`<p class="warnbox">${T.storeOnly}</p>`;
  sheet(`<h3 id="pwT" data-r="${esc(reason||'')}">${reason||T.payT}</h3><p>${isApp?T.playNote:T.payP}</p>
  <ul class="feat">${T.feats.map(x=>`<li>${x}</li>`).join('')}</ul>
- <div class="plans">${plans.map(p=>`<button class="plan" data-plan="${p[0]}" aria-pressed="${S.plan===p[0]}"><span><b>${p[2]}${p[0]==='year'&&save>0?'<span class="save">-'+save+'%</span>':''}</b><small>${[sub(p[1]),p[3]].filter(Boolean).join(' · ')}</small></span><span class="pr">${esc(p[4])}<br><small>${p[5]}</small></span></button>`).join('')}</div>
+ <div class="plans">${plans.map(p=>`<button class="plan" data-plan="${p[0]}" aria-pressed="${S.plan===p[0]}"><span><b>${p[2]}${p[0]==='year'&&save>0?'<span class="save">-'+save+'%</span>':''}</b><small>${[sub(p[1]),p[3]].filter(Boolean).join(' · ')}</small></span><span class="pr">${esc(p[4])}${p[5]?'<br><small>'+p[5]+'</small>':''}</span></button>`).join('')}</div>
  <div id="buyArea">${action}</div>
  <button class="btn ghost w" id="closeS" style="margin-top:8px">${T.notNow}</button>
  ${isApp?'':`<p style="font-size:12px;margin:10px 0 0;text-align:center">${T.noPay}</p>`}`);
@@ -633,25 +723,36 @@ function addForm(){
  <div class="bc">${B&&B.scan?`<button type="button" class="btn ghost w" id="scanBtn">${T.scan}${S.pro?'':' · Pro'}</button>`:''}
  <div class="row"><input id="aB" inputmode="numeric" placeholder="${T.code}" aria-label="${T.code}" autocomplete="off"><button type="button" class="btn ghost" id="lookBtn">${T.lookup}</button></div>
  <span class="hint">${T.offSrc}</span></div>
+ <div class="sec" style="margin-top:0">${T.quick}</div>
+ <div class="chips">${QUICK.map(k=>`<button type="button" data-quick="${k}">${esc(T.food[k])}</button>`).join('')}</div>
  <label class="fld">${T.fName}<input id="aN" required placeholder="${T.fNamePh}" autocomplete="off"></label>
  <div class="two"><label class="fld">${T.fQty}<input id="aQ" required placeholder="${T.fQtyPh}" autocomplete="off"></label>
  <label class="fld">${T.fWhere}<select id="aP">${LOCS.map(l=>`<option value="${l}" ${l===S.loc?'selected':''}>${locName(l)}</option>`).join('')}</select></label></div>
  <label class="fld">${T.fDate}<input id="aD" placeholder="15926" inputmode="numeric" autocomplete="off"><span class="hint">${T.dHint}</span></label>
- <label class="fld">${T.fExp}<input id="aE" placeholder="201226" inputmode="numeric" autocomplete="off"><span class="hint">${T.eHint}</span></label>
+ <label class="fld">${T.fExp}<input id="aE" placeholder="201226" inputmode="numeric" autocomplete="off"><span class="hint" id="sugH">${T.eHint}</span></label>
+ <label class="fld">${T.fPrice}<input id="aR" inputmode="decimal" placeholder="${money(2.5)}" autocomplete="off"></label>
  <button class="btn w">${T.saveInv}</button>
  <button type="button" class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button></form>`);
 }
-function finishItem(id){
+/* value still left in an item, from its price and remaining share of the original quantity */
+function leftValue(it){if(!(it.pr>0))return 0;const [nv]=parseQty(it.q),[n0]=parseQty(it.q0||it.q);return nv!==null&&n0>0?it.pr*Math.min(1,nv/n0):it.pr}
+function bump(k,v){S.st=S.st||{};const m=S.st[monKey()]||(S.st[monKey()]={u:0,w:0,nu:0,nw:0});m[k]+=v}
+function sugDays(name,loc){const k=keyOf({n:name});if(loc==='freezer')return k||name?90:null;if(!k||!SHELF[k])return null;return SHELF[k]}
+function updSug(){const n=$('aN'),h=$('sugH');if(!n||!h)return;const d=sugDays(n.value.trim(),$('aP').value);h.textContent=d&&!$('aE').value.trim()?f(T.sug,{d:showD(fmtD(addDays(d)))}):T.eHint}
+function finishItem(id,thrown){
  const idx=S.items.findIndex(i=>i.id===id);if(idx<0)return;
- const it=S.items.splice(idx,1)[0];it.fin=fmtD(new Date());S.finished.unshift(it);
+ const it=S.items[idx];const v=leftValue(it);
+ S.items.splice(idx,1);it.fin=fmtD(new Date());if(thrown)it.thrown=true;S.finished.unshift(it);
+ if(thrown){bump('w',v);bump('nw',1)}else{bump('u',v);bump('nu',1)}
  if(!S.shop.some(x=>!x.done&&nm(x)===nm(it)))S.shop.push(it.k?{k:it.k,done:false}:{n:it.n,done:false});
- toast(f(T.tDone,{n:nm(it)}));
+ toast(f(thrown?T.tThrown:T.tDone,{n:nm(it)}));
 }
 function takeItem(id,raw){
  const it=S.items.find(i=>i.id===id);if(!it)return;
  raw=String(raw||'').trim();if(!raw)return toast(T.badQty);
  const [cv]=parseQty(raw),[nv,unit]=parseQty(it.q);
  if(cv!==null&&nv!==null){const rem=nv-cv;
+  const [n0]=parseQty(it.q0||it.q);if(it.pr>0&&n0>0)bump('u',it.pr*Math.min(cv,nv)/n0);
   if(rem<=1e-9){it.q='0'+(unit?' '+unit:'');finishItem(id)}
   else{it.q=fmtNum(rem)+(unit?' '+unit:'');toast(f(T.tTake,{n:nm(it),q:it.q}))}}
  else if(ALL_WORDS.includes(raw.toLowerCase()))finishItem(id);
@@ -662,7 +763,7 @@ function csvText(){
  const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const rows=[['stato','id','nome','quantita','posizione','data','scadenza','data_fine']];
  S.items.forEach(i=>rows.push(['attivo',i.id,nm(i),i.q,i.loc,i.date,i.exp||'','']));
- S.finished.forEach(i=>rows.push(['finito',i.id,nm(i),i.q,i.loc,i.date,i.exp||'',i.fin||'']));
+ S.finished.forEach(i=>rows.push([i.thrown?'buttato':'finito',i.id,nm(i),i.q,i.loc,i.date,i.exp||'',i.fin||'']));
  return rows.map(r=>r.map(q).join(',')).join('\r\n');
 }
 function csvSheet(){
@@ -693,9 +794,11 @@ app.addEventListener('click',e=>{
  if(d.t){S.tab=d.t;S.view='list';render();$('scr').scrollTop=0}
  else if(d.loc){S.loc=d.loc;render()}
  else if(d.fin){finishItem(+d.fin);render()}
+ else if(d.bin){finishItem(+d.bin,true);render()}
+ else if(d.quick){const k=d.quick;$('aN').value=T.food[k];if(!$('aQ').value)$('aQ').value=k==='eggs'?'6':'1';$('aP').value=['pasta','rice'].includes(k)?'dispensa':'frigo';updSug()}
  else if(d.pay)paywall();
  else if(d.meal)openMeal(d.meal);
- else if(d.plan){S.plan=d.plan;app.querySelectorAll('.plan').forEach(p=>p.setAttribute('aria-pressed',p.dataset.plan===S.plan));store();if($('buyBtn'))paywall($('pwT').dataset.r||'')}
+ else if(d.plan){S.plan=d.plan;app.querySelectorAll('.plan').forEach(p=>p.setAttribute('aria-pressed',p.dataset.plan===S.plan));store();if($('buyArea'))paywall($('pwT').dataset.r||'')}
  else if(d.sh!==undefined){S.shop[+d.sh].done=b.checked;render()}
  else switch(b.id){
   case 'fab':addForm();break;
@@ -703,13 +806,15 @@ app.addEventListener('click',e=>{
   case 'toHist':S.view='hist';render();$('scr').scrollTop=0;break;
   case 'histBack':S.view='list';render();break;
   case 'toCsv':csvSheet();break;
+  case 'toStats':S.view='stats';render();$('scr').scrollTop=0;break;
+  case 'notifT':if(!S.pro){b.checked=false;paywall(T.notifPro);break}S.notif=b.checked;store();if(S.notif&&bridge()&&bridge().askNotif)bridge().askNotif();break;
   case 'copyCsv':copyCsv();break;
   case 'saveCsv':window.PantrioAndroid.saveCsv('\uFEFF'+csvText());break;
   case 'clearH':sheet(`<h3>${T.clear}</h3><p>${T.clearAsk}</p><button class="btn w" id="clearYes">${T.clear}</button><button class="btn ghost w" id="closeS" style="margin-top:8px">${T.cancel}</button>`);break;
   case 'clearYes':S.finished=[];close();render();break;
-  case 'startTrial':if(isApp)break;S.simPro=true;S.trialDays=14;S.trialStart=fmtD(new Date());close();render();toast(T.tTrial);break;
+  case 'startTrial':if(isApp)break;S.simPro=true;if(S.plan==='life'){S.trialDays=0;S.trialStart=null;close();render();toast(T.lifeOn);break}S.trialDays=TRIAL;S.trialStart=fmtD(new Date());close();render();toast(T.tTrial);break;
   case 'cancel':S.simPro=false;S.trialDays=0;S.trialStart=null;toast(T.tEnd);render();break;
-  case 'buyBtn':bridge()&&bridge().buy&&bridge().buy(S.plan==='month'?'monthly':'yearly');break;
+  case 'buyBtn':{const pl={month:'monthly',year:'yearly',life:'lifetime'}[S.plan];const o=(BILL.offers||[]).find(x=>x.plan===pl);S.pendingTrial=o&&o.trialDays>0?o.trialDays:0;store();bridge()&&bridge().buy&&bridge().buy(pl);break}
   case 'manage':bridge()&&bridge().manage&&bridge().manage();break;
   case 'ownerO':ownerForm();break;
   case 'ownerOut':S.owner=false;render();break;
@@ -721,15 +826,17 @@ app.addEventListener('click',e=>{
   case 'impGo':importJson($('impT').value);break;
  }
 });
-app.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;vList();store()}});
-app.addEventListener('change',e=>{if(e.target.id==='sort'){S.sort=e.target.value;vList();store()}});
+app.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;vList();store()}if(['aN','aE'].includes(e.target.id))updSug()});
+app.addEventListener('change',e=>{if(e.target.id==='sort'){S.sort=e.target.value;vList();store()}if(e.target.id==='aP')updSug()});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 app.addEventListener('submit',e=>{
  e.preventDefault();const fm=e.target;
  if(fm.dataset.take)return takeItem(+fm.dataset.take,fm.t.value);
  if(fm.id==='addF'){const n=$('aN').value.trim(),q=$('aQ').value.trim();if(!n||!q)return;
-  const loc=$('aP').value;
-  S.items.push({id:S.nextId++,n,q,loc,date:parseDate($('aD').value,true),exp:parseDate($('aE').value)});
+  const loc=$('aP').value;let exp=parseDate($('aE').value);
+  if(!exp){const d=sugDays(n,loc);if(d)exp=fmtD(addDays(d))}
+  const pr=parseFloat(String($('aR').value).replace(',','.').replace(/[^\d.]/g,''));
+  S.items.push({id:S.nextId++,n,q,q0:q,pr:pr>0?pr:undefined,loc,date:parseDate($('aD').value,true),exp});
   close();S.loc=loc;S.q='';render();toast(f(T.tAdd,{n}))}
  if(fm.id==='ownF')return ownerLogin($('oU').value.trim(),$('oP').value);
  if(fm.id==='shopF'){const v=$('shopIn').value.trim();if(v){S.shop.push({n:v,done:false});render();$('shopIn').focus()}}
@@ -737,7 +844,7 @@ app.addEventListener('submit',e=>{
 $('langTop').addEventListener('change',e=>setLang(e.target.value));
 $('langApp').addEventListener('change',e=>setLang(e.target.value));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-window.pantrioBack=()=>{if($('sheet').classList.contains('on')){close();return true}if(S.view==='hist'){S.view='list';render();return true}if(S.tab!=='inv'){S.tab='inv';render();return true}return false};
+window.pantrioBack=()=>{if($('sheet').classList.contains('on')){close();return true}if(S.view==='hist'||S.view==='stats'){S.view='list';render();return true}if(S.tab!=='inv'){S.tab='inv';render();return true}return false};
 window.pantrioSaved=ok=>{if(ok){close();toast(T.saved)}};
 const start=d=>{let s=d&&d.v===2?d:null;if(!s){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)s=j}catch(e){}}S=s||fresh();if(S.pro&&S.trialStart&&S.simPro===undefined)S.simPro=true;setLang(L[S.lang]?S.lang:pickLang())};
 window.claude?.hot?.snapshot(()=>S);
