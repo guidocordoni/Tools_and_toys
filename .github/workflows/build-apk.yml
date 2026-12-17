@@ -5,6 +5,9 @@ on:
     branches: [main, pantrio]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +26,14 @@ jobs:
         with:
           name: Pantrio-apk
           path: app/build/outputs/apk/release/*.apk
+      - name: Save APK to branch pantrio-apk
+        run: |
+          mkdir -p /tmp/out && cp app/build/outputs/apk/release/*.apk /tmp/out/Pantrio.apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan pantrio-apk
+          git rm -rfq .
+          cp /tmp/out/Pantrio.apk .
+          git add Pantrio.apk
+          git commit -m "Pantrio APK build ${{ github.run_number }}"
+          git push -f origin pantrio-apk
