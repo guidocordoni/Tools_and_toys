@@ -427,6 +427,17 @@ zh:{editT:"编辑食物",save2:"保存修改",del:"删除",tEdit:"{n} 已修改"
 };
 const THEN={it:'poi {p}',en:'then {p}',es:'luego {p}',fr:'puis {p}',de:'danach {p}',pt:'depois {p}',zh:'之后 {p}'};
 for(const k in L){L[k].then=THEN[k];Object.assign(L[k],NEW2.en,NEW2[k]);const c=L[k].cmp;if(!c.some(r=>r[0]===L[k].cmpSync))c.splice(c.length-1,0,[L[k].cmpSync,'—','✓'])}
+/* v0.6.1: gift requests by email, approved by the owner */
+const NEW3={
+it:{askGift:"Chiedi Pro in regalo",askGiftP:"Invia una richiesta allo sviluppatore. Se la approva, ti risponde con un codice di sblocco da inserire qui sotto.",reqCode:"Il tuo codice richiesta",mailSubj:"Richiesta Pantrio Pro in regalo",mailBody:"Ciao! Vorrei Pantrio Pro in regalo.\n\nCodice richiesta: {c}\n\nGrazie!",unlockPh:"Codice di sblocco",giftOn:"Pro in regalo attivo. Buon uso!",badCode:"Codice non valido per questo telefono",mailHint:"Se l'email non si apre, scrivi a {m} indicando il codice richiesta.",redeem:"Hai un codice?"},
+en:{askGift:"Ask for Pro as a gift",askGiftP:"Send a request to the developer. If approved, you'll get an unlock code by email to enter below.",reqCode:"Your request code",mailSubj:"Pantrio Pro gift request",mailBody:"Hi! I'd like Pantrio Pro as a gift.\n\nRequest code: {c}\n\nThank you!",unlockPh:"Unlock code",giftOn:"Gifted Pro active. Enjoy!",badCode:"This code isn't valid for this phone",mailHint:"If the email doesn't open, write to {m} with your request code.",redeem:"Got a code?"},
+es:{askGift:"Pide Pro de regalo",askGiftP:"Envía una solicitud al desarrollador. Si la aprueba, te responderá con un código de desbloqueo para introducir abajo.",reqCode:"Tu código de solicitud",mailSubj:"Solicitud de Pantrio Pro de regalo",mailBody:"¡Hola! Me gustaría Pantrio Pro de regalo.\n\nCódigo de solicitud: {c}\n\n¡Gracias!",unlockPh:"Código de desbloqueo",giftOn:"Pro de regalo activo. ¡Disfrútalo!",badCode:"Este código no es válido para este teléfono",mailHint:"Si el correo no se abre, escribe a {m} con tu código de solicitud.",redeem:"¿Tienes un código?"},
+fr:{askGift:"Demander Pro en cadeau",askGiftP:"Envoyez une demande au développeur. S'il l'approuve, il vous répond avec un code de déblocage à saisir ci-dessous.",reqCode:"Votre code de demande",mailSubj:"Demande de Pantrio Pro en cadeau",mailBody:"Bonjour ! J'aimerais Pantrio Pro en cadeau.\n\nCode de demande : {c}\n\nMerci !",unlockPh:"Code de déblocage",giftOn:"Pro offert activé. Profitez-en !",badCode:"Ce code n'est pas valable pour ce téléphone",mailHint:"Si l'e-mail ne s'ouvre pas, écrivez à {m} avec votre code de demande.",redeem:"Vous avez un code ?"},
+de:{askGift:"Pro als Geschenk anfragen",askGiftP:"Schick eine Anfrage an den Entwickler. Wenn er zustimmt, bekommst du per E-Mail einen Freischaltcode, den du unten eingibst.",reqCode:"Dein Anfragecode",mailSubj:"Anfrage: Pantrio Pro als Geschenk",mailBody:"Hallo! Ich hätte gern Pantrio Pro als Geschenk.\n\nAnfragecode: {c}\n\nDanke!",unlockPh:"Freischaltcode",giftOn:"Geschenktes Pro aktiv. Viel Spaß!",badCode:"Dieser Code gilt nicht für dieses Handy",mailHint:"Wenn sich die E-Mail nicht öffnet, schreib an {m} mit deinem Anfragecode.",redeem:"Hast du einen Code?"},
+pt:{askGift:"Pedir o Pro de oferta",askGiftP:"Envia um pedido ao programador. Se o aprovar, responde-te com um código de desbloqueio para inserires abaixo.",reqCode:"O teu código de pedido",mailSubj:"Pedido de Pantrio Pro de oferta",mailBody:"Olá! Gostava do Pantrio Pro de oferta.\n\nCódigo de pedido: {c}\n\nObrigado!",unlockPh:"Código de desbloqueio",giftOn:"Pro de oferta ativo. Aproveita!",badCode:"Este código não é válido para este telemóvel",mailHint:"Se o email não abrir, escreve para {m} com o teu código de pedido.",redeem:"Tens um código?"},
+zh:{askGift:"申请免费赠送 Pro",askGiftP:"向开发者发送申请。如果获批，你会通过邮件收到解锁码，在下方输入即可。",reqCode:"你的申请码",mailSubj:"Pantrio Pro 赠送申请",mailBody:"你好！我想申请免费获得 Pantrio Pro。\n\n申请码：{c}\n\n谢谢！",unlockPh:"解锁码",giftOn:"赠送的 Pro 已开启，祝使用愉快！",badCode:"此代码不适用于这部手机",mailHint:"如果邮件没有打开，请带上申请码写信至 {m}。",redeem:"有代码吗？"}
+};
+for(const k in L)Object.assign(L[k],NEW3.en,NEW3[k]);
 
 
 </script>
@@ -511,7 +522,7 @@ function setLang(l){S.lang=l;T=L[l];document.documentElement.lang=l;
  render()}
 
 /* Pro comes from: owner access, a real Google Play subscription, or (web demo only) the simulated trial */
-function syncPro(){S.pro=!!(S.owner||S.storePro||(!isApp&&S.simPro))}
+function syncPro(){S.pro=!!(S.owner||S.gift||S.storePro||(!isApp&&S.simPro))}
 function render(){
  if(S.simPro&&S.trialStart){const l=TRIAL-Math.round((addDays(0).getTime()-toTime(S.trialStart))/864e5);if(!(l>0)){S.simPro=false;S.trialStart=null;S.trialDays=0;setTimeout(()=>toast(T.tEnd),50)}else S.trialDays=l}
  syncPro();
@@ -668,6 +679,7 @@ function vShop(){
 function vPro(){
  let st,btn;
  if(S.owner){st=T.ownerOn;btn=`<button class="btn ghost w" id="ownerOut">${T.logout}</button>`}
+ else if(S.gift){st=T.giftOn;btn=''}
  else if(S.storePro&&S.storeKind==='life'){st=T.lifeOn;btn=''}
  else if(S.storePro){st=T.thanks;btn=`<button class="btn ghost w" id="manage">${T.manage}</button>`}
  else if(S.pro){st=f(T.trialLeft,{n:S.trialDays});btn=`<button class="btn ghost w" id="cancel">${T.simEnd}</button>`}
@@ -678,8 +690,10 @@ function vPro(){
  ${btn}
  <div class="sec">${T.settings}</div>
  <label class="tog"><input type="checkbox" id="notifT" ${S.pro&&S.notif!==false?'checked':''}><span>${T.notif}${S.pro?'':' · Pro'}${isApp?'':' · '+T.notifApp}</span></label>
- ${S.pro?'':`<div class="sec">${T.redeem}</div><form class="row" id="rdF"><input id="rdC" placeholder="${T.redeemPh}" aria-label="${T.redeem}" autocomplete="off" autocapitalize="characters"><button class="btn ghost">${T.redeemBtn}</button></form>`}
- ${S.owner?`<div class="sec">${T.giftT}</div><p style="font-size:13px;color:var(--soft);margin:0 0 6px">${T.giftP}</p><form class="row" id="gfF"><input id="gfC" placeholder="${T.redeemPh}" aria-label="${T.giftT}" autocomplete="off"><button class="btn">${T.giftShare}</button></form>`:''}
+ ${S.pro?'':`<div class="sec">${T.askGift}</div><p style="font-size:13px;color:var(--soft);margin:0 0 6px">${T.askGiftP}</p>
+ <p style="margin:0 0 8px;font-size:14px">${T.reqCode}: <b style="font-family:ui-monospace,monospace;font-size:16px">${devCode()}</b></p>
+ <button class="btn ghost w" id="askGift">${T.askGift}</button><p class="src" style="text-align:left;margin:6px 0 10px">${f(T.mailHint,{m:GIFT_MAIL})}</p>
+ <div class="sec">${T.redeem}</div><form class="row" id="rdF"><input id="rdC" placeholder="${T.unlockPh}" aria-label="${T.redeem}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn ghost">${T.redeemBtn}</button></form>`}
  <div class="sec">${T.dataT}</div>
  <div class="set" style="margin-top:6px"><button class="btn ghost w" id="syncO">${T.syncT}${S.pro?'':' · Pro'}</button><div class="two"><button class="btn ghost" id="bkSave">${T.backup}</button><button class="btn ghost" id="bkLoad">${T.restore}</button></div><button class="btn ghost w" id="impO">${T.imp}</button><button class="btn ghost w" id="reload">${T.reload}</button>${S.owner?'':`<button class="lnk" id="ownerO">${T.owner}</button>`}</div>`;
 }
@@ -832,8 +846,28 @@ window.pantrioSync=(state,info)=>{
  else if(state==='perm'){syncing=false;set(T.syncPerm)}
  else{syncing=false;set(T.syncErr)}
 };
-/* --- gifts (owner) and redeem --- */
-function redeemCode(){const c=String($('rdC').value||'').trim().replace(/\s+/g,'');if(!c)return;const B=bridge();if(B&&B.redeem)B.redeem(c);else toast(T.appOnly)}
+/* --- gifts: the user emails a request code, the owner replies with a code signed by his private key --- */
+const GIFT_MAIL='emporium900gc@gmail.com';
+const GIFT_PUB='BDAc1Qu1Nz82D6sF8k5hVqjMEmO987DZjw7aUyJ/kOYd2vPHmr0hkjlGV1M4cpviPd1h655kjNHhN4ODx4uUibo=';
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const fromB32=t=>{const out=[];let v=0,n=0;for(const ch of t){const i=B32.indexOf(ch);if(i<0)return null;v=(v<<5)|i;n+=5;if(n>=8){out.push((v>>>(n-8))&255);n-=8}}return new Uint8Array(out)};
+const devCode=()=>{if(!S.devId){const r=crypto.getRandomValues(new Uint8Array(8));S.devId=[...r].map(x=>B32[x&31]).join('');store()}return S.devId.slice(0,4)+'-'+S.devId.slice(4)};
+async function verifyGift(code){
+ const c=String(code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+ if(!GIFT_PUB||!(window.crypto&&crypto.subtle))return false;
+ const sig=fromB32(c);if(!sig||sig.length<64)return false;
+ try{const pub=await crypto.subtle.importKey('raw',Uint8Array.from(atob(GIFT_PUB),x=>x.charCodeAt(0)),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,sig.slice(0,64),new TextEncoder().encode('pantrio-gift:'+(S.devId||'')))}catch(e){return false}
+}
+function askGift(){
+ const body=f(T.mailBody,{c:devCode()}),B=bridge();
+ if(B&&B.email)return B.email(GIFT_MAIL,T.mailSubj,body);
+ location.href='mailto:'+GIFT_MAIL+'?subject='+encodeURIComponent(T.mailSubj)+'&body='+encodeURIComponent(body);
+}
+/* --- Google Play promo codes --- */
+async function redeemCode(){const raw=String($('rdC').value||'').trim();const c=raw.toUpperCase().replace(/[^0-9A-Z]/g,'');if(!c)return;
+ if(c.length>=90){if(await verifyGift(c)){S.gift=true;syncPro();render();toast(T.giftOn)}else toast(T.badCode);return}
+ const B=bridge();if(B&&B.redeem)B.redeem(c);else toast(T.badCode)}
 function shareGift(){const c=String($('gfC').value||'').trim();if(!c)return;const msg=f(T.giftMsg,{c});const B=bridge();
  if(B&&B.share)return B.share(msg);
  try{navigator.clipboard.writeText(msg).then(()=>toast(T.copied)).catch(()=>toast(msg))}catch(e){toast(msg)}}
@@ -927,6 +961,7 @@ app.addEventListener('click',e=>{
   case 'restGo':restoreText($('impT').value);break;
   case 'syncO':syncSheet();break;
   case 'syncGo':syncing=true;$('syncSt').textContent=T.syncing;bridge().syncStart(syncPayload());break;
+  case 'askGift':askGift();break;
   case 'winBuy':bridge()&&bridge().buy&&bridge().buy('winback');break;
   case 'toStats':S.view='stats';render();$('scr').scrollTop=0;break;
   case 'notifT':if(!S.pro){b.checked=false;paywall(T.notifPro);break}S.notif=b.checked;store();if(S.notif&&bridge()&&bridge().askNotif)bridge().askNotif();break;

@@ -374,6 +374,22 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Opens the user's email app with a ready message (gift requests). */
+        @JavascriptInterface
+        public void email(String to, String subject, String body) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"));
+                i.putExtra(Intent.EXTRA_EMAIL, new String[]{to});
+                i.putExtra(Intent.EXTRA_SUBJECT, subject);
+                i.putExtra(Intent.EXTRA_TEXT, body);
+                try {
+                    startActivity(i);
+                } catch (Exception e) {
+                    js("window.pantrioBuyError && window.pantrioBuyError()");
+                }
+            });
+        }
+
         /** Google Play promo code redemption page. */
         @JavascriptInterface
         public void redeem(String code) {
