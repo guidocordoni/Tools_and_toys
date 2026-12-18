@@ -32,6 +32,29 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease bundleRelease
+      - name: Create the upload key the first time (saved only encrypted)
+        if: github.ref == 'refs/heads/pantrio'
+        env:
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -f signing/upload.jks.enc ]; then echo "Upload key already exists"; exit 0; fi
+          if [ -z "$UPLOAD_KEYSTORE_PASSWORD" ]; then echo "No UPLOAD_KEYSTORE_PASSWORD secret yet"; exit 0; fi
+          if [ ${#UPLOAD_KEYSTORE_PASSWORD} -lt 20 ]; then
+            echo "::error::UPLOAD_KEYSTORE_PASSWORD must be at least 20 characters"; exit 1
+          fi
+          mkdir -p signing
+          keytool -genkeypair -keystore /tmp/upload.jks -storetype PKCS12 \
+            -storepass:env UPLOAD_KEYSTORE_PASSWORD -alias pantrio \
+            -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Pantrio, C=GB"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt \
+            -in /tmp/upload.jks -out signing/upload.jks.enc -pass env:UPLOAD_KEYSTORE_PASSWORD
+          rm -f /tmp/upload.jks
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add signing/upload.jks.enc
+          git commit -m "Encrypted Play upload key"
+          git push origin HEAD:pantrio
+          echo "Upload key created and saved encrypted in signing/upload.jks.enc"
       - name: Sign the AAB with the private upload key (if available)
         env:
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
