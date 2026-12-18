@@ -42,6 +42,9 @@ jobs:
           if [ ${#UPLOAD_KEYSTORE_PASSWORD} -lt 20 ]; then
             echo "::error::UPLOAD_KEYSTORE_PASSWORD must be at least 20 characters"; exit 1
           fi
+          if printf '%s' "$UPLOAD_KEYSTORE_PASSWORD" | LC_ALL=C grep -q '[^ -~]'; then
+            echo "::error::UPLOAD_KEYSTORE_PASSWORD may only use plain letters, numbers and symbols (no accents, euro sign, curly quotes or emoji)"; exit 1
+          fi
           mkdir -p signing
           keytool -genkeypair -keystore /tmp/upload.jks -storetype PKCS12 \
             -storepass:env UPLOAD_KEYSTORE_PASSWORD -alias pantrio \
