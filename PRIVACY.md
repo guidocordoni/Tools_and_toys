@@ -6,7 +6,7 @@ Pantrio is a food inventory app for Android. This policy explains what happens t
 
 ## Summary
 
-- Pantrio has **no user accounts, no ads and no analytics or tracking**.
+- Pantrio has **no user accounts and no ads**, and the developer uses **no analytics or tracking** tools.
 - Your inventory, shopping list, recipes, statistics and settings are **stored only on your device**.
 - The developer **does not receive, collect, sell or share** your personal data.
 
@@ -25,7 +25,7 @@ Some features send a small amount of information to third-party services. No nam
 | Recipes | TheMealDB (themealdb.com) | Ingredient names or the recipe you open |
 | Barcode lookup | Open Food Facts (openfoodfacts.org) | The barcode number you scanned |
 | Subscriptions and Pro for life | Google Play Billing | Handled entirely by Google; the developer does not see your payment details |
-| Barcode, expiry date and receipt reading | Google ML Kit (Google Play services) | Processed on your device; photos are not saved or uploaded by Pantrio |
+| Barcode, expiry date and receipt reading | Google ML Kit (Google Play services) | Text and barcodes are read on your device; photos are not saved or uploaded by Pantrio. ML Kit sends Google technical diagnostic data (device model, Android version, app version, performance) |
 | Voice input | Your phone's speech recognition service (e.g. Google) | Your voice, processed by that service under its own privacy policy |
 | Translate with Gemini / Google Translate | Gemini or Translate app | Only the recipe text you choose to share |
 
@@ -67,7 +67,7 @@ Questions about privacy: **emporium900gc@gmail.com**
 
 ## In breve
 
-- Pantrio **non ha account, pubblicità, analisi o tracciamento**.
+- Pantrio **non ha account né pubblicità**, e lo sviluppatore non usa **strumenti di analisi o tracciamento**.
 - Inventario, lista della spesa, ricette, statistiche e impostazioni restano **solo sul tuo telefono**.
 - Lo sviluppatore **non riceve, raccoglie, vende né condivide** i tuoi dati personali.
 
@@ -82,7 +82,7 @@ Alcune funzioni inviano poche informazioni a servizi esterni, mai nome, email, a
 - **Ricette**: TheMealDB riceve i nomi degli ingredienti o la ricetta che apri.
 - **Codici a barre**: Open Food Facts riceve il numero del codice scansionato.
 - **Abbonamenti e Pro a vita**: gestiti da Google Play; lo sviluppatore non vede i tuoi dati di pagamento.
-- **Lettura di codici, scadenze e scontrini**: Google ML Kit, elaborazione sul telefono; le foto non vengono salvate né caricate da Pantrio.
+- **Lettura di codici, scadenze e scontrini**: Google ML Kit legge testo e codici sul telefono; le foto non vengono salvate né caricate da Pantrio. ML Kit invia a Google dati tecnici di diagnostica (modello del telefono, versione di Android e dell'app, prestazioni).
 - **Dettatura**: il servizio di riconoscimento vocale del telefono (per esempio Google), secondo la sua informativa.
 - **Traduci con Gemini / Google Traduttore**: solo il testo della ricetta che scegli di condividere.
 
