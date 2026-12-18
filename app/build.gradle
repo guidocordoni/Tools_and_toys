@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'app.pantrio'
+    namespace 'pantrio.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'app.pantrio'
+        applicationId 'pantrio.app'
         minSdk 26
         targetSdk 34
         versionCode 25

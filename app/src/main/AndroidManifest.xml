@@ -62,7 +62,7 @@
         </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="app.pantrio.files"
+            android:authorities="pantrio.app.files"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

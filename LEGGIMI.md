@@ -17,4 +17,4 @@ Apri la cartella con *File > Open*, attendi la sincronizzazione Gradle, poi *Bui
 ## Prima di pubblicare sul Play Store
 - L'APK è firmato con la chiave di debug: va bene per provarlo, non per il Play Store. Crea una chiave di caricamento e genera un **AAB** (`./gradlew bundleRelease`).
 - Gli abbonamenti nella demo sono simulati. Per quelli veri servono Google Play Billing (abbonamento mensile ed annuale con 14 giorni di prova configurati in Play Console) e un piccolo collegamento tra la pagina e il codice Java.
-- Cambia `applicationId` in `app/build.gradle` se `app.pantrio` è già occupato.
+- Il pacchetto (`applicationId`) è `pantrio.app`, già registrato in Play Console: non va cambiato.

@@ -1,4 +1,4 @@
-package app.pantrio;
+package pantrio.app;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;

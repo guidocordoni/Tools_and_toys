@@ -1,4 +1,4 @@
-package app.pantrio;
+package pantrio.app;
 
 import android.Manifest;
 import android.app.AlarmManager;
@@ -31,7 +31,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     static final String PREFS = "pantrio";
     static final String KEY = "reminders";
     static final String CHANNEL = "expiry";
-    private static final String ACTION_DAILY = "app.pantrio.DAILY";
+    private static final String ACTION_DAILY = "pantrio.app.DAILY";
 
     private static PendingIntent alarmIntent(Context c) {
         Intent i = new Intent(c, ReminderReceiver.class).setAction(ACTION_DAILY);

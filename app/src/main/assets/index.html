@@ -1401,7 +1401,7 @@ app.addEventListener('click',e=>{
   case 'ocrExp':if(!S.pro){paywall(T.ocrPro);break}bridge().ocr('exp');break;
   case 'ocrRec':if(!S.pro){paywall(T.ocrPro);break}bridge().ocr('receipt');break;
   case 'recAdd':receiptAdd();break;
-  case 'invite':{const msg=f(T.inviteMsg,{u:'https://play.google.com/store/apps/details?id=app.pantrio'}),B=bridge();if(B&&B.share)B.share(msg);else{try{navigator.clipboard.writeText(msg).then(()=>toast(T.copied))}catch(e){}}break}
+  case 'invite':{const msg=f(T.inviteMsg,{u:'https://play.google.com/store/apps/details?id=pantrio.app'}),B=bridge();if(B&&B.share)B.share(msg);else{try{navigator.clipboard.writeText(msg).then(()=>toast(T.copied))}catch(e){}}break}
   case 'openNow':markOpened(+$('editF').dataset.id);break;
   case 'onbNext':{const sc=$('onbS'),i=Math.round(sc.scrollLeft/sc.clientWidth);if(i>=2){S.onb=true;store();close()}else sc.scrollTo({left:(i+1)*sc.clientWidth,behavior:'smooth'});break}
   case 'toPantry':cartToPantry();break;

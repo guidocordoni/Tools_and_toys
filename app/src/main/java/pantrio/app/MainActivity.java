@@ -1,4 +1,4 @@
-package app.pantrio;
+package pantrio.app;
 
 import android.Manifest;
 import android.app.Activity;
@@ -442,7 +442,7 @@ public class MainActivity extends Activity {
                     File dir = new File(getCacheDir(), "photos");
                     dir.mkdirs();
                     File f = new File(dir, "ocr.jpg");
-                    ocrUri = FileProvider.getUriForFile(MainActivity.this, "app.pantrio.files", f);
+                    ocrUri = FileProvider.getUriForFile(MainActivity.this, "pantrio.app.files", f);
                     ocrMode = mode;
                     Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                     i.putExtra(MediaStore.EXTRA_OUTPUT, ocrUri);
@@ -644,7 +644,7 @@ public class MainActivity extends Activity {
     }
 
     /* ---------- Nearby sync (Bluetooth / Wi-Fi Direct via Google Play services) ---------- */
-    private static final String SERVICE_ID = "app.pantrio.sync";
+    private static final String SERVICE_ID = "pantrio.app.sync";
     private ConnectionsClient nearby;
     private String syncData, peer, peerName, pendingSyncData, syncMode = "both", pendingMode = "both";
     private boolean sent, received;
