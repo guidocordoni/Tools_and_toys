@@ -32,23 +32,22 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease bundleRelease
-      - name: Sign the AAB with the private upload key (if the secrets exist)
+      - name: Sign the AAB with the private upload key (if available)
         env:
-          UPLOAD_KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE }}
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
-          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
         run: |
           AAB=$(ls app/build/outputs/bundle/release/*.aab)
-          if [ -n "$UPLOAD_KEYSTORE" ] && [ -n "$UPLOAD_KEYSTORE_PASSWORD" ]; then
-            echo "$UPLOAD_KEYSTORE" | base64 -d > /tmp/upload.jks
+          if [ -f signing/upload.jks.enc ] && [ -n "$UPLOAD_KEYSTORE_PASSWORD" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
+              -in signing/upload.jks.enc -out /tmp/upload.jks -pass env:UPLOAD_KEYSTORE_PASSWORD
             zip -dq "$AAB" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/*.DSA' 'META-INF/MANIFEST.MF' || true
             jarsigner -keystore /tmp/upload.jks -storepass:env UPLOAD_KEYSTORE_PASSWORD \
-              -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" "${UPLOAD_KEY_ALIAS:-pantrio}"
+              -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" pantrio
             jarsigner -verify "$AAB" | tail -1
             rm -f /tmp/upload.jks
             echo "AAB signed with the upload key: ready for Play Console"
           else
-            echo "No upload key secrets: the AAB keeps the demo key (NOT for Play Console)"
+            echo "No upload key yet: the AAB keeps the demo key (NOT for Play Console)"
           fi
       - uses: actions/upload-artifact@v4
         with:
